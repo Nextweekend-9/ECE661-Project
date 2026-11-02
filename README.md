@@ -26,3 +26,15 @@ Implementation and evaluation of universal adversarial patch attacks on CIFAR-10
 ## Status
 
 Initial project setup.
+
+## References and Project Documents
+
+- [Official project topics](docs/project-topics-2026.pdf): Topic 5, page 6, defines the technical requirements.
+- [Official project guidelines](docs/project-guidelines-2026.pdf): deliverables, presentation expectations, and grading.
+- [Official course project overview](docs/course-project-overview-2026.pdf): schedule, extension expectations, and AI-use disclosure policy.
+- [Group 9 submitted proposal](docs/group9-submitted-proposal.pdf): planned implementation, evaluation protocol, and team responsibilities.
+- Brown et al., *Adversarial Patch* (2017), arXiv:1712.09665: [paper page](https://arxiv.org/abs/1712.09665), [online PDF](https://arxiv.org/pdf/1712.09665), [local PDF](docs/references/brown-adversarial-patch-2017.pdf). The downloaded unversioned URL currently serves v2, revised May 17, 2018.
+
+Official course requirements are authoritative; the submitted proposal describes our planned implementation. Original course and proposal PDF contents are preserved.
+
+Reference correction: Topic 5 labels its reference as Brown et al., *Adversarial Patch*, but links to arXiv:2002.05709, which is *A Simple Framework for Contrastive Learning of Visual Representations* (SimCLR). Use the verified arXiv:1712.09665 reference above; the original course PDF has not been altered. References for other project topics do not expand this project's scope.

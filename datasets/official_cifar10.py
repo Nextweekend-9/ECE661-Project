@@ -1,0 +1,164 @@
+"""Explicit official CIFAR-10 source; never changes the course adapter defaults."""
+
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch.utils.data import Dataset
+from torchvision.datasets import CIFAR10
+
+
+CLASS_NAMES = ("airplane", "automobile", "bird", "cat", "deer", "dog",
+               "frog", "horse", "ship", "truck")
+
+
+def sha256(path):
+    with Path(path).open("rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
+
+
+def stratified_indices(labels, seed=42, validation_per_class=500):
+    labels = np.asarray(labels)
+    if set(labels.tolist()) != set(range(10)):
+        raise ValueError("Expected all ten official numeric labels")
+    rng = np.random.Generator(np.random.PCG64(seed))
+    training, validation = [], []
+    for target in range(10):
+        rows = np.flatnonzero(labels == target)
+        if len(rows) <= validation_per_class:
+            raise ValueError("Not enough images for a nonempty stratified training split")
+        rows = rng.permutation(rows)
+        validation.extend(rows[:validation_per_class])
+        training.extend(rows[validation_per_class:])
+    return np.sort(training).astype(np.int64), np.sort(validation).astype(np.int64)
+
+
+def verify_classes(dataset):
+    if tuple(dataset.classes) != CLASS_NAMES or dataset.class_to_idx != dict(zip(CLASS_NAMES, range(10))):
+        raise ValueError("Official batches.meta class ordering mismatch")
+
+
+def prepare_dataset(root):
+    """Download only when explicitly invoked; refuse an existing dataset root."""
+    root = Path(root).resolve()
+    if root.exists() and any(root.iterdir()):
+        raise ValueError("Fresh official dataset directory required; existing files are preserved")
+    CIFAR10(root=str(root), train=True, download=True)
+    return record_dataset(root)
+
+
+def record_dataset(root):
+    """Record a verified new download; refuse to replace existing split/provenance."""
+    root = Path(root).resolve()
+    if (root / "provenance.json").exists() or (root / "split_seed42.npz").exists():
+        raise ValueError("Existing official split/provenance must not be overwritten")
+    dataset = CIFAR10(root=str(root), train=True, download=False)
+    verify_classes(dataset)
+    labels = np.asarray(dataset.targets, dtype=np.int64)
+    if len(labels) != 50000 or not np.array_equal(np.bincount(labels), np.full(10, 5000)):
+        raise ValueError("Official training partition must contain 5000 images per class")
+    train, val = stratified_indices(labels)
+    np.savez(root / "split_seed42.npz", train=train, val=val)
+    batch_files = [root / dataset.base_folder / name for name, _ in dataset.train_list]
+    batch_files.append(root / dataset.base_folder / dataset.meta["filename"])
+    provenance = {
+        "dataset_source": "official_cifar10", "source_url": dataset.url,
+        "archive_md5_expected": dataset.tgz_md5, "archive_sha256": sha256(root / dataset.filename),
+        "class_names": list(CLASS_NAMES), "class_to_idx": dataset.class_to_idx,
+        "partition_used": "official training partition only", "official_test_instantiated": False,
+        "archive_note": "Official distribution includes test_batch; it is never instantiated or used for metrics.",
+        "split_seed": 42, "algorithm": "NumPy PCG64; per-class permutation, first 500 validation; indices sorted",
+        "train_size": len(train), "val_size": len(val),
+        "train_counts": np.bincount(labels[train]).tolist(), "val_counts": np.bincount(labels[val]).tolist(),
+        "split_file_sha256": sha256(root / "split_seed42.npz"),
+        "source_files_sha256": {str(p.relative_to(root)): sha256(p) for p in batch_files},
+        "numpy_version": np.__version__,
+    }
+    (root / "provenance.json").write_text(json.dumps(provenance, indent=2), encoding="utf-8")
+    return provenance
+
+
+def complete_partial_download(root, workers=8):
+    """Resume this workflow's interrupted official archive using checked ranges.
+
+    Caller must stop its original downloader first. Parts use exclusive creation;
+    the existing prefix is appended to, never truncated, and retained on errors.
+    This is a transfer recovery utility, not an alternate data source.
+    """
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    import urllib.request
+    from torchvision.datasets.utils import check_integrity, extract_archive
+
+    root = Path(root).resolve()
+    archive = root / CIFAR10.filename
+    if not archive.is_file() or (root/"provenance.json").exists() or (root/CIFAR10.base_folder).exists():
+        raise ValueError("Expected only this new workflow's incomplete archive")
+    request = urllib.request.Request(CIFAR10.url, headers={"Range":"bytes=0-0"})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        if response.status != 206 or not response.headers.get("Content-Range", "").startswith("bytes 0-0/"):
+            raise ValueError("Official endpoint does not support verified byte ranges")
+        total = int(response.headers["Content-Range"].split("/")[1])
+    offset = archive.stat().st_size
+    if not 0 < offset < total:
+        raise ValueError("Expected a partial archive prefix")
+    parts = root/"transfer-parts"
+    parts.mkdir(exist_ok=False)
+    boundaries = np.linspace(offset, total, workers+1, dtype=np.int64).tolist()
+
+    def transfer(index):
+        start, stop = boundaries[index], boundaries[index+1]-1
+        req = urllib.request.Request(CIFAR10.url, headers={"Range":f"bytes={start}-{stop}"})
+        path = parts/f"part-{index:02d}"
+        with urllib.request.urlopen(req, timeout=60) as response, path.open("xb") as target:
+            if response.status != 206 or response.headers.get("Content-Range") != f"bytes {start}-{stop}/{total}":
+                raise ValueError("Mismatched official range response")
+            while block := response.read(1024*1024): target.write(block)
+        if path.stat().st_size != stop-start+1:
+            raise ValueError("Truncated official range response")
+        print(f"Official range {index+1}/{workers} verified: {stop-start+1} bytes",flush=True)
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for done in as_completed([pool.submit(transfer,i) for i in range(workers)]): done.result()
+    assert archive.stat().st_size == offset, "Original downloader must have stopped"
+    with archive.open("ab") as target:
+        for index in range(workers):
+            with (parts/f"part-{index:02d}").open("rb") as source:
+                while block := source.read(1024*1024): target.write(block)
+    if not check_integrity(str(archive),CIFAR10.tgz_md5):
+        raise ValueError("Complete archive failed official MD5; do not use it")
+    extract_archive(str(archive), str(root))
+    return record_dataset(root)
+
+
+class OfficialCIFAR10(Dataset):
+    """Labeled train/validation subsets of official train=True data, raw pixels."""
+
+    def __init__(self, root, split="train"):
+        if split not in ("train", "val"):
+            raise ValueError("Only train/val supported; official test is intentionally unavailable")
+        self.root = Path(root).resolve()
+        self.provenance = json.loads((self.root / "provenance.json").read_text())
+        if self.provenance["dataset_source"] != "official_cifar10":
+            raise ValueError("Explicit official dataset provenance required")
+        if sha256(self.root / "split_seed42.npz") != self.provenance["split_file_sha256"]:
+            raise ValueError("Split indices changed")
+        base = CIFAR10(root=str(self.root), train=True, download=False)
+        verify_classes(base)
+        labels = np.asarray(base.targets, dtype=np.int64)
+        with np.load(self.root / "split_seed42.npz", allow_pickle=False) as saved:
+            expected_train, expected_val = stratified_indices(labels)
+            if not (np.array_equal(saved["train"], expected_train) and np.array_equal(saved["val"], expected_val)):
+                raise ValueError("Split does not match deterministic stratified seed-42 protocol")
+            self.indices = saved[split].copy()
+        self.images = base.data[self.indices]
+        self.labels = labels[self.indices]
+        self.classes = CLASS_NAMES
+
+    def __len__(self):
+        return len(self.labels)
+
+    def __getitem__(self, index):
+        image = torch.from_numpy(self.images[index].copy()).permute(2, 0, 1).contiguous().float().div_(255)
+        return image, torch.tensor(int(self.labels[index]), dtype=torch.int64)

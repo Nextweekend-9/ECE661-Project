@@ -1,5 +1,9 @@
 # CIFAR-10 VGG baseline
 
+> **Historical experimental notes.** This document is not the reproduction guide
+> for the official CIFAR-10 experiment. Follow the
+> [official CIFAR-10 experiment guide](official-cifar10-experiments.md) instead.
+
 `datasets.CourseCIFAR10(root, split="train" | "val")` reads existing local
 `{split}-images-batch.npy` / `{split}-labels-batch.npy` files using read-only
 memory maps. The course data has 45,000 training and 5,000 validation samples.

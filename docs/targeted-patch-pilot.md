@@ -1,5 +1,9 @@
 # Targeted universal patch pilot
 
+> **Historical experimental notes.** This document is not the reproduction guide
+> for the official CIFAR-10 experiment. Follow the
+> [official CIFAR-10 experiment guide](official-cifar10-experiments.md) instead.
+
 `attacks.targeted` optimizes one RGB pixel patch with a frozen, evaluation-mode
 classifier. The public model still accepts raw `[0,1]` images; the unchanged
 `attacks.patch.apply_patch` inserts the shared patch before internal normalization.

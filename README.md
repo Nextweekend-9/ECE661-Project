@@ -25,4 +25,16 @@ Implementation and evaluation of universal adversarial patch attacks on CIFAR-10
 
 ## Status
 
-Initial project setup.
+The official CIFAR-10 VGG16-BN baseline and targeted patch experiments are
+complete and tested.
+
+## VGG Targeted Attack — Official CIFAR-10
+
+The official entry point is `scripts/official_cifar10_experiment.py`. Its four
+phases download official CIFAR-10 and prepare the deterministic train/validation
+split, train VGG16-BN from scratch, run 40 targeted configurations plus 4 seed
+repetitions, and generate ASR evaluation results, tables, and figures.
+
+See the [official CIFAR-10 experiment guide](docs/official-cifar10-experiments.md)
+for environment setup and reproduction commands. No HW2 data, historical
+checkpoints, or historical experiment outputs are required.

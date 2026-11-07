@@ -1,0 +1,10 @@
+# Shared CIFAR-10 data configuration.
+# Keep these values identical across team members so train/val/test splits
+# and seeds match between the ResNet, VGG, and DenseNet baselines.
+
+data_dir: data/cifar10
+val_fraction: 0.1
+seed: 42
+batch_size: 128
+num_workers: 2
+augment_train: false

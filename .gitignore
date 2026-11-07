@@ -14,6 +14,10 @@ checkpoints/
 *.pt
 *.pth
 *.ckpt
+!artifacts/resnet-untargeted/size-3.pt
+!artifacts/resnet-untargeted/size-5.pt
+!artifacts/resnet-untargeted/size-7.pt
+!artifacts/resnet-untargeted/size-16.pt
 
 # Experiment outputs
 results/*

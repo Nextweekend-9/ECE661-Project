@@ -27,6 +27,16 @@ Implementation and evaluation of universal adversarial patch attacks on CIFAR-10
 
 Initial project setup.
 
+## Part A: ResNet Untargeted Adversarial Patch
+
+Part A implements a CIFAR-adapted ResNet-18 victim classifier and universal untargeted adversarial patch attacks on CIFAR-10.
+
+The implementation includes 3x3, 5x5, 7x7, and 16x16 patches, matched random-patch baselines, and attack success rate (ASR) evaluation restricted to clean-correct samples.
+
+The trained patches and their random controls are available in [`artifacts/resnet-untargeted/`](artifacts/resnet-untargeted/).
+
+See [`docs/resnet-untargeted.md`](docs/resnet-untargeted.md) for setup, training and attack commands, patch loading, transferability interfaces, and checkpoint availability.
+
 ## References and Project Documents
 
 - [Official project topics](docs/project-topics-2026.pdf): Topic 5, page 6, defines the technical requirements.

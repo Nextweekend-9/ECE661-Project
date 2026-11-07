@@ -1,0 +1,72 @@
+{
+  "artifact_type": "resnet_untargeted_universal_patches",
+  "tensor_keys": [
+    "learned_patch",
+    "random_patch"
+  ],
+  "tensor_format": {
+    "shape": "[3, size, size]",
+    "dtype": "torch.float32",
+    "color_space": "RGB",
+    "pixel_range": [0.0, 1.0]
+  },
+  "placement": {
+    "policy": "fixed_bottom_right",
+    "coordinates": "zero-based (top, left)",
+    "image_size": [32, 32]
+  },
+  "optimization": {
+    "optimizer": "Adam",
+    "learning_rate": 0.05,
+    "batch_size": 128,
+    "steps": 500,
+    "seed": 42
+  },
+  "dataset_provenance": {
+    "source": "official_cifar10",
+    "source_url": "https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz",
+    "archive_md5_expected": "c58f30108f718f92721af3b95e74349a",
+    "archive_sha256": "6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce",
+    "split_seed": 42,
+    "split_algorithm": "NumPy PCG64; per-class permutation, first 500 validation; indices sorted",
+    "train_samples": 45000,
+    "validation_samples": 5000,
+    "split_file_sha256": "573ac90d60eb0065745f1cc434331ddebce56b0874a25214f8190de4c98c7ac6"
+  },
+  "victim": {
+    "architecture": "cifar_adapted_torchvision_resnet18",
+    "weight_source": "random_initialization",
+    "best_checkpoint_sha256": "c5eca7fc0abeb52861e5a15ccc1fba1a09ea359f4854bb599e05b79885030125"
+  },
+  "evaluation": {
+    "scope": "FULL_VALIDATION",
+    "status": "validation_only",
+    "official_test_evaluated": false
+  },
+  "patches": [
+    {
+      "file": "size-3.pt",
+      "size": 3,
+      "location": [29, 29],
+      "sha256": "f485d0483e24ab6ff06aa4d67dd156ca4e6b63508fc54a285b95a9c26b2f8722"
+    },
+    {
+      "file": "size-5.pt",
+      "size": 5,
+      "location": [27, 27],
+      "sha256": "e287944d2e9f16246c84a6f1fc6b1fc75a2951587a71771f201081dc07fd6b8a"
+    },
+    {
+      "file": "size-7.pt",
+      "size": 7,
+      "location": [25, 25],
+      "sha256": "5835da3f14f31f17773e71c5f9b7311eea364dd809692d553880f800a18d1985"
+    },
+    {
+      "file": "size-16.pt",
+      "size": 16,
+      "location": [16, 16],
+      "sha256": "eb69da9c629461dfe024a9e5f2ffa10f2c20f9511fd540a81f93b41bee23cd8d"
+    }
+  ]
+}

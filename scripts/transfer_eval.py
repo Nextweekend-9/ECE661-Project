@@ -57,25 +57,52 @@ def load_receiving_model(name: str, checkpoint: str, device):
 
         return load_trained_densenet(checkpoint, device=device)
     if name == "vgg":
-        # Felix Xu's VGG16-BN. Checkpoint layout is his; see models/vgg.py.
+        # Felix Xu's VGG16-BN. His checkpoints store the weights under
+        # "model_state", not the "model_state_dict" my own training writes.
         from models.vgg import VGG16BN
 
-        payload = torch.load(checkpoint, map_location="cpu", weights_only=False)
-        state = payload.get("model_state_dict", payload)
-        model = VGG16BN()
-        model.load_state_dict(state, strict=True)
-        return model.eval().requires_grad_(False).to(device)
+        return _load_teammate_checkpoint(VGG16BN(), checkpoint, device)
     if name == "resnet":
         # Yirong Xu's ResNet-18. This is the SOURCE model, so its numbers are
         # white-box, not transfer. Included as the reference row.
         from models.resnet import CIFARResNet18
 
-        payload = torch.load(checkpoint, map_location="cpu", weights_only=False)
-        state = payload.get("model_state_dict", payload)
-        model = CIFARResNet18()
-        model.load_state_dict(state, strict=True)
-        return model.eval().requires_grad_(False).to(device)
+        return _load_teammate_checkpoint(CIFARResNet18(), checkpoint, device)
     raise ValueError(f"unknown model {name!r}")
+
+
+STATE_KEYS = ("model_state", "model_state_dict", "state_dict")
+
+
+def _load_teammate_checkpoint(model, checkpoint, device):
+    """Load a teammate's checkpoint, tolerating their state-dict key name.
+
+    Loads strictly: a missing or unexpected parameter means the architecture
+    does not match the weights, and silently tolerating that would produce
+    plausible-looking ASR numbers from a partly random model.
+    """
+    payload = torch.load(checkpoint, map_location="cpu", weights_only=False)
+    if not isinstance(payload, dict):
+        raise ValueError(f"{checkpoint} is not a checkpoint dict")
+    present = [key for key in STATE_KEYS if key in payload]
+    if not present:
+        # A bare state_dict, saved without a wrapper.
+        state = payload
+    else:
+        state = payload[present[0]]
+    model.load_state_dict(state, strict=True)
+    return model.eval().requires_grad_(False).to(device)
+
+
+def read_recorded_accuracy(checkpoint):
+    """The validation accuracy the owner recorded, for a load-path check."""
+    payload = torch.load(checkpoint, map_location="cpu", weights_only=False)
+    if not isinstance(payload, dict):
+        return None
+    for key in ("best_val_accuracy", "val_accuracy", "best_accuracy"):
+        if key in payload:
+            return float(payload[key])
+    return None
 
 
 def sha256(path) -> str:
@@ -188,6 +215,21 @@ def main(argv=None):
         if clean_reference is None:
             clean_reference = clean
             print(f"Clean accuracy: {clean}")
+            # Cross-check against the number the checkpoint's owner recorded.
+            # A mismatch means we loaded or preprocessed their model wrongly,
+            # and every ASR below would be measured on the wrong model.
+            recorded = read_recorded_accuracy(args.checkpoint)
+            if recorded is None:
+                print("  (checkpoint records no accuracy; cannot cross-check)")
+            elif clean.rate is None or abs(clean.rate - recorded) > 1e-4:
+                print(
+                    f"  MISMATCH: owner recorded {recorded:.4f}, we measure "
+                    f"{clean.rate}. Stopping: the model is not loaded as its "
+                    "owner trained it, so no ASR here would be valid."
+                )
+                return 1
+            else:
+                print(f"  Load path verified against the recorded {recorded:.4f}.")
             print(f"{'size':>5}  {'location':>10}  {'learned ASR':>22}  {'random ASR':>22}  {'gap':>8}")
 
         learned_asr = untargeted_asr(learned)

@@ -151,3 +151,54 @@ class TestTransferProtocol:
                                     patch=torch.zeros(3, 3, 3), placement=placement)
         assert untargeted_asr(bright).rate == 1.0
         assert untargeted_asr(dark).rate == 0.0
+
+
+class TestTeammateCheckpointLoading:
+    """Teammates store weights under different keys; loading must be strict."""
+
+    def _vgg_like(self):
+        return torch.nn.Sequential(torch.nn.Linear(4, 3))
+
+    @pytest.mark.parametrize("key", ["model_state", "model_state_dict", "state_dict"])
+    def test_accepts_each_known_state_key(self, tmp_path, key):
+        from scripts.transfer_eval import _load_teammate_checkpoint
+
+        model = self._vgg_like()
+        path = tmp_path / "ck.pt"
+        torch.save({key: model.state_dict(), "epoch": 7}, path)
+        loaded = _load_teammate_checkpoint(self._vgg_like(), path, torch.device("cpu"))
+        assert not loaded.training
+        assert all(not p.requires_grad for p in loaded.parameters())
+
+    def test_accepts_a_bare_state_dict(self, tmp_path):
+        from scripts.transfer_eval import _load_teammate_checkpoint
+
+        path = tmp_path / "bare.pt"
+        torch.save(self._vgg_like().state_dict(), path)
+        assert _load_teammate_checkpoint(self._vgg_like(), path, torch.device("cpu"))
+
+    def test_a_mismatched_architecture_is_not_tolerated(self, tmp_path):
+        from scripts.transfer_eval import _load_teammate_checkpoint
+
+        path = tmp_path / "wrong.pt"
+        torch.save({"model_state": torch.nn.Sequential(
+            torch.nn.Linear(9, 3)).state_dict()}, path)
+        # Loading non-strictly here would leave layers randomly initialized
+        # and still produce ASR numbers, so this must raise.
+        with pytest.raises(RuntimeError):
+            _load_teammate_checkpoint(self._vgg_like(), path, torch.device("cpu"))
+
+    def test_reads_the_recorded_accuracy_under_each_known_key(self, tmp_path):
+        from scripts.transfer_eval import read_recorded_accuracy
+
+        for key in ("best_val_accuracy", "val_accuracy", "best_accuracy"):
+            path = tmp_path / f"{key}.pt"
+            torch.save({"model_state": {}, key: 0.9398}, path)
+            assert read_recorded_accuracy(path) == pytest.approx(0.9398)
+
+    def test_missing_recorded_accuracy_returns_none(self, tmp_path):
+        from scripts.transfer_eval import read_recorded_accuracy
+
+        path = tmp_path / "none.pt"
+        torch.save({"model_state": {}}, path)
+        assert read_recorded_accuracy(path) is None

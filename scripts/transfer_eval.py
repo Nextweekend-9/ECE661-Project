@@ -38,6 +38,7 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 import torch
 
 from datasets.official_cifar10 import OfficialCIFAR10
@@ -160,20 +161,28 @@ def main(argv=None):
     manifest, entries = load_artifacts(artifact_dir)
     print(f"Verified {len(entries)} patch artifacts against the manifest.")
 
-    # The patches were optimized on one specific split. Comparing against a
-    # model validated on a different split would be meaningless, so check.
+    # The patches were optimized on one specific split, so a different split
+    # here would make these numbers incomparable. But the manifest fingerprints
+    # the split by hashing split_seed42.npz, and those bytes are not portable:
+    # the file is a zip of .npy members whose encoding can differ between NumPy
+    # versions even when the indices are identical. A byte mismatch is thus
+    # inconclusive, not proof of a different split, so it is reported rather
+    # than treated as fatal. The real gate is the recorded-accuracy check
+    # below, which reproduces a number the checkpoint's owner measured on
+    # THEIR validation split and so tests the split itself.
     provenance = json.loads((Path(args.data_root) / "provenance.json").read_text())
     expected_split = manifest["dataset_provenance"].get("split_file_sha256")
     actual_split = sha256(Path(args.data_root) / "split_seed42.npz")
-    split_matches = expected_split == actual_split
-    print(f"Split fingerprint matches the patch manifest: {split_matches}")
-    if not split_matches:
+    split_bytes_match = expected_split == actual_split
+    print(f"Split file bytes match the patch manifest: {split_bytes_match}")
+    if not split_bytes_match:
         print(
             f"  manifest: {expected_split}\n  local:    {actual_split}\n"
-            "  STOP: the patches were optimized against a different split. "
-            "Transfer numbers computed here would not be comparable."
+            f"  local NumPy {np.__version__}; the manifest's split was written\n"
+            "  under a possibly different version. This is inconclusive on its\n"
+            "  own. The recorded-accuracy check below decides; run\n"
+            "  scripts/diagnose_split.py for the full comparison."
         )
-        return 1
 
     dataset = OfficialCIFAR10(args.data_root, args.split)
     loader = torch.utils.data.DataLoader(
@@ -219,8 +228,16 @@ def main(argv=None):
             # A mismatch means we loaded or preprocessed their model wrongly,
             # and every ASR below would be measured on the wrong model.
             recorded = read_recorded_accuracy(args.checkpoint)
+            if recorded is None and not split_bytes_match:
+                print(
+                    "  STOP: the split file bytes do not match the manifest and "
+                    "this checkpoint\n  records no accuracy, so there is no way "
+                    "to confirm the split is the team's.\n  Obtain the team's "
+                    "split_seed42.npz, or use a checkpoint that records one."
+                )
+                return 1
             if recorded is None:
-                print("  (checkpoint records no accuracy; cannot cross-check)")
+                print("  (checkpoint records no accuracy; split bytes matched instead)")
             elif clean.rate is None or abs(clean.rate - recorded) > 1e-4:
                 print(
                     f"  MISMATCH: owner recorded {recorded:.4f}, we measure "

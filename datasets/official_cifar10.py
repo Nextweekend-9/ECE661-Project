@@ -15,8 +15,13 @@ CLASS_NAMES = ("airplane", "automobile", "bird", "cat", "deer", "dog",
 
 
 def sha256(path):
+    # Chunked rather than hashlib.file_digest, which needs Python 3.11+.
+    # Same digest, but this module also has to import on 3.10 runtimes.
+    digest = hashlib.sha256()
     with Path(path).open("rb") as handle:
-        return hashlib.file_digest(handle, "sha256").hexdigest()
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
 
 
 def stratified_indices(labels, seed=42, validation_per_class=500):

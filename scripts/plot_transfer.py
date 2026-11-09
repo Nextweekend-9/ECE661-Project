@@ -55,7 +55,7 @@ INK_SOFT = "#52514e"
 MODEL_LABELS = {
     "densenet": "DenseNet-BC",
     "vgg": "VGG16-BN",
-    "resnet": "ResNet-18 (source, white-box)",
+    "resnet": "ResNet-18 (source)",
 }
 
 
@@ -123,7 +123,9 @@ def plot_curves(records, output_dir: Path):
                 )
 
         name = MODEL_LABELS.get(payload["receiving_model"], payload["receiving_model"])
-        setting = ("white-box (patches trained on this model)"
+        # Kept to one short line: the panel title is already two lines tall
+        # and a longer subtitle collides with the direct label at 16x16.
+        setting = ("white-box (patches trained here)"
                    if payload["setting"] == "white_box_source" else "transfer")
         clean = payload["results"][0]["clean_accuracy"]
         axes.set_title(f"{name}\n{setting}", fontsize=10.5, color=INK, pad=8)

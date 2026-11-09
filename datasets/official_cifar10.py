@@ -3,11 +3,15 @@
 import hashlib
 import json
 from pathlib import Path
+import pickle
+import tarfile
+from types import SimpleNamespace
 
 import numpy as np
 import torch
 from torch.utils.data import Dataset
 from torchvision.datasets import CIFAR10
+from torchvision.datasets.utils import check_integrity, download_url
 
 
 CLASS_NAMES = ("airplane", "automobile", "bird", "cat", "deer", "dog",
@@ -40,12 +44,54 @@ def verify_classes(dataset):
         raise ValueError("Official batches.meta class ordering mismatch")
 
 
+def _load_training_data(root):
+    """Verify all six official training inputs before unpickling any of them.
+
+    Use torchvision's published filenames/checksums, never its constructor:
+    CIFAR10(train=True) also hashes test_batch in its integrity check.
+    """
+    folder = Path(root) / CIFAR10.base_folder
+    required = [*CIFAR10.train_list, (CIFAR10.meta["filename"], CIFAR10.meta["md5"])]
+    for filename, checksum in required:
+        if not check_integrity(str(folder / filename), checksum):
+            raise RuntimeError(f"Official CIFAR-10 training input missing or corrupted: {filename}")
+    batches, targets = [], []
+    for filename, _ in CIFAR10.train_list:
+        with (folder / filename).open("rb") as handle:
+            entry = pickle.load(handle, encoding="latin1")
+        batches.append(entry["data"])
+        targets.extend(entry["labels"])
+    with (folder / CIFAR10.meta["filename"]).open("rb") as handle:
+        classes = pickle.load(handle, encoding="latin1")[CIFAR10.meta["key"]]
+    data = np.vstack(batches).reshape(-1, 3, 32, 32).transpose((0, 2, 3, 1))
+    return SimpleNamespace(data=data, targets=targets, classes=classes,
+                           class_to_idx=dict(zip(classes, range(len(classes)))),
+                           base_folder=CIFAR10.base_folder, train_list=CIFAR10.train_list,
+                           meta=CIFAR10.meta, filename=CIFAR10.filename,
+                           url=CIFAR10.url, tgz_md5=CIFAR10.tgz_md5)
+
+
+def _extract_training_files(root):
+    """Verify the transport archive and extract only training batches and metadata."""
+    root = Path(root)
+    archive = root / CIFAR10.filename
+    if not check_integrity(str(archive), CIFAR10.tgz_md5):
+        raise ValueError("Official archive failed MD5; do not use it")
+    names = [name for name, _ in CIFAR10.train_list] + [CIFAR10.meta["filename"]]
+    with tarfile.open(archive, "r:gz") as handle:
+        members = [handle.getmember(f"{CIFAR10.base_folder}/{name}") for name in names]
+        if any(not member.isfile() for member in members):
+            raise ValueError("Official training archive members must be regular files")
+        handle.extractall(root, members=members, filter="data")
+
+
 def prepare_dataset(root):
     """Download only when explicitly invoked; refuse an existing dataset root."""
     root = Path(root).resolve()
     if root.exists() and any(root.iterdir()):
         raise ValueError("Fresh official dataset directory required; existing files are preserved")
-    CIFAR10(root=str(root), train=True, download=True)
+    download_url(CIFAR10.url, str(root), filename=CIFAR10.filename, md5=CIFAR10.tgz_md5)
+    _extract_training_files(root)
     return record_dataset(root)
 
 
@@ -54,7 +100,7 @@ def record_dataset(root):
     root = Path(root).resolve()
     if (root / "provenance.json").exists() or (root / "split_seed42.npz").exists():
         raise ValueError("Existing official split/provenance must not be overwritten")
-    dataset = CIFAR10(root=str(root), train=True, download=False)
+    dataset = _load_training_data(root)
     verify_classes(dataset)
     labels = np.asarray(dataset.targets, dtype=np.int64)
     if len(labels) != 50000 or not np.array_equal(np.bincount(labels), np.full(10, 5000)):
@@ -89,7 +135,6 @@ def complete_partial_download(root, workers=8):
     """
     from concurrent.futures import ThreadPoolExecutor, as_completed
     import urllib.request
-    from torchvision.datasets.utils import check_integrity, extract_archive
 
     root = Path(root).resolve()
     archive = root / CIFAR10.filename
@@ -126,9 +171,7 @@ def complete_partial_download(root, workers=8):
         for index in range(workers):
             with (parts/f"part-{index:02d}").open("rb") as source:
                 while block := source.read(1024*1024): target.write(block)
-    if not check_integrity(str(archive),CIFAR10.tgz_md5):
-        raise ValueError("Complete archive failed official MD5; do not use it")
-    extract_archive(str(archive), str(root))
+    _extract_training_files(root)
     return record_dataset(root)
 
 
@@ -144,7 +187,7 @@ class OfficialCIFAR10(Dataset):
             raise ValueError("Explicit official dataset provenance required")
         if sha256(self.root / "split_seed42.npz") != self.provenance["split_file_sha256"]:
             raise ValueError("Split indices changed")
-        base = CIFAR10(root=str(self.root), train=True, download=False)
+        base = _load_training_data(self.root)
         verify_classes(base)
         labels = np.asarray(base.targets, dtype=np.int64)
         with np.load(self.root / "split_seed42.npz", allow_pickle=False) as saved:

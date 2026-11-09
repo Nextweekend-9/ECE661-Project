@@ -46,14 +46,14 @@ def test_offline_adapter_preserves_numeric_labels_pixels_and_manifest(tmp_path,m
     base=np.arange(32*32*3,dtype=np.uint8).reshape(32,32,3)
     data=np.broadcast_to(base,(50000,32,32,3))
     calls=[]
-    def fake_cifar(root,train,download):
-        calls.append((train,download))
+    def fake_cifar(root):
+        calls.append(root)
         return SimpleNamespace(data=data,targets=labels,classes=official.CLASS_NAMES,
                                class_to_idx=dict(zip(official.CLASS_NAMES,range(10))))
-    monkeypatch.setattr(official,"CIFAR10",fake_cifar)
+    monkeypatch.setattr(official,"_load_training_data",fake_cifar)
     dataset=official.OfficialCIFAR10(tmp_path,"val")
     image,label=dataset[0]
-    assert calls==[(True,False)] and len(dataset)==5000
+    assert calls==[tmp_path.resolve()] and len(dataset)==5000
     assert image.shape==(3,32,32) and image.dtype==torch.float32 and image.is_contiguous()
     assert image.min()==0 and image.max()==1 and label.dtype==torch.int64
     assert label.item()==labels[val[0]]

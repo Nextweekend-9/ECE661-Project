@@ -60,13 +60,13 @@ def official_fixture(tmp_path, monkeypatch):
     source_images = np.broadcast_to(image, (50000, 32, 32, 3))
     calls = []
 
-    def fake_cifar10(*, root, train, download):
-        calls.append((root, train, download))
+    def fake_cifar10(root):
+        calls.append(root)
         return SimpleNamespace(data=source_images, targets=labels,
                                classes=list(official.CLASS_NAMES),
                                class_to_idx=dict(zip(official.CLASS_NAMES, range(10))))
 
-    monkeypatch.setattr(official, "CIFAR10", fake_cifar10)
+    monkeypatch.setattr(official, "_load_training_data", fake_cifar10)
     return tmp_path, train, val, calls
 
 
@@ -76,7 +76,7 @@ def test_adapter_provides_raw_chw_pixels_numeric_labels_and_independent_samples(
 
     assert len(dataset) == 5000
     assert np.array_equal(dataset.indices, val_indices)
-    assert calls == [(str(root.resolve()), True, False)]
+    assert calls == [root.resolve()]
     image, label = dataset[0]
     assert image.shape == (3, 32, 32)
     assert image.dtype == torch.float32 and image.is_contiguous()
@@ -114,7 +114,7 @@ def test_adapter_rejects_test_split_and_wrong_provenance(official_fixture):
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
     with pytest.raises(ValueError, match="deterministic stratified"):
         official.OfficialCIFAR10(root, "val")
-    assert calls == [(str(root.resolve()), True, False)]
+    assert calls == [root.resolve()]
 
 
 def test_record_dataset_writes_source_and_split_provenance_without_download(tmp_path, monkeypatch):
@@ -126,18 +126,18 @@ def test_record_dataset_writes_source_and_split_provenance_without_download(tmp_
     (source_dir / "batches.meta").write_bytes(b"class fixture")
     calls = []
 
-    def fake_cifar10(*, root, train, download):
-        calls.append((root, train, download))
+    def fake_cifar10(root):
+        calls.append(root)
         return SimpleNamespace(targets=labels, classes=list(official.CLASS_NAMES),
                                class_to_idx=dict(zip(official.CLASS_NAMES, range(10))),
                                base_folder="cifar", train_list=[("data_batch_1", "unused")],
                                meta={"filename": "batches.meta"}, filename="archive.tar.gz",
                                url="https://example.invalid/cifar", tgz_md5="unused")
 
-    monkeypatch.setattr(official, "CIFAR10", fake_cifar10)
+    monkeypatch.setattr(official, "_load_training_data", fake_cifar10)
     provenance = official.record_dataset(tmp_path)
 
-    assert calls == [(str(tmp_path.resolve()), True, False)]
+    assert calls == [tmp_path.resolve()]
     assert provenance["dataset_source"] == "official_cifar10"
     assert provenance["split_seed"] == 42
     assert (provenance["train_size"], provenance["val_size"]) == (45000, 5000)
@@ -156,10 +156,10 @@ def test_record_dataset_writes_source_and_split_provenance_without_download(tmp_
 def test_prepare_refuses_nonempty_directory_without_downloading(tmp_path, monkeypatch):
     (tmp_path / "keep.txt").write_text("preserve", encoding="utf-8")
 
-    def no_download(**kwargs):
+    def no_download(*args, **kwargs):
         raise AssertionError("Download must not be invoked")
 
-    monkeypatch.setattr(official, "CIFAR10", no_download)
+    monkeypatch.setattr(official, "download_url", no_download)
     with pytest.raises(ValueError, match="existing files"):
         official.prepare_dataset(tmp_path)
     assert (tmp_path / "keep.txt").read_text(encoding="utf-8") == "preserve"

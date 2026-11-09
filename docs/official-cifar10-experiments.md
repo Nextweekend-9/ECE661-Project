@@ -41,15 +41,25 @@ tracked repository rather than copying only the entry-point script.
 
 ## Dataset and labels
 
-`prepare` downloads a fresh Toronto distribution through torchvision into a
-new directory. It refuses nonempty dataset directories. Torchvision verifies
-the published archive MD5 and batch/meta integrity. `batches.meta` must declare
+`prepare` downloads a fresh Toronto archive through torchvision's download
+utility into a new directory and verifies its published MD5. It refuses nonempty
+dataset directories and extracts only the five training batches and metadata.
+`batches.meta` must declare
 the exact official order: airplane, automobile, bird, cat, deer, dog, frog,
 horse, ship, truck (IDs 0 through 9).
 
-Only `CIFAR10(train=True)` is instantiated. The standard archive includes the
-test batch, but no test dataset is instantiated or used for training, model
-selection, attack optimization, or reported metrics. HW2/HW4 data are not used.
+The project loader independently verifies the published MD5 of `data_batch_1`
+through `data_batch_5` and `batches.meta` before unpickling any of them. It never
+constructs torchvision's `CIFAR10`, whose integrity check also reads `test_batch`
+even with `train=True`. Training, validation, attack, model selection, and
+provenance recording never open or hash `test_batch`; an existing test file is
+left untouched, and its absence does not prevent loading.
+
+Downloading and verifying the complete official archive is a transport operation:
+the archive contains both partitions, but preparation/recovery extract only the
+six required training inputs. No standalone test file is extracted, opened, or
+deserialized. HW2/HW4 data are not used. Existing split/provenance files remain
+compatible and are never rewritten by the adapter.
 
 For the official 50,000 training images, a local NumPy PCG64 generator seeded
 42 permutes each class's original row indices. The first 500/class form
@@ -126,6 +136,10 @@ Run `python -B -m pytest tests -q -p no:cacheprovider` for existing and focused
 offline tests. These do not download data. Real-data checks and checkpoint
 reproduction also run during the experiment; report only actually executed
 checks. New sources/docs are visible to Git; data/results are already ignored.
+
+`tests/test_official_cifar10_isolation.py` uses actual file-access audit hooks to
+guard test-file access, verify all six input checksums, and exercise preparation
+and the ResNet/VGG official dataset-loading entry points with offline fixtures.
 
 Official source: https://www.cs.toronto.edu/~kriz/cifar.html
 Torchvision API: https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.CIFAR10.html

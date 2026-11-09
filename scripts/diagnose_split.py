@@ -2,10 +2,18 @@
 
 Why this exists: `provenance.json` fingerprints the split by hashing the
 bytes of `split_seed42.npz`. That is a fine integrity check for one machine,
-but it is NOT a reliable fingerprint across machines, because the file is a
-zip of .npy members whose encoding can differ between NumPy versions even
-when the indices are identical. A byte mismatch therefore does not prove the
-splits differ, and a byte match is stronger than we need.
+but it is NOT portable across machines, and the reason is confirmed rather
+than suspected: `np.savez` writes a zip, and Python's `zipfile` stamps each
+member with a "create system" field that is 0 on Windows and 3 everywhere
+else. A split computed on Windows and the identical split computed on Linux
+therefore differ in bytes while holding exactly the same indices.
+
+(NumPy itself is not the culprit here. It pins the zip member timestamps to
+1980-01-01, so repeated writes of the same arrays on one platform are
+byte-identical.)
+
+A byte mismatch therefore does not prove the splits differ, and a byte match
+is stronger than we need.
 
 What this script reports instead:
 
@@ -81,10 +89,10 @@ def main(argv=None):
         print(f"No split at {split_path}")
         return 1
 
-    print(f"NumPy version here: {np.__version__}")
-    print("Felix Xu recorded NumPy 2.4.6 for the run that produced the")
-    print("team's reference split; a different version here is the most")
-    print("likely reason for a byte mismatch.\n")
+    print(f"NumPy version here: {np.__version__}  platform: {sys.platform}")
+    print("A split-file byte mismatch across machines is expected when the")
+    print("platforms differ: Python's zipfile stamps members with create")
+    print("system 0 on Windows and 3 elsewhere. Compare the CONTENT hash.\n")
 
     with np.load(split_path, allow_pickle=False) as saved:
         train, val = saved["train"], saved["val"]

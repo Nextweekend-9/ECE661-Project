@@ -164,10 +164,11 @@ def main(argv=None):
     # The patches were optimized on one specific split, so a different split
     # here would make these numbers incomparable. But the manifest fingerprints
     # the split by hashing split_seed42.npz, and those bytes are not portable:
-    # the file is a zip of .npy members whose encoding can differ between NumPy
-    # versions even when the indices are identical. A byte mismatch is thus
-    # inconclusive, not proof of a different split, so it is reported rather
-    # than treated as fatal. The real gate is the recorded-accuracy check
+    # np.savez writes a zip, and Python's zipfile stamps members with a create
+    # system field of 0 on Windows and 3 elsewhere, so the same indices hash
+    # differently across platforms. A byte mismatch is thus inconclusive, not
+    # proof of a different split, so it is reported rather than treated as
+    # fatal. The real gate is the recorded-accuracy check
     # below, which reproduces a number the checkpoint's owner measured on
     # THEIR validation split and so tests the split itself.
     provenance = json.loads((Path(args.data_root) / "provenance.json").read_text())
@@ -178,10 +179,10 @@ def main(argv=None):
     if not split_bytes_match:
         print(
             f"  manifest: {expected_split}\n  local:    {actual_split}\n"
-            f"  local NumPy {np.__version__}; the manifest's split was written\n"
-            "  under a possibly different version. This is inconclusive on its\n"
-            "  own. The recorded-accuracy check below decides; run\n"
-            "  scripts/diagnose_split.py for the full comparison."
+            f"  local NumPy {np.__version__}, platform {sys.platform}. Expected\n"
+            "  when the manifest was written on another platform, and\n"
+            "  inconclusive on its own. The recorded-accuracy check below\n"
+            "  decides; run scripts/diagnose_split.py for the full comparison."
         )
 
     dataset = OfficialCIFAR10(args.data_root, args.split)

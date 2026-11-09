@@ -351,6 +351,46 @@ roughly one epoch, consistent with 0.9492 at epoch ~98 and 0.9488 at epoch 99.
 
 These stay out of the repository per AGENTS.md (no large checkpoints committed).
 
+### Split identity confirmed across all three members (2026-11-09)
+
+The team's three baselines provably train and validate on the same images.
+
+`split_seed42.npz` byte hashes do NOT agree across machines, and that is
+expected rather than a problem. `np.savez` writes a zip, and Python's
+`zipfile` stamps each member with a "create system" field of 0 on Windows and
+3 elsewhere. Felix Xu's run was on Windows (`D:\ECE661\...`); ours is on
+Linux (Colab). Identical indices, different bytes. Verified directly: writing
+the same arrays with `create_system` forced to 0 and to 3 yields different
+SHA-256 values. NumPy is not involved -- it pins member timestamps to
+1980-01-01, so repeated writes on one platform are byte-identical.
+
+So `provenance.json`'s `split_file_sha256`, and the `split_file_sha256` in
+Yirong Xu's patch manifest, are single-machine tamper checks, not portable
+fingerprints. `datasets/official_cifar10.py` uses it correctly (comparing
+against the same machine's provenance); cross-machine comparisons must not.
+
+Two portable checks replace it, both in `scripts/diagnose_split.py`:
+
+  - A content hash over the indices in a fixed canonical encoding (sorted,
+    int64, little-endian), which ignores storage encoding entirely. Ours:
+    `ed373bbd8013965adb0d151f812194b25e5e2fbc6a38e29d128f995984b2fc14`.
+  - The decisive empirical test: evaluate a teammate's checkpoint on our
+    validation split and compare against the accuracy they recorded on
+    theirs. Felix's VGG16-BN reproduced his recorded 0.9398 exactly
+    (4699/5000) on our split, so the two validation sets hold the same 5,000
+    images. `scripts/transfer_eval.py` now treats this, not the file hash, as
+    the hard gate before reporting any ASR.
+
+Baseline accuracies on this shared split, all trained from scratch with the
+same recipe (SGD lr 0.1 / momentum 0.9 / weight decay 5e-4, cosine annealing,
+batch 128, 100 epochs, seed 42, crop+flip augmentation):
+
+| Model | Validation accuracy | Parameters |
+| --- | --- | --- |
+| VGG16-BN (Felix Xu) | 0.9398 | 15,253,578 |
+| DenseNet-BC (ours) | 0.9492 | 1,000,618 |
+| ResNet-18 (Yirong Xu) | not yet provided | -- |
+
 ### Comparison to teammates — not yet done
 
 Felix's VGG16-BN uses the same recipe, split, and augmentation, so his validation

@@ -1,5 +1,6 @@
 """Minimal training loop for one universal untargeted pixel-space patch."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from time import perf_counter
 
@@ -26,6 +27,7 @@ def train_untargeted_patch(
     patch_size: int,
     device: torch.device | str,
     location: tuple[int, int] | None = None,
+    placement: Callable[[int], torch.Tensor] | None = None,
     steps: int = 500,
     learning_rate: float = 0.05,
     seed: int = 42,
@@ -37,6 +39,16 @@ def train_untargeted_patch(
     location is supplied, the patch occupies the bottom-right image corner.
     The loader is cycled until exactly ``steps`` updates have completed.
     ``elapsed_seconds`` in history is cumulative wall time since the first step.
+
+    ``placement`` makes the position vary during training, which is what the
+    proposal's placement extension compares against fixed-position training.
+    It is called once per step with the batch size and must return a long
+    tensor of shape [B, 2] holding zero-based (top, left) coordinates; the
+    policy itself, including its random seeding, belongs to the caller so that
+    this loop stays agnostic to it. Supplying both ``location`` and
+    ``placement`` is rejected rather than silently resolved, because the two
+    express contradictory intents. Omitting both keeps the historical
+    bottom-right behaviour exactly, so existing callers are unaffected.
     """
     if type(patch_size) is not int or patch_size <= 0:
         raise ValueError("patch_size must be a positive integer")
@@ -54,6 +66,11 @@ def train_untargeted_patch(
         or any(type(coordinate) is not int for coordinate in location)
     ):
         raise ValueError("location must be an integer (top, left) tuple")
+    if placement is not None:
+        if location is not None:
+            raise ValueError("pass either location or placement, not both")
+        if not callable(placement):
+            raise ValueError("placement must be callable")
 
     generator = torch.Generator().manual_seed(seed)
     initial_patch = torch.rand(3, patch_size, patch_size, generator=generator).to(device)
@@ -77,11 +94,27 @@ def train_untargeted_patch(
 
         images = images.to(device)
         labels = labels.to(device)
-        top, left = location if location is not None else (
-            images.shape[-2] - patch_size,
-            images.shape[-1] - patch_size,
-        )
-        locations = torch.tensor((top, left), dtype=torch.long).view(1, 2).expand(len(images), 2)
+        if placement is not None:
+            locations = placement(len(images))
+            # Validated every step rather than once: a policy that returns the
+            # wrong shape would otherwise be broadcast into silently wrong
+            # placements, and the resulting patch would look trained.
+            if (
+                not isinstance(locations, torch.Tensor)
+                or locations.shape != (len(images), 2)
+                or locations.dtype != torch.long
+            ):
+                raise ValueError(
+                    "placement must return a long tensor of shape [batch_size, 2]"
+                )
+        else:
+            top, left = location if location is not None else (
+                images.shape[-2] - patch_size,
+                images.shape[-1] - patch_size,
+            )
+            locations = (
+                torch.tensor((top, left), dtype=torch.long).view(1, 2).expand(len(images), 2)
+            )
         metrics = optimize_untargeted_step(
             classifier, patch, images, labels, locations=locations, optimizer=optimizer
         )

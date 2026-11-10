@@ -1,0 +1,297 @@
+"""The proposal's placement extension: fixed versus randomized placement training.
+
+Proposal text this implements, verbatim:
+
+    Extension  Compare fixed-placement and random-placement training at
+    selected sizes. Evaluate both on matched fixed and unseen positions,
+    with the same optimization budget.
+
+Design, and the reasoning behind each choice:
+
+  - TWO TRAINING ARMS per patch size. The "fixed" arm trains at the
+    bottom-right corner, matching how every patch in artifacts/ was made.
+    The "random" arm draws an independent position per image per step.
+
+  - ONE OPTIMIZATION BUDGET. Both arms use the same steps, learning rate,
+    batch size, seed and patch initialization, because the proposal requires
+    it and because a difference in budget would be indistinguishable in the
+    results from a difference in placement policy.
+
+  - A HELD-OUT POSITION BLOCK. The random arm does NOT draw from every valid
+    position: a block in the top-left is withheld from training. Without this
+    the phrase "unseen positions" would be false for the random arm, which
+    would otherwise have trained on everything, and the comparison would
+    quietly reduce to "in-distribution versus out-of-distribution" with only
+    one arm out of distribution. Holding positions out makes "unseen" mean
+    the same thing for both arms.
+
+  - TWO EVALUATION CONDITIONS, matching the proposal's two:
+      matched_fixed : the bottom-right corner the fixed arm trained at.
+      held_out      : positions withheld from both arms during training.
+
+  - A MATCHED OCCLUSION CONTROL everywhere. The control is the unchanged
+    patch initialization at the same size and the same positions, so every
+    reported gap isolates optimization from occlusion. At the sizes studied
+    here this matters enormously: a random 16x16 patch already flips a fifth
+    of the validation set.
+
+The hypothesis under test is that random-placement training buys robustness
+to position at some cost in peak strength. The experiment can refute it: if
+the random arm is worse everywhere, including on held-out positions, then
+randomization bought nothing.
+
+Run from the repository root:
+
+    python -m scripts.placement_experiment \
+        --checkpoint results/densenet-seed42/best.pt \
+        --data-root data/cifar10-official \
+        --sizes 7 16 \
+        --output artifacts/placement/densenet-placement.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import torch
+
+from attacks.train_untargeted import train_untargeted_patch
+from datasets.official_cifar10 import OfficialCIFAR10
+from evaluation.evaluator import collect_predictions
+from evaluation.metrics import clean_accuracy, untargeted_asr
+from evaluation.placement import fixed_placement, valid_range
+
+IMAGE_SIZE = 32
+
+
+def sha256(path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def held_out_limit(image_size: int, patch_size: int, fraction: float) -> int:
+    """How many leading rows/columns of placement space to withhold.
+
+    At least one and strictly fewer than the valid range, so that both the
+    held-out set and the training set are non-empty whatever the size.
+    """
+    limit = valid_range(image_size, patch_size)
+    withheld = int(round(limit * fraction))
+    return max(1, min(withheld, limit - 1))
+
+
+def training_placement(patch_size: int, withheld: int, generator: torch.Generator):
+    """Uniform over allowed positions, excluding the held-out top-left block.
+
+    Rejection-free: coordinates are drawn from the allowed span and shifted
+    past the withheld block, so every draw is usable and the distribution
+    stays exactly uniform over the allowed positions.
+    """
+    limit = valid_range(IMAGE_SIZE, patch_size)
+    span = limit - withheld
+
+    def policy(batch_size: int) -> torch.Tensor:
+        drawn = torch.randint(0, span, (batch_size, 2), dtype=torch.long,
+                              generator=generator)
+        return drawn + withheld
+
+    return policy
+
+
+def held_out_placement(patch_size: int, withheld: int, generator: torch.Generator):
+    """Uniform over the withheld block: positions neither arm trained on."""
+
+    def policy(batch_size: int) -> torch.Tensor:
+        return torch.randint(0, withheld, (batch_size, 2), dtype=torch.long,
+                             generator=generator)
+
+    return policy
+
+
+def evaluate(model, loader, device, patch, placement):
+    record = collect_predictions(model, loader, device=device, patch=patch,
+                                 placement=placement)
+    return record, untargeted_asr(record)
+
+
+def rate_payload(rate):
+    return {"successes": rate.successes, "total": rate.total, "rate": rate.rate}
+
+
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--checkpoint", required=True)
+    parser.add_argument("--data-root", default="data/cifar10-official")
+    parser.add_argument("--model", default="densenet", choices=["densenet", "vgg", "resnet"])
+    parser.add_argument("--sizes", type=int, nargs="+", default=[7, 16])
+    parser.add_argument("--steps", type=int, default=500,
+                        help="Shared by both arms; the proposal requires one budget.")
+    parser.add_argument("--learning-rate", type=float, default=0.05)
+    parser.add_argument("--batch-size", type=int, default=128)
+    parser.add_argument("--eval-batch-size", type=int, default=256)
+    parser.add_argument("--held-out-fraction", type=float, default=0.25,
+                        help="Share of each placement axis withheld from training.")
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--num-workers", type=int, default=2)
+    parser.add_argument("--device", default=None, choices=["cpu", "cuda", "mps"])
+    parser.add_argument("--output", default=None)
+    return parser.parse_args(argv)
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    device = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
+
+    from scripts.transfer_eval import load_receiving_model, read_recorded_accuracy
+
+    model = load_receiving_model(args.model, args.checkpoint, device)
+
+    train_set = OfficialCIFAR10(args.data_root, "train")
+    val_set = OfficialCIFAR10(args.data_root, "val")
+    def make_train_loader():
+        """A loader reseeded from scratch, built once per training arm.
+
+        Sharing one loader across the two arms would advance its shuffle
+        state, so the second arm would train on a different image order than
+        the first. The arms would then differ by data order as well as by
+        placement policy, and the experiment could not attribute the result
+        to placement. Rebuilding from the same seed gives both arms the
+        identical training-row sequence.
+        """
+        return torch.utils.data.DataLoader(
+            train_set, batch_size=args.batch_size, shuffle=True,
+            num_workers=args.num_workers, drop_last=True,
+            generator=torch.Generator().manual_seed(args.seed),
+        )
+
+    val_loader = torch.utils.data.DataLoader(
+        val_set, batch_size=args.eval_batch_size, shuffle=False,
+        num_workers=args.num_workers,
+    )
+
+    # Same gate as the transfer runs: if the owner's recorded accuracy does
+    # not reproduce, the model is not loaded as it was trained and no ASR
+    # below would mean anything.
+    clean = clean_accuracy(collect_predictions(model, val_loader, device=device))
+    recorded = read_recorded_accuracy(args.checkpoint)
+    print(f"Clean accuracy: {clean}")
+    if recorded is not None:
+        if clean.rate is None or abs(clean.rate - recorded) > 1e-4:
+            print(f"  MISMATCH: owner recorded {recorded:.4f}, we measure {clean.rate}. Stopping.")
+            return 1
+        print(f"  Load path verified against the recorded {recorded:.4f}.")
+    else:
+        print("  (checkpoint records no accuracy; load path unverified)")
+
+    print(f"\nASR denominator is this model's clean-correct images: n={clean.successes}")
+    print(f"Optimization budget shared by both arms: {args.steps} steps, "
+          f"lr {args.learning_rate}, batch {args.batch_size}, seed {args.seed}\n")
+
+    results = []
+    for size in args.sizes:
+        limit = valid_range(IMAGE_SIZE, size)
+        withheld = held_out_limit(IMAGE_SIZE, size, args.held_out_fraction)
+        corner = IMAGE_SIZE - size
+        print(f"=== patch size {size} ===")
+        print(f"  valid placements per axis: 0..{limit - 1}")
+        print(f"  withheld from training:    0..{withheld - 1}  (both arms)")
+        print(f"  fixed arm trains at:       ({corner},{corner})")
+
+        arms = {}
+        for arm in ("fixed", "random"):
+            print(f"  training the {arm}-placement arm ...")
+            kwargs = {"location": (corner, corner)} if arm == "fixed" else {
+                "placement": training_placement(
+                    size, withheld, torch.Generator().manual_seed(args.seed)),
+            }
+            arms[arm] = train_untargeted_patch(
+                model, make_train_loader(), patch_size=size, device=device,
+                steps=args.steps, learning_rate=args.learning_rate,
+                seed=args.seed, log_every=max(1, args.steps // 4), **kwargs,
+            )
+
+        # The two arms must start from the same initialization, otherwise a
+        # difference between them could come from the draw rather than the
+        # placement policy.
+        if not torch.equal(arms["fixed"].random_patch, arms["random"].random_patch):
+            raise RuntimeError(
+                "the two arms started from different initializations; the "
+                "comparison would confound initialization with placement"
+            )
+
+        def make_placement(condition, size=size, corner=corner, withheld=withheld):
+            """A FRESH placement policy for every single evaluation pass.
+
+            The held-out policy is stateful: it consumes a generator. Reusing
+            one policy across passes would hand each pass a different sequence
+            of positions, so a difference between two patches could come from
+            the positions they happened to meet rather than from the patches.
+            Rebuilding from the same seed makes every pass see identical
+            positions in identical order.
+            """
+            if condition == "matched_fixed":
+                return lambda n: fixed_placement(n, IMAGE_SIZE, size,
+                                                 top=corner, left=corner)
+            return held_out_placement(
+                size, withheld, torch.Generator().manual_seed(args.seed + 1))
+
+        for condition in ("matched_fixed", "held_out"):
+            row = {"patch_size": size, "condition": condition,
+                   "held_out_limit": withheld, "valid_limit": limit,
+                   "clean_accuracy": rate_payload(clean)}
+            for arm in ("fixed", "random"):
+                _, learned = evaluate(model, val_loader, device,
+                                      arms[arm].learned_patch,
+                                      make_placement(condition))
+                _, control = evaluate(model, val_loader, device,
+                                      arms[arm].random_patch,
+                                      make_placement(condition))
+                row[f"{arm}_arm"] = {
+                    "learned": rate_payload(learned),
+                    "control": rate_payload(control),
+                    "gap_pp": (None if learned.rate is None or control.rate is None
+                               else (learned.rate - control.rate) * 100),
+                }
+                print(f"  {condition:>14} | {arm:>6} arm | learned {learned} | "
+                      f"control {control} | gap {row[f'{arm}_arm']['gap_pp']:+.2f}pp")
+            results.append(row)
+        print()
+
+    print("Read each learned ASR against its own control, never against zero: "
+          "at these sizes occlusion alone is already a strong attack.")
+
+    if args.output:
+        output = Path(args.output)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps({
+            "experiment": "placement_extension",
+            "model": args.model,
+            "checkpoint": str(args.checkpoint),
+            "checkpoint_sha256": sha256(args.checkpoint),
+            "split": "val",
+            "split_images": len(val_set),
+            "split_file_sha256": sha256(Path(args.data_root) / "split_seed42.npz"),
+            "dataset_provenance": json.loads(
+                (Path(args.data_root) / "provenance.json").read_text()),
+            "optimization": {
+                "steps": args.steps, "learning_rate": args.learning_rate,
+                "batch_size": args.batch_size, "seed": args.seed,
+                "optimizer": "Adam", "shared_by_both_arms": True,
+            },
+            "held_out_fraction": args.held_out_fraction,
+            "official_test_evaluated": False,
+            "results": results,
+        }, indent=2))
+        print(f"\nWrote {output}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

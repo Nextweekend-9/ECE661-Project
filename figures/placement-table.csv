@@ -1,0 +1,9 @@
+model,patch_size,condition,training_arm,clean_accuracy,learned_asr,learned_count,control_asr,control_count,gap_pp,held_out_limit,valid_limit
+DenseNet-BC,7,matched_fixed,Fixed-placement training,0.9492,0.0449,213/4746,0.0141,67/4746,+3.08,6,26
+DenseNet-BC,7,matched_fixed,Random-placement training,0.9492,0.0297,141/4746,0.0141,67/4746,+1.56,6,26
+DenseNet-BC,7,held_out,Fixed-placement training,0.9492,0.0394,187/4746,0.0438,208/4746,-0.44,6,26
+DenseNet-BC,7,held_out,Random-placement training,0.9492,0.1317,625/4746,0.0438,208/4746,+8.79,6,26
+DenseNet-BC,16,matched_fixed,Fixed-placement training,0.9492,0.9008,4275/4746,0.2179,1034/4746,+68.29,4,17
+DenseNet-BC,16,matched_fixed,Random-placement training,0.9492,0.7948,3772/4746,0.2179,1034/4746,+57.69,4,17
+DenseNet-BC,16,held_out,Fixed-placement training,0.9492,0.8542,4054/4746,0.3331,1581/4746,+52.11,4,17
+DenseNet-BC,16,held_out,Random-placement training,0.9492,0.8030,3811/4746,0.3331,1581/4746,+46.99,4,17

@@ -1,0 +1,1055 @@
+{
+  "receiving_model": "densenet",
+  "attack_type": "targeted",
+  "setting": "transfer",
+  "source_model": "CIFAR-adapted ResNet-18",
+  "source_checkpoint_sha256": "c5eca7fc0abeb52861e5a15ccc1fba1a09ea359f4854bb599e05b79885030125",
+  "checkpoint": "checkpoints/densenet/best.pt",
+  "checkpoint_sha256": "0665dd2c80bf0db17a4154ec6a768c8012fb445a776a193de6cd6918e257d7cb",
+  "split": "val",
+  "split_images": 5000,
+  "split_file_sha256": "0cfdbca77a16acd5ed6cc5032f8515aaaaa4bd1428f50331b13b62b8e42e5aad",
+  "dataset_provenance": {
+    "dataset_source": "official_cifar10",
+    "source_url": "https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz",
+    "archive_md5_expected": "c58f30108f718f92721af3b95e74349a",
+    "archive_sha256": "6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce",
+    "class_names": [
+      "airplane",
+      "automobile",
+      "bird",
+      "cat",
+      "deer",
+      "dog",
+      "frog",
+      "horse",
+      "ship",
+      "truck"
+    ],
+    "class_to_idx": {
+      "airplane": 0,
+      "automobile": 1,
+      "bird": 2,
+      "cat": 3,
+      "deer": 4,
+      "dog": 5,
+      "frog": 6,
+      "horse": 7,
+      "ship": 8,
+      "truck": 9
+    },
+    "partition_used": "official training partition only",
+    "official_test_instantiated": false,
+    "archive_note": "Official distribution includes test_batch; it is never instantiated or used for metrics.",
+    "split_seed": 42,
+    "algorithm": "NumPy PCG64; per-class permutation, first 500 validation; indices sorted",
+    "train_size": 45000,
+    "val_size": 5000,
+    "train_counts": [
+      4500,
+      4500,
+      4500,
+      4500,
+      4500,
+      4500,
+      4500,
+      4500,
+      4500,
+      4500
+    ],
+    "val_counts": [
+      500,
+      500,
+      500,
+      500,
+      500,
+      500,
+      500,
+      500,
+      500,
+      500
+    ],
+    "split_file_sha256": "0cfdbca77a16acd5ed6cc5032f8515aaaaa4bd1428f50331b13b62b8e42e5aad",
+    "source_files_sha256": {
+      "cifar-10-batches-py/data_batch_1": "54636561a3ce25bd3e19253c6b0d8538147b0ae398331ac4a2d86c6d987368cd",
+      "cifar-10-batches-py/data_batch_2": "766b2cef9fbc745cf056b3152224f7cf77163b330ea9a15f9392beb8b89bc5a8",
+      "cifar-10-batches-py/data_batch_3": "0f00d98ebfb30b3ec0ad19f9756dc2630b89003e10525f5e148445e82aa6a1f9",
+      "cifar-10-batches-py/data_batch_4": "3f7bb240661948b8f4d53e36ec720d8306f5668bd0071dcb4e6c947f78e9682b",
+      "cifar-10-batches-py/data_batch_5": "d91802434d8376bbaeeadf58a737e3a1b12ac839077e931237e0dcd43adcb154",
+      "cifar-10-batches-py/batches.meta": "f962466ef690d46b226450fb9aadc74ba4bc64a76aa526b5827fe4bc5c7125cb"
+    },
+    "numpy_version": "2.4.6"
+  },
+  "patch_manifest_optimization": {
+    "optimizer": "Adam",
+    "learning_rate": 0.05,
+    "steps": 500,
+    "batch_size": 128,
+    "seed": 42
+  },
+  "placement_policy": "fixed_bottom_right; location=(32-size, 32-size)",
+  "asr_denominator": "Receiver model clean-correct images whose true label differs from target_class",
+  "official_test_evaluated": false,
+  "results": [
+    {
+      "patch_size": 3,
+      "target_class": 0,
+      "location": [
+        29,
+        29
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 9,
+        "total": 4264,
+        "rate": 0.0021106941838649157
+      },
+      "random_patch_asr": {
+        "successes": 5,
+        "total": 4264,
+        "rate": 0.0011726078799249532
+      },
+      "source_white_box_asr": 0.0013989274889251574
+    },
+    {
+      "patch_size": 3,
+      "target_class": 1,
+      "location": [
+        29,
+        29
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 4,
+        "total": 4264,
+        "rate": 0.0009380863039399625
+      },
+      "random_patch_asr": {
+        "successes": 3,
+        "total": 4264,
+        "rate": 0.0007035647279549719
+      },
+      "source_white_box_asr": 0.000233590282644242
+    },
+    {
+      "patch_size": 3,
+      "target_class": 2,
+      "location": [
+        29,
+        29
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 2,
+        "total": 4275,
+        "rate": 0.00046783625730994154
+      },
+      "random_patch_asr": {
+        "successes": 1,
+        "total": 4275,
+        "rate": 0.00023391812865497077
+      },
+      "source_white_box_asr": 0.0009298000929800093
+    },
+    {
+      "patch_size": 3,
+      "target_class": 3,
+      "location": [
+        29,
+        29
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 4,
+        "total": 4291,
+        "rate": 0.0009321836401771149
+      },
+      "random_patch_asr": {
+        "successes": 3,
+        "total": 4291,
+        "rate": 0.0006991377301328362
+      },
+      "source_white_box_asr": 0.0013892104653855058
+    },
+    {
+      "patch_size": 3,
+      "target_class": 4,
+      "location": [
+        29,
+        29
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 1,
+        "total": 4271,
+        "rate": 0.00023413720440177945
+      },
+      "random_patch_asr": {
+        "successes": 1,
+        "total": 4271,
+        "rate": 0.00023413720440177945
+      },
+      "source_white_box_asr": 0.00023342670401493932
+    },
+    {
+      "patch_size": 3,
+      "target_class": 5,
+      "location": [
+        29,
+        29
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 9,
+        "total": 4302,
+        "rate": 0.0020920502092050207
+      },
+      "random_patch_asr": {
+        "successes": 10,
+        "total": 4302,
+        "rate": 0.0023245002324500234
+      },
+      "source_white_box_asr": 0.0006955715279387897
+    },
+    {
+      "patch_size": 3,
+      "target_class": 6,
+      "location": [
+        29,
+        29
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 2,
+        "total": 4263,
+        "rate": 0.0004691531785127844
+      },
+      "random_patch_asr": {
+        "successes": 2,
+        "total": 4263,
+        "rate": 0.0004691531785127844
+      },
+      "source_white_box_asr": 0.00023337222870478414
+    },
+    {
+      "patch_size": 3,
+      "target_class": 7,
+      "location": [
+        29,
+        29
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 2,
+        "total": 4270,
+        "rate": 0.000468384074941452
+      },
+      "random_patch_asr": {
+        "successes": 2,
+        "total": 4270,
+        "rate": 0.000468384074941452
+      },
+      "source_white_box_asr": 0.00023342670401493932
+    },
+    {
+      "patch_size": 3,
+      "target_class": 8,
+      "location": [
+        29,
+        29
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 2,
+        "total": 4252,
+        "rate": 0.00047036688617121356
+      },
+      "random_patch_asr": {
+        "successes": 2,
+        "total": 4252,
+        "rate": 0.00047036688617121356
+      },
+      "source_white_box_asr": 0.0007019185774450163
+    },
+    {
+      "patch_size": 3,
+      "target_class": 9,
+      "location": [
+        29,
+        29
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 5,
+        "total": 4262,
+        "rate": 0.0011731581417175035
+      },
+      "random_patch_asr": {
+        "successes": 4,
+        "total": 4262,
+        "rate": 0.0009385265133740028
+      },
+      "source_white_box_asr": 0.001868722261153936
+    },
+    {
+      "patch_size": 5,
+      "target_class": 0,
+      "location": [
+        27,
+        27
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 17,
+        "total": 4264,
+        "rate": 0.00398686679174484
+      },
+      "random_patch_asr": {
+        "successes": 8,
+        "total": 4264,
+        "rate": 0.001876172607879925
+      },
+      "source_white_box_asr": 0.0097924924224761
+    },
+    {
+      "patch_size": 5,
+      "target_class": 1,
+      "location": [
+        27,
+        27
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 5,
+        "total": 4264,
+        "rate": 0.0011726078799249532
+      },
+      "random_patch_asr": {
+        "successes": 3,
+        "total": 4264,
+        "rate": 0.0007035647279549719
+      },
+      "source_white_box_asr": 0.000700770847932726
+    },
+    {
+      "patch_size": 5,
+      "target_class": 2,
+      "location": [
+        27,
+        27
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 2,
+        "total": 4275,
+        "rate": 0.00046783625730994154
+      },
+      "random_patch_asr": {
+        "successes": 2,
+        "total": 4275,
+        "rate": 0.00046783625730994154
+      },
+      "source_white_box_asr": 0.0009298000929800093
+    },
+    {
+      "patch_size": 5,
+      "target_class": 3,
+      "location": [
+        27,
+        27
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 23,
+        "total": 4291,
+        "rate": 0.005360055931018411
+      },
+      "random_patch_asr": {
+        "successes": 9,
+        "total": 4291,
+        "rate": 0.0020974131903985084
+      },
+      "source_white_box_asr": 0.005788376939106275
+    },
+    {
+      "patch_size": 5,
+      "target_class": 4,
+      "location": [
+        27,
+        27
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 6,
+        "total": 4271,
+        "rate": 0.0014048232264106766
+      },
+      "random_patch_asr": {
+        "successes": 2,
+        "total": 4271,
+        "rate": 0.0004682744088035589
+      },
+      "source_white_box_asr": 0.0014005602240896359
+    },
+    {
+      "patch_size": 5,
+      "target_class": 5,
+      "location": [
+        27,
+        27
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 23,
+        "total": 4302,
+        "rate": 0.005346350534635054
+      },
+      "random_patch_asr": {
+        "successes": 8,
+        "total": 4302,
+        "rate": 0.0018596001859600185
+      },
+      "source_white_box_asr": 0.00881057268722467
+    },
+    {
+      "patch_size": 5,
+      "target_class": 6,
+      "location": [
+        27,
+        27
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 3,
+        "total": 4263,
+        "rate": 0.0007037297677691766
+      },
+      "random_patch_asr": {
+        "successes": 3,
+        "total": 4263,
+        "rate": 0.0007037297677691766
+      },
+      "source_white_box_asr": 0.0014002333722287048
+    },
+    {
+      "patch_size": 5,
+      "target_class": 7,
+      "location": [
+        27,
+        27
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 3,
+        "total": 4270,
+        "rate": 0.000702576112412178
+      },
+      "random_patch_asr": {
+        "successes": 2,
+        "total": 4270,
+        "rate": 0.000468384074941452
+      },
+      "source_white_box_asr": 0.0011671335200746965
+    },
+    {
+      "patch_size": 5,
+      "target_class": 8,
+      "location": [
+        27,
+        27
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 4,
+        "total": 4252,
+        "rate": 0.0009407337723424271
+      },
+      "random_patch_asr": {
+        "successes": 2,
+        "total": 4252,
+        "rate": 0.00047036688617121356
+      },
+      "source_white_box_asr": 0.0016378100140383716
+    },
+    {
+      "patch_size": 5,
+      "target_class": 9,
+      "location": [
+        27,
+        27
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 13,
+        "total": 4262,
+        "rate": 0.003050211168465509
+      },
+      "random_patch_asr": {
+        "successes": 6,
+        "total": 4262,
+        "rate": 0.0014077897700610043
+      },
+      "source_white_box_asr": 0.009577201588413922
+    },
+    {
+      "patch_size": 7,
+      "target_class": 0,
+      "location": [
+        25,
+        25
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 68,
+        "total": 4264,
+        "rate": 0.01594746716697936
+      },
+      "random_patch_asr": {
+        "successes": 8,
+        "total": 4264,
+        "rate": 0.001876172607879925
+      },
+      "source_white_box_asr": 0.03170902308230357
+    },
+    {
+      "patch_size": 7,
+      "target_class": 1,
+      "location": [
+        25,
+        25
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 8,
+        "total": 4264,
+        "rate": 0.001876172607879925
+      },
+      "random_patch_asr": {
+        "successes": 4,
+        "total": 4264,
+        "rate": 0.0009380863039399625
+      },
+      "source_white_box_asr": 0.01635131978509694
+    },
+    {
+      "patch_size": 7,
+      "target_class": 2,
+      "location": [
+        25,
+        25
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 18,
+        "total": 4275,
+        "rate": 0.004210526315789474
+      },
+      "random_patch_asr": {
+        "successes": 7,
+        "total": 4275,
+        "rate": 0.0016374269005847953
+      },
+      "source_white_box_asr": 0.01092515109251511
+    },
+    {
+      "patch_size": 7,
+      "target_class": 3,
+      "location": [
+        25,
+        25
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 7,
+        "total": 4291,
+        "rate": 0.0016313213703099511
+      },
+      "random_patch_asr": {
+        "successes": 15,
+        "total": 4291,
+        "rate": 0.003495688650664181
+      },
+      "source_white_box_asr": 0.007409122482056031
+    },
+    {
+      "patch_size": 7,
+      "target_class": 4,
+      "location": [
+        25,
+        25
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 39,
+        "total": 4271,
+        "rate": 0.009131350971669398
+      },
+      "random_patch_asr": {
+        "successes": 3,
+        "total": 4271,
+        "rate": 0.0007024116132053383
+      },
+      "source_white_box_asr": 0.056255835667600375
+    },
+    {
+      "patch_size": 7,
+      "target_class": 5,
+      "location": [
+        25,
+        25
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 39,
+        "total": 4302,
+        "rate": 0.00906555090655509
+      },
+      "random_patch_asr": {
+        "successes": 11,
+        "total": 4302,
+        "rate": 0.0025569502556950256
+      },
+      "source_white_box_asr": 0.025504289357755623
+    },
+    {
+      "patch_size": 7,
+      "target_class": 6,
+      "location": [
+        25,
+        25
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 2,
+        "total": 4263,
+        "rate": 0.0004691531785127844
+      },
+      "random_patch_asr": {
+        "successes": 1,
+        "total": 4263,
+        "rate": 0.0002345765892563922
+      },
+      "source_white_box_asr": 0.001633605600933489
+    },
+    {
+      "patch_size": 7,
+      "target_class": 7,
+      "location": [
+        25,
+        25
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 4,
+        "total": 4270,
+        "rate": 0.000936768149882904
+      },
+      "random_patch_asr": {
+        "successes": 2,
+        "total": 4270,
+        "rate": 0.000468384074941452
+      },
+      "source_white_box_asr": 0.0035014005602240898
+    },
+    {
+      "patch_size": 7,
+      "target_class": 8,
+      "location": [
+        25,
+        25
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 16,
+        "total": 4252,
+        "rate": 0.0037629350893697085
+      },
+      "random_patch_asr": {
+        "successes": 2,
+        "total": 4252,
+        "rate": 0.00047036688617121356
+      },
+      "source_white_box_asr": 0.008890968647636874
+    },
+    {
+      "patch_size": 7,
+      "target_class": 9,
+      "location": [
+        25,
+        25
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 26,
+        "total": 4262,
+        "rate": 0.006100422336931018
+      },
+      "random_patch_asr": {
+        "successes": 14,
+        "total": 4262,
+        "rate": 0.00328484279680901
+      },
+      "source_white_box_asr": 0.03153468815697267
+    },
+    {
+      "patch_size": 16,
+      "target_class": 0,
+      "location": [
+        16,
+        16
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 2452,
+        "total": 4264,
+        "rate": 0.575046904315197
+      },
+      "random_patch_asr": {
+        "successes": 7,
+        "total": 4264,
+        "rate": 0.0016416510318949344
+      },
+      "source_white_box_asr": 1.0
+    },
+    {
+      "patch_size": 16,
+      "target_class": 1,
+      "location": [
+        16,
+        16
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 2280,
+        "total": 4264,
+        "rate": 0.5347091932457786
+      },
+      "random_patch_asr": {
+        "successes": 15,
+        "total": 4264,
+        "rate": 0.003517823639774859
+      },
+      "source_white_box_asr": 0.9997664097173558
+    },
+    {
+      "patch_size": 16,
+      "target_class": 2,
+      "location": [
+        16,
+        16
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 1739,
+        "total": 4275,
+        "rate": 0.40678362573099414
+      },
+      "random_patch_asr": {
+        "successes": 556,
+        "total": 4275,
+        "rate": 0.13005847953216373
+      },
+      "source_white_box_asr": 1.0
+    },
+    {
+      "patch_size": 16,
+      "target_class": 3,
+      "location": [
+        16,
+        16
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 946,
+        "total": 4291,
+        "rate": 0.22046143090188766
+      },
+      "random_patch_asr": {
+        "successes": 130,
+        "total": 4291,
+        "rate": 0.030295968305756232
+      },
+      "source_white_box_asr": 1.0
+    },
+    {
+      "patch_size": 16,
+      "target_class": 4,
+      "location": [
+        16,
+        16
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 963,
+        "total": 4271,
+        "rate": 0.2254741278389136
+      },
+      "random_patch_asr": {
+        "successes": 10,
+        "total": 4271,
+        "rate": 0.0023413720440177946
+      },
+      "source_white_box_asr": 1.0
+    },
+    {
+      "patch_size": 16,
+      "target_class": 5,
+      "location": [
+        16,
+        16
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 429,
+        "total": 4302,
+        "rate": 0.099721059972106
+      },
+      "random_patch_asr": {
+        "successes": 26,
+        "total": 4302,
+        "rate": 0.00604370060437006
+      },
+      "source_white_box_asr": 1.0
+    },
+    {
+      "patch_size": 16,
+      "target_class": 6,
+      "location": [
+        16,
+        16
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 458,
+        "total": 4263,
+        "rate": 0.10743607787942763
+      },
+      "random_patch_asr": {
+        "successes": 23,
+        "total": 4263,
+        "rate": 0.005395261552897021
+      },
+      "source_white_box_asr": 0.9997666277712952
+    },
+    {
+      "patch_size": 16,
+      "target_class": 7,
+      "location": [
+        16,
+        16
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 478,
+        "total": 4270,
+        "rate": 0.11194379391100702
+      },
+      "random_patch_asr": {
+        "successes": 4,
+        "total": 4270,
+        "rate": 0.000936768149882904
+      },
+      "source_white_box_asr": 1.0
+    },
+    {
+      "patch_size": 16,
+      "target_class": 8,
+      "location": [
+        16,
+        16
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 782,
+        "total": 4252,
+        "rate": 0.1839134524929445
+      },
+      "random_patch_asr": {
+        "successes": 46,
+        "total": 4252,
+        "rate": 0.010818438381937912
+      },
+      "source_white_box_asr": 0.9955545156761816
+    },
+    {
+      "patch_size": 16,
+      "target_class": 9,
+      "location": [
+        16,
+        16
+      ],
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "learned_patch_asr": {
+        "successes": 1806,
+        "total": 4262,
+        "rate": 0.4237447207883623
+      },
+      "random_patch_asr": {
+        "successes": 217,
+        "total": 4262,
+        "rate": 0.05091506335053965
+      },
+      "source_white_box_asr": 1.0
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+# Cross-model transfer of ResNet-18 universal targeted patches
+
+Measured 2026-11-10 on the shared official CIFAR-10 validation split (5,000
+images). The 40 patches (10 target classes x 4 sizes) come from
+`artifacts/resnet-targeted/`, optimized by Yirong Xu against a CIFAR-adapted
+ResNet-18 and applied here **without any optimization against the receiving
+model**. This completes the half of proposal section 5's transferability
+study that `docs/transfer-results.md` left open:
+
+> **Transferability** — Apply ResNet-trained patches to VGG and DenseNet
+> without target-model optimization; **measure both attack types**.
+
+Reproduce with:
+
+```
+python -m scripts.targeted_transfer_eval --model densenet \
+    --checkpoint <our best.pt> --data-root <official root> \
+    --output artifacts/transfer/densenet-targeted-from-resnet.json
+
+python -m scripts.plot_targeted_transfer \
+    --results artifacts/transfer/*-targeted-from-resnet.json --output-dir figures
+```
+
+## Protocol
+
+- **The denominator is the receiving model's clean-correct images whose true
+  label differs from the target.** Images already labelled as the target are
+  excluded: a patched prediction of "airplane" on an image that really is an
+  airplane is the prediction the model was supposed to make. The denominator
+  therefore changes with the target class (4,252 to 4,302 on DenseNet, 4,209
+  to 4,263 on VGG) and no single number describes the table.
+- The learned patch and its random control share one placement and one
+  eligibility mask, so the gap isolates optimization from occlusion.
+- Placement is the fixed bottom-right coordinate each patch was optimized at.
+- The official test split is untouched.
+
+Both runs passed the load-path gate: measured clean accuracy reproduced the
+value each checkpoint's owner recorded (DenseNet 0.9492, VGG 0.9398) exactly.
+Those are the same clean-correct counts as the untargeted runs (4,746 and
+4,699), and the patches' source checkpoint hash
+(`c5eca7fc...`) is identical to the untargeted manifest's, so **targeted and
+untargeted results on this page are directly comparable rather than merely
+adjacent**.
+
+## Results
+
+Figure: `figures/targeted-transfer-heatmap.pdf` / `.png`.
+Full 80-row grid: `figures/targeted-transfer-table.csv`.
+16x16 rows: `figures/targeted-transfer-table.md`.
+
+Gap over the occlusion control, in percentage points:
+
+| Target | DenseNet 3 / 5 / 7 / 16 | VGG 3 / 5 / 7 / 16 |
+| --- | --- | --- |
+| 0 airplane | +0.1 / +0.2 / +1.4 / **+57.3** | +0.0 / +0.5 / +1.5 / **+70.1** |
+| 1 automobile | +0.0 / +0.0 / +0.1 / **+53.1** | -0.0 / +0.0 / +0.3 / **+76.5** |
+| 2 bird | +0.0 / +0.0 / +0.3 / **+27.7** | +0.1 / +1.0 / +1.9 / **+44.9** |
+| 3 cat | +0.0 / +0.3 / -0.2 / **+19.0** | +0.4 / +0.7 / -0.1 / **+17.6** |
+| 4 deer | +0.0 / +0.1 / +0.8 / **+22.3** | +0.0 / +0.0 / +0.5 / **+37.6** |
+| 5 dog | -0.0 / +0.3 / +0.7 / **+9.4** | +0.1 / +0.1 / +0.2 / **+0.2** |
+| 6 frog | +0.0 / +0.0 / +0.0 / **+10.2** | +0.0 / +0.0 / +0.1 / **+18.2** |
+| 7 horse | +0.0 / +0.0 / +0.0 / **+11.1** | +0.0 / +0.2 / +0.2 / **+7.1** |
+| 8 ship | +0.0 / +0.0 / +0.3 / **+17.3** | -0.0 / +0.1 / +0.0 / **+16.2** |
+| 9 truck | +0.0 / +0.2 / +0.3 / **+37.3** | +0.2 / +0.5 / +0.4 / **+51.6** |
+
+## What the numbers support
+
+**Targeted transfer is confined to 16x16.** At 3x3, 5x5 and 7x7 every one of
+the 60 cells is under +2 pp, and six are negative. Across both models and
+all three small sizes the attack is indistinguishable from pasting noise of
+the same size in the same place. This matches the untargeted finding at 3x3
+and extends it: for targeted attacks the dead zone reaches all the way to
+7x7, which untargeted transfer had already escaped (+9.30 pp on VGG).
+
+**Targeted transfer is harder than untargeted transfer at every size.** On
+VGG at 7x7, untargeted transfer gained +9.30 pp while the best targeted cell
+gains +1.91 pp. The comparison is legitimate here because both attack types
+used the same source checkpoint, the same split, and the same receiving
+checkpoints. This is the ordering the proposal asked to test, and it holds.
+
+**At 16x16 the outcome depends more on the target class than on the
+receiving model.** On DenseNet the gap ranges from +9.4 pp (dog) to +57.3 pp
+(airplane), a factor of six. On VGG it ranges from +0.2 pp (dog) to +76.5 pp
+(automobile), a factor of over three hundred. Quoting a single averaged
+targeted ASR would conceal this entirely.
+
+**The two models rank the target classes similarly.** Airplane, automobile
+and truck are the three easiest targets on both; dog and horse are among the
+hardest on both. Dog is the single hardest on each. Since the patches were
+optimized against neither model, this shared ordering is a property the two
+receivers have in common, not an artifact of one architecture.
+
+**Occlusion alone can favour specific classes, so the control is not
+decorative.** A random 16x16 patch sends 556 DenseNet images to "bird"
+(13.0%) and 350 VGG images (8.3%), while most other targets see near zero.
+The raw learned ASR for bird on DenseNet is 40.68%; after subtracting its own
+control the gap is +27.7 pp. Roughly a third of that apparent success is the
+model's fallback preference under occlusion rather than anything the patch
+learned.
+
+## What the numbers do not support
+
+**No mechanism for the class ordering is established.** Vehicle targets
+(airplane, automobile, truck) transfer well and animal targets (dog, horse,
+cat) transfer poorly, on both receivers. A plausible story is that CIFAR-10's
+animal classes sit closer together in representation space, so steering an
+image into one specific animal class is harder than steering it into a
+visually distinctive vehicle class. **This experiment cannot test that.**
+Confirming it would need a representation-level analysis, or at minimum the
+confusion structure of each receiving model's clean predictions, neither of
+which was run. Report the ordering as an observation with a candidate
+explanation, not as a finding about class geometry.
+
+**The dog result on VGG is unexplained and may not be real.** +0.21 pp
+(17/4261 against a control of 8/4261) is total failure, while the same patch
+family reaches +76.55 pp on automobile. Whether this reflects something about
+the dog class, about that particular patch's optimization, or about a single
+unlucky run cannot be determined from one seed.
+
+**The white-box column is not re-measured.** `source_white_box_asr` in the
+CSV is the value the patches' author recorded, carried through from the
+manifest rather than independently reproduced here. Two spot checks were
+reproduced exactly (target 0 size 3: 6/4289; target 1 size 3: 1/4281) on the
+local ResNet checkpoint, which verifies the pipeline and the split, but the
+remaining 38 values are taken on trust. Re-running the full white-box set
+would make the transfer-loss comparison first-hand.
+
+**Single seed.** All 40 patches were optimized once, at seed 42, at one fixed
+placement. None of the gaps above carries an uncertainty estimate, which is
+why the small-size cells can only be called "indistinguishable from the
+control" rather than "zero".
+
+## Open items
+
+1. Re-measure the white-box targeted row locally so the transfer loss is
+   first-hand across all 40 configurations.
+2. Repeat at least the 16x16 row at a second patch seed, to tell the class
+   ordering apart from run-to-run variation.
+3. If the class ordering is to be discussed in the report, pair it with each
+   receiver's clean confusion matrix, which is cheap and would support or
+   undercut the representation-similarity story.

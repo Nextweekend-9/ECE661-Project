@@ -60,7 +60,7 @@ from pathlib import Path
 import torch
 
 from attacks.train_untargeted import train_untargeted_patch
-from datasets.official_cifar10 import OfficialCIFAR10
+from datasets.official_cifar10 import OfficialCIFAR10, split_content_hash
 from evaluation.evaluator import collect_predictions
 from evaluation.metrics import clean_accuracy, untargeted_asr
 from evaluation.placement import fixed_placement, valid_range
@@ -190,6 +190,8 @@ def main(argv=None):
     else:
         print("  (checkpoint records no accuracy; load path unverified)")
 
+    print(f"Split CONTENT hash (portable, compare across machines): "
+          f"{split_content_hash(args.data_root)}")
     print(f"\nASR denominator is this model's clean-correct images: n={clean.successes}")
     print(f"Optimization budget shared by both arms: {args.steps} steps, "
           f"lr {args.learning_rate}, batch {args.batch_size}, seed {args.seed}\n")
@@ -278,6 +280,10 @@ def main(argv=None):
             "split": "val",
             "split_images": len(val_set),
             "split_file_sha256": sha256(Path(args.data_root) / "split_seed42.npz"),
+            # Portable across machines, unlike split_file_sha256 above: two
+            # runs that agree here evaluated the same images whatever their
+            # NumPy version or platform wrote into the archive.
+            "split_content_sha256": split_content_hash(args.data_root),
             "dataset_provenance": json.loads(
                 (Path(args.data_root) / "provenance.json").read_text()),
             "optimization": {

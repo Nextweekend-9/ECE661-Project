@@ -41,7 +41,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from datasets.official_cifar10 import OfficialCIFAR10
+from datasets.official_cifar10 import OfficialCIFAR10, split_content_hash
 from evaluation.evaluator import collect_predictions
 from evaluation.metrics import clean_accuracy, untargeted_asr
 from evaluation.placement import fixed_placement
@@ -184,6 +184,8 @@ def main(argv=None):
             "  inconclusive on its own. The recorded-accuracy check below\n"
             "  decides; run scripts/diagnose_split.py for the full comparison."
         )
+    print(f"Split CONTENT hash (portable, compare across machines): "
+          f"{split_content_hash(args.data_root)}")
 
     dataset = OfficialCIFAR10(args.data_root, args.split)
     loader = torch.utils.data.DataLoader(
@@ -292,6 +294,10 @@ def main(argv=None):
             "split": args.split,
             "split_images": len(dataset),
             "split_file_sha256": actual_split,
+            # Portable across machines, unlike split_file_sha256 above: two
+            # runs that agree here evaluated the same images whatever their
+            # NumPy version or platform wrote into the archive.
+            "split_content_sha256": split_content_hash(args.data_root),
             "dataset_provenance": provenance,
             "patch_manifest_optimization": manifest["optimization"],
             "placement_policy": manifest["placement"]["policy"],

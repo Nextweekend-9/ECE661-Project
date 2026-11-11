@@ -50,16 +50,15 @@ from pathlib import Path
 import numpy as np
 import torch
 
+# Teammates are told to run this file directly to compare one string, so it
+# must import whether invoked as `python scripts/diagnose_split.py` or as
+# `python -m scripts.diagnose_split`. Only the latter puts the repository
+# root on sys.path.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-def canonical_split_hash(train: np.ndarray, val: np.ndarray) -> str:
-    """Hash the split's CONTENT, independent of file or NumPy encoding."""
-    digest = hashlib.sha256()
-    for name, array in (("train", train), ("val", val)):
-        canonical = np.sort(np.asarray(array).astype("<i8", copy=False))
-        digest.update(name.encode())
-        digest.update(str(canonical.size).encode())
-        digest.update(canonical.tobytes())
-    return digest.hexdigest()
+# The hash lives with the dataset so every writer of a result file uses
+# the same definition; this script is only one of its consumers.
+from datasets.official_cifar10 import canonical_split_hash  # noqa: E402
 
 
 def file_sha256(path) -> str:

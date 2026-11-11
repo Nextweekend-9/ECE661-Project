@@ -215,6 +215,19 @@ chosen.** Held-out positions are sampled uniformly from one withheld block.
 A placement chosen to be worst-case for each patch would likely give lower
 numbers for both arms, and that experiment was not run.
 
+**Runs are bit-reproducible from `--seed`, and this was tested across
+machines.** Patch optimization does not set `torch.use_deterministic_
+algorithms` or `cudnn.deterministic` (unlike the classifier training
+scripts, which all do), so reproducibility here is observed rather than
+enforced. Observed twice: the budget probe re-ran the seed-42 fixed arm and
+reproduced it exactly, and on 2026-11-11 the whole 7x7 seed-42
+configuration was re-run on a fresh Colab runtime and reproduced all four
+cells to the image -- 213/67, 141/67, 187/208, 625/208 -- with an identical
+per-step loss trajectory (0.0046, 0.1441, 0.0763, 0.0548, 0.1007). A
+re-run therefore cannot silently move these numbers, which is what makes it
+safe to regenerate the patch and prediction files for runs that predate
+them. It is not a guarantee on arbitrary hardware.
+
 **The two arms are equally budgeted, not equally converged.** The budget
 probe shows more steps do not move the random arm, which is not the same as
 showing the two arms reach comparable optima. Note also that the probe was

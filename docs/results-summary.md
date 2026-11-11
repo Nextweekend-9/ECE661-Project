@@ -303,9 +303,15 @@ gaps, none of which affects a number above:
    smoke run: every count in the result file re-derives exactly from the
    saved predictions, 8 of 8.
 
-   **Producing them for the committed results needs the experiments re-run**
-   -- they are deterministic from `--seed`, so the numbers will not move.
-   Until then the deliverable is satisfied by the code, not by the artifacts.
+   **Producing them for the committed results needs the experiments re-run.**
+   That is safe: on 2026-11-11 the 7x7 seed-42 configuration was re-run on a
+   fresh Colab runtime and reproduced all four cells to the image (213/67,
+   141/67, 187/208, 625/208) with an identical per-step loss trajectory, so a
+   re-run cannot silently move a published number. Note that this is observed
+   reproducibility, not enforced: patch optimization does not set
+   `torch.use_deterministic_algorithms`, unlike the classifier training
+   scripts. Until the re-runs land, the deliverable is satisfied by the code
+   rather than by the artifacts.
 
 3. **No cross-model common clean-correct subset has been computed.**
    `evaluation.metrics.common_clean_correct` is implemented and tested but

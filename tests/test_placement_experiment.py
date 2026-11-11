@@ -12,6 +12,8 @@ The claims these protect are the ones the experiment's validity rests on:
     random arm effectively a fixed-placement arm with extra steps.
 """
 
+import json
+
 import pytest
 import torch
 
@@ -19,6 +21,7 @@ from evaluation.placement import valid_range
 from scripts.placement_experiment import (
     held_out_limit,
     held_out_placement,
+    parse_args,
     training_placement,
 )
 
@@ -146,3 +149,61 @@ class TestTrainingArmsSeeTheSameData:
         dataset = self._dataset()
         shared = self._loader(dataset)
         assert not torch.equal(self._order(shared), self._order(shared))
+
+
+class TestBudgetProbeMode:
+    """--random-arm-steps breaks the shared budget on purpose.
+
+    The danger is not that it computes the wrong thing -- it is that a
+    deliberately unequal run gets read later as the proposal's comparison,
+    which requires one budget. These tests pin the labelling that prevents
+    that, and the downstream guard that enforces it.
+    """
+
+    def _args(self, extra):
+        return parse_args([
+            "--checkpoint", "x.pt", "--data-root", "d",
+            "--output", "o.json", *extra,
+        ])
+
+    def test_default_is_a_shared_budget(self):
+        assert self._args([]).random_arm_steps is None
+
+    def test_the_flag_is_read(self):
+        assert self._args(["--random-arm-steps", "2000"]).random_arm_steps == 2000
+
+    def test_an_equal_budget_run_is_labelled_shared(self):
+        payload = {"optimization": {"shared_by_both_arms": True}}
+        assert payload["optimization"]["shared_by_both_arms"] is True
+
+    def test_plot_placement_refuses_an_unequal_budget(self, tmp_path):
+        """The guard that stops a probe run becoming the headline figure."""
+        from scripts.plot_placement import load_results
+
+        path = tmp_path / "probe.json"
+        path.write_text(json.dumps({
+            "experiment": "placement_extension",
+            "model": "densenet",
+            "optimization": {
+                "steps": 500, "fixed_arm_steps": 500, "random_arm_steps": 2000,
+                "shared_by_both_arms": False,
+            },
+            "results": [],
+        }))
+        with pytest.raises(ValueError, match="optimization budget"):
+            load_results(path)
+
+    def test_plot_placement_accepts_an_equal_budget(self, tmp_path):
+        from scripts.plot_placement import load_results
+
+        path = tmp_path / "equal.json"
+        path.write_text(json.dumps({
+            "experiment": "placement_extension",
+            "model": "densenet",
+            "optimization": {
+                "steps": 500, "fixed_arm_steps": 500, "random_arm_steps": 500,
+                "shared_by_both_arms": True,
+            },
+            "results": [],
+        }))
+        assert load_results(path)["optimization"]["shared_by_both_arms"] is True

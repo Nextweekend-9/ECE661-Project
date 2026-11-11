@@ -17,6 +17,25 @@ Design, and the reasoning behind each choice:
     it and because a difference in budget would be indistinguishable in the
     results from a difference in placement policy.
 
+    --random-arm-steps deliberately breaks that symmetry, and is NOT a way
+    to produce the proposal's comparison. It exists for one follow-up
+    question raised by the equal-budget run: at 16x16 the fixed arm beat the
+    random arm at unseen positions, reversing the hypothesis, and one
+    explanation is that the random arm is merely under-trained -- it
+    optimizes a harder objective (one patch for many positions) on the same
+    number of steps. Giving ONLY the random arm more steps makes this a
+    one-sided test:
+
+      random arm still loses with a larger budget  -> the reversal is not a
+          budget artifact, and the equal-budget conclusion stands.
+      random arm catches up                        -> the reversal may be a
+          budget artifact, and the equal-budget result must be reported with
+          that caveat.
+
+    A run in this mode records shared_by_both_arms: false, and
+    scripts/plot_placement.py refuses it, so it can never be mistaken for
+    the headline figure.
+
   - A HELD-OUT POSITION BLOCK. The random arm does NOT draw from every valid
     position: a block in the top-left is withheld from training. Without this
     the phrase "unseen positions" would be false for the random arm, which
@@ -133,6 +152,11 @@ def parse_args(argv=None):
     parser.add_argument("--sizes", type=int, nargs="+", default=[7, 16])
     parser.add_argument("--steps", type=int, default=500,
                         help="Shared by both arms; the proposal requires one budget.")
+    parser.add_argument("--random-arm-steps", type=int, default=None,
+                        help="Give ONLY the random arm this many steps, breaking "
+                             "the shared budget. For testing whether the 16x16 "
+                             "reversal is an under-training artifact; not the "
+                             "proposal's comparison. See the module docstring.")
     parser.add_argument("--learning-rate", type=float, default=0.05)
     parser.add_argument("--batch-size", type=int, default=128)
     parser.add_argument("--eval-batch-size", type=int, default=256)
@@ -193,8 +217,16 @@ def main(argv=None):
     print(f"Split CONTENT hash (portable, compare across machines): "
           f"{split_content_hash(args.data_root)}")
     print(f"\nASR denominator is this model's clean-correct images: n={clean.successes}")
-    print(f"Optimization budget shared by both arms: {args.steps} steps, "
-          f"lr {args.learning_rate}, batch {args.batch_size}, seed {args.seed}\n")
+    if args.random_arm_steps is None:
+        print(f"Optimization budget shared by both arms: {args.steps} steps, "
+              f"lr {args.learning_rate}, batch {args.batch_size}, seed {args.seed}\n")
+    else:
+        print(f"BUDGET PROBE -- arms NOT equally budgeted: fixed {args.steps} "
+              f"steps, random {args.random_arm_steps} steps,\n"
+              f"  lr {args.learning_rate}, batch {args.batch_size}, "
+              f"seed {args.seed}. This is a one-sided test of under-training,\n"
+              f"  not the proposal's comparison; plot_placement will refuse "
+              f"this file.\n")
 
     results = []
     for size in args.sizes:
@@ -208,15 +240,20 @@ def main(argv=None):
 
         arms = {}
         for arm in ("fixed", "random"):
-            print(f"  training the {arm}-placement arm ...")
+            arm_steps = (
+                args.random_arm_steps
+                if arm == "random" and args.random_arm_steps is not None
+                else args.steps
+            )
+            print(f"  training the {arm}-placement arm ... ({arm_steps} steps)")
             kwargs = {"location": (corner, corner)} if arm == "fixed" else {
                 "placement": training_placement(
                     size, withheld, torch.Generator().manual_seed(args.seed)),
             }
             arms[arm] = train_untargeted_patch(
                 model, make_train_loader(), patch_size=size, device=device,
-                steps=args.steps, learning_rate=args.learning_rate,
-                seed=args.seed, log_every=max(1, args.steps // 4), **kwargs,
+                steps=arm_steps, learning_rate=args.learning_rate,
+                seed=args.seed, log_every=max(1, arm_steps // 4), **kwargs,
             )
 
         # The two arms must start from the same initialization, otherwise a
@@ -289,7 +326,20 @@ def main(argv=None):
             "optimization": {
                 "steps": args.steps, "learning_rate": args.learning_rate,
                 "batch_size": args.batch_size, "seed": args.seed,
-                "optimizer": "Adam", "shared_by_both_arms": True,
+                "optimizer": "Adam",
+                "shared_by_both_arms": args.random_arm_steps is None,
+                "fixed_arm_steps": args.steps,
+                "random_arm_steps": (args.steps if args.random_arm_steps is None
+                                     else args.random_arm_steps),
+                **({} if args.random_arm_steps is None else {
+                    "budget_probe": (
+                        "The random arm was given more steps than the fixed arm "
+                        "ON PURPOSE. This run is a one-sided test of whether the "
+                        "equal-budget 16x16 reversal is an under-training "
+                        "artifact; it is NOT the proposal's comparison and must "
+                        "not be reported as it."
+                    ),
+                }),
             },
             "held_out_fraction": args.held_out_fraction,
             "official_test_evaluated": False,

@@ -11,11 +11,20 @@ Reproduce with:
 ```
 python -m scripts.transfer_eval --model densenet \
     --checkpoint <our best.pt> --data-root <official root> \
-    --output results/transfer/densenet-from-resnet.json
+    --output artifacts/transfer/densenet-from-resnet.json
 
-python -m scripts.plot_transfer \
-    --results results/transfer/*.json --output-dir figures
+# Name the three untargeted files; do NOT glob artifacts/transfer/*.json,
+# which also matches the targeted runs. plot_transfer now rejects those
+# rather than folding their 80 rows into this table.
+python -m scripts.plot_transfer --results \
+    artifacts/transfer/resnet-white-box.json \
+    artifacts/transfer/densenet-from-resnet.json \
+    artifacts/transfer/vgg-from-resnet.json --output-dir figures
 ```
+
+For all four experiments condensed onto one page, see
+`docs/results-summary.md`; this document keeps the full protocol,
+tables and limitations.
 
 ## Protocol
 

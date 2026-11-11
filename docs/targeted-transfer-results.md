@@ -21,6 +21,10 @@ python -m scripts.plot_targeted_transfer \
     --results artifacts/transfer/*-targeted-from-resnet.json --output-dir figures
 ```
 
+For all four experiments condensed onto one page, see
+`docs/results-summary.md`; this document keeps the full protocol,
+tables and limitations.
+
 ## Protocol
 
 - **The denominator is the receiving model's clean-correct images whose true
@@ -131,10 +135,21 @@ learned.
 cat) transfer poorly, on both receivers. A plausible story is that CIFAR-10's
 animal classes sit closer together in representation space, so steering an
 image into one specific animal class is harder than steering it into a
-visually distinctive vehicle class. **This experiment cannot test that.**
-Confirming it would need a representation-level analysis, or at minimum the
-confusion structure of each receiving model's clean predictions, neither of
-which was run. Report the ordering as an observation with a candidate
+visually distinctive vehicle class. **This experiment cannot test that**, and
+the one piece of evidence now available argues against the simplest version
+of it: per-class clean accuracy, recoverable from the targeted denominators
+(see open item 3), does not predict target difficulty. Ship is the
+best-classified class on DenseNet yet a poor target; airplane is classified
+slightly worse yet the best target. Confirming the story would need a
+representation-level analysis or a full clean confusion matrix, neither of
+which was run.
+
+One stronger constraint does hold. **The white-box targeted ASR is at or
+above 0.9956 for all 10 classes at 16x16** (seven are 1.0000), so at the
+source model the classes are indistinguishable in difficulty. The entire
+class-dependence therefore arises in transfer: the hard part is not steering
+an image to "dog", it is carrying that steering to another architecture.
+That narrows what any explanation has to explain, without supplying one. Report the ordering as an observation with a candidate
 explanation, not as a finding about class geometry.
 
 **The dog result on VGG is unexplained and may not be real.** +0.21 pp
@@ -173,6 +188,17 @@ control" rather than "zero".
    first-hand across all 40 configurations.
 2. Repeat at least the 16x16 row at a second patch seed, to tell the class
    ordering apart from run-to-run variation.
-3. If the class ordering is to be discussed in the report, pair it with each
-   receiver's clean confusion matrix, which is cheap and would support or
-   undercut the representation-similarity story.
+3. ~~If the class ordering is to be discussed in the report, pair it with
+   each receiver's clean confusion matrix.~~ Partly done 2026-11-11, and it
+   **undercuts** the representation-similarity story rather than supporting
+   it. Per-class clean-correct counts are recoverable from the targeted
+   denominators at no extra cost (denominator = clean-correct minus
+   clean-correct images already labelled as the target), giving for DenseNet
+   [482, 482, 471, 455, 475, 444, 483, 476, 494, 484] and for VGG
+   [477, 482, 463, 436, 476, 438, 472, 480, 490, 485], both summing exactly
+   to their clean-correct totals. Cat and dog are lowest on both, as expected
+   for CIFAR-10, but clean accuracy does not predict target difficulty: ship
+   has DenseNet's **highest** clean-correct count (494) and only a +17.31 pp
+   gap, while airplane at 482 reaches +57.34 pp. Dog is the one class low on
+   both. A full confusion matrix (which classes are confused *with* which) is
+   still unrun and is what the story actually needs.

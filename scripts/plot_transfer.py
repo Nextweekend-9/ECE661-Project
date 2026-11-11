@@ -63,6 +63,17 @@ def load_results(paths):
     records = []
     for path in paths:
         payload = json.loads(Path(path).read_text())
+        # Refuse a targeted run. artifacts/transfer/ now holds both attack
+        # types, so the obvious `--results artifacts/transfer/*.json` would
+        # otherwise fold 80 targeted rows into this figure and its table
+        # silently -- 92 rows where 12 belong, with incompatible
+        # denominators, and nothing in the output to show it happened.
+        if payload.get("attack_type") == "targeted":
+            raise ValueError(
+                f"{path} is a targeted run; use scripts/plot_targeted_transfer.py. "
+                "The two attack types have different ASR denominators and must "
+                "not share a figure."
+            )
         records.append(payload)
     # Source model first if present, then alphabetical, so the white-box
     # reference row reads as the leftmost panel.

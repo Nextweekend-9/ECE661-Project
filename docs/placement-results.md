@@ -19,6 +19,10 @@ python -m scripts.plot_placement \
     --results artifacts/placement/densenet-placement.json --output-dir figures
 ```
 
+For all four experiments condensed onto one page, see
+`docs/results-summary.md`; this document keeps the full protocol,
+tables and limitations.
+
 ## Design
 
 Two training arms per patch size:
@@ -77,7 +81,7 @@ test is one-sided. If the random arm still loses with 4x the steps,
 under-training cannot be the explanation.
 
 Reproduce with `--random-arm-steps 2000`; the run records
-`shared_by_both_arms: false` and `plot_placement.py` refuses the file, so it
+`shared_by_both_arms: false` and `scripts/plot_placement.py` refuses the file, so it
 cannot be mistaken for the headline comparison.
 
 | Size | Evaluated at | Fixed (500) | Random (500) | Random (2,000) | Change |

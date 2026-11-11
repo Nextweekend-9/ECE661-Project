@@ -112,3 +112,61 @@ def test_figure_is_written_for_both_formats(tmp_path):
     plot_curves([record("densenet"), record("vgg")], tmp_path)
     for name in ("transfer-asr-vs-size.pdf", "transfer-asr-vs-size.png"):
         assert (tmp_path / name).stat().st_size > 0
+
+
+class TestTargetedRunsAreRefused:
+    """artifacts/transfer/ holds both attack types, so the obvious glob
+    `--results artifacts/transfer/*.json` matches the targeted runs too.
+
+    Before the guard, that silently produced 92 table rows where 12 belong:
+    the 80 targeted rows were folded into the untargeted figure and CSV with
+    their own, incompatible denominators, and nothing in the output revealed
+    it. A wrong table that looks complete is worse than a crash.
+    """
+
+    def _write(self, path, payload):
+        path.write_text(json.dumps(payload))
+        return path
+
+    def _untargeted(self, model="densenet"):
+        return {
+            "receiving_model": model,
+            "setting": "transfer",
+            "results": [],
+        }
+
+    def test_a_targeted_run_is_refused(self, tmp_path):
+        path = self._write(tmp_path / "t.json",
+                           {**self._untargeted(), "attack_type": "targeted"})
+        with pytest.raises(ValueError, match="targeted run"):
+            load_results([path])
+
+    def test_the_error_names_the_offending_file(self, tmp_path):
+        path = self._write(tmp_path / "vgg-targeted.json",
+                           {**self._untargeted("vgg"), "attack_type": "targeted"})
+        with pytest.raises(ValueError, match="vgg-targeted.json"):
+            load_results([path])
+
+    def test_one_targeted_file_among_untargeted_ones_still_fails(self, tmp_path):
+        """The realistic case: a glob that mostly matches the right files."""
+        good = self._write(tmp_path / "a.json", self._untargeted("densenet"))
+        bad = self._write(tmp_path / "b.json",
+                          {**self._untargeted("vgg"), "attack_type": "targeted"})
+        with pytest.raises(ValueError, match="targeted run"):
+            load_results([good, bad])
+
+    def test_untargeted_runs_are_still_accepted(self, tmp_path):
+        """The guard must not reject files that omit attack_type entirely:
+        the three committed untargeted runs predate that field."""
+        a = self._write(tmp_path / "a.json", self._untargeted("densenet"))
+        b = self._write(tmp_path / "b.json",
+                        {**self._untargeted("resnet"), "setting": "white_box_source"})
+        records = load_results([a, b])
+        assert len(records) == 2
+        # White-box sorts first so it reads as the leftmost panel.
+        assert records[0]["setting"] == "white_box_source"
+
+    def test_an_explicit_untargeted_attack_type_is_accepted(self, tmp_path):
+        path = self._write(tmp_path / "a.json",
+                           {**self._untargeted(), "attack_type": "untargeted"})
+        assert len(load_results([path])) == 1

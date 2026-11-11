@@ -1,7 +1,23 @@
-# DenseNet-121 CIFAR-10 Baseline: Weight Source and Verification Notes
+# DenseNet CIFAR-10 Baseline: Weight Source and Verification Notes
 
-Owner: Han Tang (Member C). Status: model usage **verified**; the residual size of the
-reported-accuracy gap is **not fully quantified** (see section 4).
+Owner: Han Tang (Member C).
+
+**Current status (2026-11-11): the baseline used for every reported result is
+DenseNet-BC (1,000,618 parameters), trained from scratch on the shared split, at
+validation accuracy 0.9492 (4,746/5,000). See section 8.**
+
+Read the sections in that light, because the document grew chronologically and the
+first half is no longer about the model we use:
+
+| Sections | What they cover | Still live? |
+| --- | --- | --- |
+| 1-4 | A third-party pretrained DenseNet-121 checkpoint, its provenance, and an unexplained accuracy gap | **Historical.** That checkpoint was dropped; `pretrained` now defaults to `False`. The section-4 gap no longer affects any result. |
+| 5-7 | Convention and alignment with teammates' branches; the pretrained-vs-scratch problem | Resolved, with the package-collision note in section 7 updated to record what actually happened |
+| 8 onward | The from-scratch DenseNet-BC run, load-path verification, split identity, and the cross-model table | **Live.** This is the baseline. |
+
+The title keeps "Weight Source" because documenting weight sources is a proposal
+commitment, and the chain from third-party checkpoint to from-scratch training is
+itself part of that record.
 
 ## 1. Weight source
 
@@ -288,12 +304,30 @@ affecting our results.
 The third-party checkpoint stays reachable via `DenseNet121CIFAR10(pretrained=True)` for
 reproducing section 4 only. `pretrained` now defaults to `False`.
 
-### Package collision to resolve before merging
+### Package collision — happened as predicted; authoritative loader recorded
 
 Both branches add a `datasets/` package. His `datasets/__init__.py` re-exports
 `CourseCIFAR10`; ours is empty. After a merge the tree would carry two CIFAR-10 loaders
 (`datasets/cifar10.py` and `datasets/official_cifar10.py`) that disagree on the split —
 a silent-wrong-results hazard rather than a merge conflict Git would flag.
+
+**This is now the state of the tree, and the hazard is real.** Measured 2026-11-11:
+the two loaders' validation sets share only **494 of 5,000** images, which is what
+independent 10% draws from 50,000 would overlap by chance. They are effectively
+different splits.
+
+**`datasets.official_cifar10.OfficialCIFAR10` is authoritative for every reported
+number.** Every result in `artifacts/` comes from it; `scripts/transfer_eval.py`,
+`scripts/targeted_transfer_eval.py` and `scripts/placement_experiment.py` all import
+it and none import `datasets.cifar10`.
+
+Three scripts still use the course loader: `scripts/eval_densenet_clean_accuracy.py`,
+`scripts/verify_densenet_baseline.py` and `scripts/smoke_check_end_to_end.py`. None
+produces a reported result — the first two predate the shared split and the third is
+an integration check of patch bounds, locality and gradient flow, where the split does
+not affect what is being asserted. So no reported number is contaminated, but any new
+measurement script must import `official_cifar10`, and a reader comparing a number
+from those three scripts against anything in `artifacts/` is comparing across splits.
 
 ## 8. From-scratch training result (run 2026-11-06, Colab T4)
 
@@ -389,10 +423,25 @@ batch 128, 100 epochs, seed 42, crop+flip augmentation):
 | --- | --- | --- |
 | VGG16-BN (Felix Xu) | 0.9398 | 15,253,578 |
 | DenseNet-BC (ours) | 0.9492 | 1,000,618 |
-| ResNet-18 (Yirong Xu) | not yet provided | -- |
+| ResNet-18 (Yirong Xu) | 0.9536 | 11,173,962 |
 
-### Comparison to teammates — not yet done
+### Comparison to teammates — done (2026-11-09)
 
-Felix's VGG16-BN uses the same recipe, split, and augmentation, so his validation
-accuracy is directly comparable once he reports it. Yirong's ResNet has not been pushed.
-No cross-model table should be written until all three numbers come from this same split.
+All three numbers now come from this same split, so the table above is the one the
+report should use. Yirong's ResNet-18 checkpoint was obtained and verified by SHA-256
+against `victim/best_checkpoint_sha256` in `artifacts/resnet-untargeted/manifest.json`
+(`c5eca7fc...`), which matters because it is the model every transferred patch was
+optimized against: the white-box reference row is measured on those exact weights
+rather than on a later retraining.
+
+Each model reproduced its owner's recorded accuracy to the digit when evaluated here
+(ResNet 0.9536 = 4,768/5,000, DenseNet 0.9492 = 4,746/5,000, VGG 0.9398 =
+4,699/5,000), which is the gate each evaluation script applies before reporting any
+ASR. Note that DenseNet-BC reaches higher accuracy than VGG16-BN with 1/15th the
+parameters; `docs/transfer-results.md` discusses this as one candidate explanation for
+DenseNet being the harder receiver, without establishing it.
+
+Results built on this baseline: `docs/transfer-results.md` (untargeted transfer),
+`docs/targeted-transfer-results.md` (targeted transfer),
+`docs/placement-results.md` (the placement extension), and
+`docs/results-summary.md` (all four consolidated for the report).

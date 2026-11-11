@@ -82,6 +82,7 @@ from attacks.train_untargeted import train_untargeted_patch
 from datasets.official_cifar10 import OfficialCIFAR10, split_content_hash
 from evaluation.evaluator import collect_predictions
 from evaluation.metrics import clean_accuracy, untargeted_asr
+from evaluation.records import save_patch, save_predictions
 from evaluation.placement import fixed_placement, valid_range
 
 IMAGE_SIZE = 32
@@ -228,6 +229,23 @@ def main(argv=None):
               f"  not the proposal's comparison; plot_placement will refuse "
               f"this file.\n")
 
+    # Provenance stamped into every patch and prediction file, so a stray
+    # copy is still traceable to the run that made it.
+    run_provenance = {
+        "experiment": "placement_extension",
+        "model": args.model,
+        "checkpoint_sha256": sha256(args.checkpoint),
+        "split_content_sha256": split_content_hash(args.data_root),
+        "seed": args.seed,
+        "steps": args.steps,
+        "random_arm_steps": args.random_arm_steps,
+    }
+    output_path = Path(args.output) if args.output else None
+    patch_dir = (output_path.parent / "patches" / output_path.stem
+                 if output_path else Path("artifacts/placement/patches/unnamed"))
+    prediction_cases = {}
+    prediction_labels = []
+
     results = []
     for size in args.sizes:
         limit = valid_range(IMAGE_SIZE, size)
@@ -281,17 +299,34 @@ def main(argv=None):
             return held_out_placement(
                 size, withheld, torch.Generator().manual_seed(args.seed + 1))
 
+        # The patches themselves, which earlier runs discarded. They are
+        # deterministic from --seed, but a listed deliverable should not
+        # require re-running a GPU job to look at.
+        for arm in ("fixed", "random"):
+            for kind, tensor in (("learned", arms[arm].learned_patch),
+                                 ("control", arms[arm].random_patch)):
+                save_patch(
+                    patch_dir / f"size-{size}-{arm}-{kind}.pt", tensor,
+                    provenance={**run_provenance, "patch_size": size,
+                                "arm": f"{arm}_arm", "kind": kind},
+                )
+
         for condition in ("matched_fixed", "held_out"):
             row = {"patch_size": size, "condition": condition,
                    "held_out_limit": withheld, "valid_limit": limit,
                    "clean_accuracy": rate_payload(clean)}
             for arm in ("fixed", "random"):
-                _, learned = evaluate(model, val_loader, device,
-                                      arms[arm].learned_patch,
-                                      make_placement(condition))
-                _, control = evaluate(model, val_loader, device,
-                                      arms[arm].random_patch,
-                                      make_placement(condition))
+                learned_record, learned = evaluate(
+                    model, val_loader, device, arms[arm].learned_patch,
+                    make_placement(condition))
+                control_record, control = evaluate(
+                    model, val_loader, device, arms[arm].random_patch,
+                    make_placement(condition))
+                prediction_cases[f"size-{size}-{condition}-{arm}-learned"] = \
+                    learned_record.patched_predictions
+                prediction_cases[f"size-{size}-{condition}-{arm}-control"] = \
+                    control_record.patched_predictions
+                prediction_labels.append(learned_record)
                 row[f"{arm}_arm"] = {
                     "learned": rate_payload(learned),
                     "control": rate_payload(control),
@@ -305,6 +340,29 @@ def main(argv=None):
 
     print("Read each learned ASR against its own control, never against zero: "
           "at these sizes occlusion alone is already a strong attack.")
+
+    if output_path is not None:
+        reference = prediction_labels[0]
+        # Every pass ran the same frozen model over the same unshuffled
+        # loader, so the clean predictions must be identical across all of
+        # them. Checking before writing means a saved file can never pair
+        # one pass's labels with another's patched predictions.
+        for record in prediction_labels[1:]:
+            if not torch.equal(record.clean_predictions,
+                               reference.clean_predictions):
+                raise RuntimeError(
+                    "clean predictions differ between evaluation passes; the "
+                    "model is not frozen and no result here is valid"
+                )
+        written = save_predictions(
+            output_path.parent / "predictions" / f"{output_path.stem}.npz",
+            labels=reference.labels,
+            clean_predictions=reference.clean_predictions,
+            cases=prediction_cases,
+            provenance=run_provenance,
+        )
+        print(f"\nWrote {len(prediction_cases)} prediction vectors to {written}")
+        print(f"Wrote patch tensors and images to {patch_dir}")
 
     if args.output:
         output = Path(args.output)

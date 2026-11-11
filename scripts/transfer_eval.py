@@ -42,6 +42,7 @@ import numpy as np
 import torch
 
 from datasets.official_cifar10 import OfficialCIFAR10, split_content_hash
+from evaluation.records import save_predictions
 from evaluation.evaluator import collect_predictions
 from evaluation.metrics import clean_accuracy, untargeted_asr
 from evaluation.placement import fixed_placement
@@ -199,6 +200,8 @@ def main(argv=None):
 
     results = []
     clean_reference = None
+    prediction_cases = {}
+    prediction_reference = None
     for entry, payload in entries:
         size = int(entry["size"])
         top, left = (int(value) for value in payload["location"])
@@ -251,6 +254,11 @@ def main(argv=None):
             else:
                 print(f"  Load path verified against the recorded {recorded:.4f}.")
             print(f"{'size':>5}  {'location':>10}  {'learned ASR':>22}  {'random ASR':>22}  {'gap':>8}")
+
+        prediction_cases[f"size-{size}-learned"] = learned.patched_predictions
+        prediction_cases[f"size-{size}-control"] = control.patched_predictions
+        if prediction_reference is None:
+            prediction_reference = learned
 
         learned_asr = untargeted_asr(learned)
         control_asr = untargeted_asr(control)
@@ -305,6 +313,20 @@ def main(argv=None):
             "results": results,
         }, indent=2))
         print(f"\nWrote {output}")
+        written = save_predictions(
+            output.parent / "predictions" / f"{output.stem}.npz",
+            labels=prediction_reference.labels,
+            clean_predictions=prediction_reference.clean_predictions,
+            cases=prediction_cases,
+            provenance={
+                "experiment": "untargeted_transfer",
+                "receiving_model": args.model,
+                "checkpoint_sha256": sha256(args.checkpoint),
+                "split_content_sha256": split_content_hash(args.data_root),
+                "source_model": SOURCE_MODEL,
+            },
+        )
+        print(f"Wrote {len(prediction_cases)} prediction vectors to {written}")
     return 0
 
 

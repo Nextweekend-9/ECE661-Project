@@ -291,19 +291,30 @@ gaps, none of which affects a number above:
    in `tests/test_targeted_transfer_eval.py` skip on this branch until that
    PR merges. Merging it makes the targeted run reproducible from a clean
    checkout.
-2. **The placement extension's trained patches are not saved.** Each run
-   optimizes four patches (two sizes x two arms) and discards them after
-   evaluation. They are deterministic from `--seed`, so they regenerate
-   exactly, but "learned patch images" is a listed deliverable and these are
-   not currently among them.
-3. **Per-image predictions are not written out.** The result files hold
-   counts, not the clean and patched prediction vectors. That is enough for
-   every ASR here, but "clean and patched predictions" is a listed
-   deliverable, and it is also what a common clean-correct subset across the
-   three models would need -- `evaluation.metrics.common_clean_correct`
-   exists and is tested but is not used by any analysis, so the proposal's
-   "comparisons across models will additionally use a common clean-correct
-   subset when appropriate" has not been exercised.
+2. **Learned patches and per-image predictions are saved as of
+   `evaluation/records.py`, but the committed result files predate it.** Both
+   are listed deliverables and neither was written out before: the placement
+   experiment discarded the four patches it trained per run, and every script
+   recorded counts rather than the clean and patched prediction vectors.
+
+   All three experiment scripts now emit them beside the result JSON, as
+   `predictions/<run>.npz` (int8 vectors, ~18-133 KB per run) and
+   `patches/<run>/*.pt` with a magnified PNG for each. Verified on a
+   smoke run: every count in the result file re-derives exactly from the
+   saved predictions, 8 of 8.
+
+   **Producing them for the committed results needs the experiments re-run**
+   -- they are deterministic from `--seed`, so the numbers will not move.
+   Until then the deliverable is satisfied by the code, not by the artifacts.
+
+3. **No cross-model common clean-correct subset has been computed.**
+   `evaluation.metrics.common_clean_correct` is implemented and tested but
+   unused, so the proposal's "comparisons across models will additionally use
+   a common clean-correct subset when appropriate" has not been exercised.
+   Every transfer number here uses each model's own clean-correct denominator
+   (4,768 / 4,746 / 4,699), which is the proposal's primary definition. The
+   saved predictions now make the common-subset version a pure post-hoc
+   computation over three `.npz` files, with no model to re-run.
 
 ## Figures
 

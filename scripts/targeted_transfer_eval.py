@@ -44,6 +44,7 @@ from pathlib import Path
 import torch
 
 from datasets.official_cifar10 import OfficialCIFAR10, split_content_hash
+from evaluation.records import save_predictions
 from evaluation.evaluator import collect_predictions
 from evaluation.metrics import clean_accuracy, targeted_asr
 from evaluation.placement import fixed_placement
@@ -153,6 +154,8 @@ def main(argv=None):
 
     results = []
     clean = None
+    prediction_cases = {}
+    prediction_reference = None
     for entry, payload in entries:
         size = int(payload["patch_size"])
         target = int(payload["target_class"])
@@ -170,6 +173,13 @@ def main(argv=None):
                 "clean predictions differ between the two passes; the model is "
                 "not deterministic or not frozen, and no ASR below is valid"
             )
+
+        prediction_cases[f"target-{target}-size-{size}-learned"] = \
+            learned.patched_predictions
+        prediction_cases[f"target-{target}-size-{size}-control"] = \
+            control.patched_predictions
+        if prediction_reference is None:
+            prediction_reference = learned
 
         if clean is None:
             clean = clean_accuracy(learned)
@@ -252,6 +262,20 @@ def main(argv=None):
             "results": results,
         }, indent=2))
         print(f"\nWrote {output}")
+        written = save_predictions(
+            output.parent / "predictions" / f"{output.stem}.npz",
+            labels=prediction_reference.labels,
+            clean_predictions=prediction_reference.clean_predictions,
+            cases=prediction_cases,
+            provenance={
+                "experiment": "targeted_transfer",
+                "receiving_model": args.model,
+                "checkpoint_sha256": sha256(args.checkpoint),
+                "split_content_sha256": split_content_hash(args.data_root),
+                "source_model": manifest["source_model"],
+            },
+        )
+        print(f"Wrote {len(prediction_cases)} prediction vectors to {written}")
     return 0
 
 

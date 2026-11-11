@@ -207,3 +207,36 @@ class TestBudgetProbeMode:
             "results": [],
         }))
         assert load_results(path)["optimization"]["shared_by_both_arms"] is True
+
+
+class TestArtifactNaming:
+    """The saved prediction cases and patch files must be uniquely named.
+
+    A collision would silently overwrite one configuration's vector with
+    another's, and the result file's counts would then disagree with the
+    predictions that are supposed to justify them -- with nothing to show it
+    happened.
+    """
+
+    SIZES = (7, 16)
+    CONDITIONS = ("matched_fixed", "held_out")
+    ARMS = ("fixed", "random")
+
+    def test_prediction_case_names_are_unique(self):
+        names = [f"size-{s}-{c}-{a}-{k}"
+                 for s in self.SIZES for c in self.CONDITIONS
+                 for a in self.ARMS for k in ("learned", "control")]
+        assert len(set(names)) == len(names) == 16
+
+    def test_patch_file_names_are_unique(self):
+        names = [f"size-{s}-{a}-{k}.pt"
+                 for s in self.SIZES for a in self.ARMS
+                 for k in ("learned", "control")]
+        assert len(set(names)) == len(names) == 8
+
+    def test_no_case_name_collides_with_a_reserved_key(self):
+        reserved = {"labels", "clean", "provenance"}
+        names = {f"size-{s}-{c}-{a}-{k}"
+                 for s in self.SIZES for c in self.CONDITIONS
+                 for a in self.ARMS for k in ("learned", "control")}
+        assert not (names & reserved)

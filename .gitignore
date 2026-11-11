@@ -19,6 +19,11 @@ checkpoints/
 !artifacts/resnet-untargeted/size-7.pt
 !artifacts/resnet-untargeted/size-16.pt
 
+# Patches the placement extension trains. The *.pt rule above exists to keep
+# model checkpoints out; these are 3xHxW tensors of a few kilobytes and are a
+# listed deliverable ("learned patch images"), so they belong in the repo.
+!artifacts/**/patches/**/*.pt
+
 # Experiment outputs
 results/*
 !results/.gitkeep

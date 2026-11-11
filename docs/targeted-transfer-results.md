@@ -72,11 +72,30 @@ the same size in the same place. This matches the untargeted finding at 3x3
 and extends it: for targeted attacks the dead zone reaches all the way to
 7x7, which untargeted transfer had already escaped (+9.30 pp on VGG).
 
-**Targeted transfer is harder than untargeted transfer at every size.** On
-VGG at 7x7, untargeted transfer gained +9.30 pp while the best targeted cell
-gains +1.91 pp. The comparison is legitimate here because both attack types
-used the same source checkpoint, the same split, and the same receiving
-checkpoints. This is the ordering the proposal asked to test, and it holds.
+**Targeted transfer is harder than untargeted transfer on average, but not
+for every target class.** Averaged over the ten targets, targeted ASR is
+below untargeted ASR at every size on both receivers, and at small sizes the
+margin is large: on VGG at 7x7 untargeted reaches 11.45% while the mean
+targeted ASR is 0.74% and even the best target reaches 2.15%.
+
+At 16x16 the averages keep that ordering (DenseNet 28.89% against 48.29%;
+VGG 37.15% against 74.87%) but the best targets **overturn** it. The
+automobile patch reaches 77.43% on VGG and the airplane patch 57.50% on
+DenseNet, both above the untargeted patch's own ASR on the same model. Since
+targeted success requires the specific class and untargeted success requires
+only an error, a targeted patch scoring 77.43% is necessarily misclassifying
+at least that many eligible images: for a favourable target it is the
+stronger attack by both measures. The proposal's expected ordering therefore
+holds as a statement about averages and fails as a statement about what the
+attack can achieve.
+
+A caution on how to make this comparison: compare the **raw ASR**, not the
+gap over control, across attack types. The two controls measure different
+things — a random patch causes misclassification easily but almost never
+produces one specific class — so the targeted gaps are inflated relative to
+untargeted ones by construction. On DenseNet at 16x16 the mean targeted gap
+(+26.47 pp) and the untargeted gap (+26.51 pp) are nearly identical, which
+is a coincidence of two incomparable quantities rather than a finding.
 
 **At 16x16 the outcome depends more on the target class than on the
 receiving model.** On DenseNet the gap ranges from +9.4 pp (dog) to +57.3 pp

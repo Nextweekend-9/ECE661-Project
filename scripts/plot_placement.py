@@ -16,9 +16,18 @@ Form choice:
   it is shared by both arms within a condition and drawing it twice would
   suggest otherwise.
 
-  The baseline is zero and bars may fall below it. One does: a fixed-trained
-  7x7 patch is slightly WORSE than random noise at positions it never saw.
-  Clipping that to zero would erase the experiment's sharpest finding.
+  The baseline is zero and bars may fall below it.
+
+  WITH --results GIVEN MORE THAN ONCE the bar is the mean across seeds and
+  each seed is overplotted as a dot, with a vertical line spanning the
+  range. This is not decoration. At 16x16 on unseen positions the
+  fixed-placement arm spans +28.72 to +57.16 pp across three seeds while the
+  random arm spans +46.99 to +50.25, so a single-seed bar chart shows the
+  fixed arm winning when it actually wins in two runs of three and loses
+  badly in the third. The spread IS the finding there, and a mean alone
+  hides it. Dots rather than error bars because with three seeds the
+  individual values are the honest display; an SD computed from n=3 would
+  imply more than was measured.
 
 Colour is identity, not magnitude: two training arms, categorical slots 1
 and 2 of the validated reference palette (validated at --pairs all: CVD
@@ -73,6 +82,27 @@ def load_results(path):
     return payload
 
 
+def load_many(paths):
+    """Load one or more runs, rejecting duplicate seeds."""
+    payloads = [load_results(p) for p in paths]
+    seeds = [p["optimization"]["seed"] for p in payloads]
+    if len(set(seeds)) != len(seeds):
+        raise ValueError(f"two runs share a seed ({seeds}); that is a duplicate, "
+                         "not a repetition")
+    payloads.sort(key=lambda p: p["optimization"]["seed"])
+    return payloads
+
+
+def cell_values(payloads, size, condition, arm):
+    """Per-seed gaps for one cell, ordered by seed."""
+    out = []
+    for payload in payloads:
+        for row in payload["results"]:
+            if row["patch_size"] == size and row["condition"] == condition:
+                out.append(row[arm]["gap_pp"])
+    return out
+
+
 def style_axes(axes):
     axes.set_facecolor(SURFACE)
     axes.grid(True, axis="y", color="#e1e0d9", linewidth=0.8, zorder=0)
@@ -85,7 +115,12 @@ def style_axes(axes):
     axes.tick_params(colors=INK_SOFT, labelsize=9, length=3, width=0.8)
 
 
-def plot_bars(payload, output_dir: Path):
+def plot_bars(payloads, output_dir: Path):
+    if isinstance(payloads, dict):          # a single run, as before
+        payloads = [payloads]
+    payload = payloads[0]
+    multi = len(payloads) > 1
+    seeds = [p["optimization"]["seed"] for p in payloads]
     sizes = sorted({row["patch_size"] for row in payload["results"]})
     conditions = ["matched_fixed", "held_out"]
     by_key = {(row["patch_size"], row["condition"]): row for row in payload["results"]}
@@ -107,16 +142,32 @@ def plot_bars(payload, output_dir: Path):
         centres = np.arange(len(conditions))
         for offset, arm in ((-width / 2 - 0.015, "fixed_arm"),
                             (width / 2 + 0.015, "random_arm")):
-            values = [by_key[(size, c)][arm]["gap_pp"] for c in conditions]
+            per_seed = [cell_values(payloads, size, c, arm) for c in conditions]
+            values = [sum(v) / len(v) for v in per_seed]
             bars = axes.bar(centres + offset, values, width,
                             color=ARM_COLORS[arm], label=ARM_LABELS[arm],
                             zorder=3, linewidth=0)
-            for rect, value in zip(bars, values):
-                above = value >= 0
+            for index, (rect, value) in enumerate(zip(bars, values)):
+                x = rect.get_x() + rect.get_width() / 2
+                if multi:
+                    seed_values = per_seed[index]
+                    # Range line first, then each seed as a dot, so a reader
+                    # can see whether a mean sits between clustered runs or
+                    # averages a win and a loss.
+                    axes.plot([x, x], [min(seed_values), max(seed_values)],
+                              color=INK, linewidth=1.1, zorder=5,
+                              solid_capstyle="butt")
+                    axes.scatter([x] * len(seed_values), seed_values, s=22,
+                                 facecolor=SURFACE, edgecolor=INK,
+                                 linewidth=1.1, zorder=6)
+                    label = f"{value:+.2f}"
+                    anchor = max(seed_values) if value >= 0 else min(seed_values)
+                else:
+                    label, anchor = f"{value:+.2f}", value
                 axes.annotate(
-                    f"{value:+.2f}", (rect.get_x() + rect.get_width() / 2, value),
-                    textcoords="offset points", xytext=(0, 4 if above else -12),
-                    ha="center", fontsize=9, color=INK, zorder=4,
+                    label, (x, anchor), textcoords="offset points",
+                    xytext=(0, 6 if value >= 0 else -14),
+                    ha="center", fontsize=9, color=INK, zorder=7,
                 )
         axes.axhline(0, color="#c3c2b7", linewidth=1.0, zorder=2)
 
@@ -125,13 +176,25 @@ def plot_bars(payload, output_dir: Path):
         # a floating caption would leave that association to be guessed.
         labels = []
         for condition in conditions:
-            control = by_key[(size, condition)]["fixed_arm"]["control"]
+            # The control is redrawn per seed too (the patch initialization
+            # that serves as the control changes with the seed), so quote its
+            # range rather than one run's value.
+            controls = [row[arm_key]["control"]["rate"] * 100
+                        for p in payloads for row in p["results"]
+                        for arm_key in ("fixed_arm",)
+                        if row["patch_size"] == size
+                        and row["condition"] == condition]
+            if multi and max(controls) - min(controls) > 0.005:
+                shown = f"{min(controls):.2f}-{max(controls):.2f}%"
+            else:
+                shown = f"{controls[0]:.2f}%"
             labels.append(f"{CONDITION_LABELS[condition]}\n"
-                          f"occlusion control {control['rate'] * 100:.2f}%")
+                          f"occlusion control {shown}")
         axes.set_xticks(centres, labels, fontsize=9)
 
-        panel_gaps = [by_key[(size, c)][arm]["gap_pp"]
-                      for c in conditions for arm in ("fixed_arm", "random_arm")]
+        panel_gaps = [value
+                      for c in conditions for arm in ("fixed_arm", "random_arm")
+                      for value in cell_values(payloads, size, c, arm)]
         span = max(panel_gaps) - min(0.0, min(panel_gaps))
         axes.set_ylim(min(0.0, min(panel_gaps)) - span * 0.14,
                       max(panel_gaps) + span * 0.20)
@@ -144,10 +207,16 @@ def plot_bars(payload, output_dir: Path):
 
     model = MODEL_LABELS.get(payload["model"], payload["model"])
     budget = payload["optimization"]
+    if multi:
+        detail = (f"bars are means over {len(seeds)} seeds "
+                  f"({', '.join(str(s) for s in seeds)}); dots are individual "
+                  f"runs, lines the range")
+    else:
+        detail = f"seed {budget['seed']}"
     figure.suptitle(
         f"Fixed versus randomized placement training on {model}\n"
         f"one shared budget: {budget['steps']} steps, lr {budget['learning_rate']}, "
-        f"batch {budget['batch_size']}, seed {budget['seed']}",
+        f"batch {budget['batch_size']}; {detail}",
         fontsize=11, color=INK, y=1.02,
     )
     figure.tight_layout(rect=(0, 0.02, 1, 0.97))
@@ -233,17 +302,21 @@ def write_tables(payload, output_dir: Path):
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--results", required=True)
+    parser.add_argument("--results", nargs="+", required=True,
+                        help="One run, or several at different seeds to show "
+                             "spread.")
     parser.add_argument("--output-dir", default="figures")
     return parser.parse_args(argv)
 
 
 def main(argv=None):
     args = parse_args(argv)
-    payload = load_results(args.results)
+    payloads = load_many(args.results)
     output_dir = Path(args.output_dir)
-    plot_bars(payload, output_dir)
-    write_tables(payload, output_dir)
+    plot_bars(payloads, output_dir)
+    # The table stays single-run: per-seed statistics are the job of
+    # scripts/aggregate_placement_seeds.py, which judges sign agreement too.
+    write_tables(payloads[0], output_dir)
     return 0
 
 

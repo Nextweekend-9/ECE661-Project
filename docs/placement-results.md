@@ -56,29 +56,55 @@ Evaluation conditions:
 ## Results
 
 Figure: `figures/placement-fixed-vs-random.pdf` / `.png`.
-Machine-readable: `figures/placement-table.csv`.
+Machine-readable: `figures/placement-table.csv`,
+`figures/placement-seeds-table.csv`.
 
-Gap over the matched occlusion control, in percentage points:
+Three runs at seeds 42, 43 and 44, identical in every other respect
+(checkpoint, split, held-out block, schedule). `--seed` drives the patch
+initialization, the placement draws and the data order together, so the
+spread below is run-to-run variability of the whole pipeline. Gap over the
+matched occlusion control, in percentage points:
 
 | Size | Evaluated at | Fixed arm | Random arm | Control |
 | --- | --- | ---: | ---: | --- |
-| 7x7 | Training position | **+3.08** | +1.56 | 1.41% |
-| 7x7 | Unseen positions | **-0.44** | **+8.79** | 4.38% |
-| 16x16 | Training position | **+68.29** | +57.69 | 21.79% |
-| 16x16 | Unseen positions | **+52.11** | +46.99 | 33.31% |
+| 7x7 | Training position | **+5.18** (3.08 .. 6.51) | +1.45 (1.03 .. 1.77) | 1.41-1.75% |
+| 7x7 | Unseen positions | **+0.02** (-0.44 .. +0.78) | **+8.11** (5.92 .. 9.61) | 3.92-4.64% |
+| 16x16 | Training position | **+67.43** (64.58 .. 69.41) | +58.91 (56.97 .. 62.07) | 20.40-21.79% |
+| 16x16 | Unseen positions | +46.00 (**28.72 .. 57.16**) | **+49.14** (46.99 .. 50.25) | 31.31-33.67% |
 
-## Budget probe: is the 16x16 reversal just under-training?
+Per seed, for the two cells where it matters:
 
-The equal-budget result raises an obvious objection. The random arm
-optimizes a harder objective — one patch that must work at many positions —
-on the same 500 steps, so perhaps it loses at 16x16 simply because it has
-not converged, and the reversal says nothing about patch size.
+| Cell | seed 42 | seed 43 | seed 44 |
+| --- | ---: | ---: | ---: |
+| 7x7 unseen, fixed arm | -0.44 | -0.27 | **+0.78** |
+| 16x16 unseen, fixed arm | +52.11 | +57.16 | **+28.72** |
+| 16x16 unseen, random arm | +46.99 | +50.19 | +50.25 |
 
-This was tested directly, by giving **only the random arm** four times the
-budget (2,000 steps against the fixed arm's 500). That is deliberately not
-the proposal's comparison, and the asymmetry is what makes it useful: the
-test is one-sided. If the random arm still loses with 4x the steps,
-under-training cannot be the explanation.
+**Two conclusions drawn from the seed-42 run alone do not survive this, and
+both are corrected below.** Reproduce the aggregate with:
+
+```
+python -m scripts.aggregate_placement_seeds --results \
+    artifacts/placement/densenet-placement.json \
+    artifacts/placement/densenet-placement-seed43.json \
+    artifacts/placement/densenet-placement-seed44.json
+```
+
+## Budget probe: does the random arm just need more steps?
+
+The random arm optimizes a harder objective — one patch that must work at
+many positions — on the same 500 steps, so it might simply be
+under-trained. This was tested directly, by giving **only the random arm**
+four times the budget (2,000 steps against the fixed arm's 500). The
+asymmetry is deliberate and makes the test one-sided: if more steps barely
+move the random arm, the budget is not what limits it.
+
+**The probe ran at seed 42 only, before the seed repetition, and its
+original framing has not survived that.** It was posed as "is the 16x16
+reversal an under-training artifact?", which presupposed a reversal that
+the three-seed result shows is not reliable (see corrections). What the
+probe still establishes is the narrower and seed-independent point stated
+below: extra steps do not help the random arm. Read it that way.
 
 Reproduce with `--random-arm-steps 2000`; the run records
 `shared_by_both_arms: false` and `scripts/plot_placement.py` refuses the file, so it
@@ -91,57 +117,64 @@ cannot be mistaken for the headline comparison.
 | 16x16 | Training position | +68.29 | +57.69 | +58.30 | +0.61 |
 | 16x16 | Unseen positions | +52.11 | +46.99 | +47.41 | +0.42 |
 
-**Quadrupling the budget moves the random arm by at most 0.61 pp, and the
-reversal survives.** At 16x16 on unseen positions — the cell where the
-hypothesis failed — the fixed arm's lead narrows from 5.12 pp to 4.70 pp.
-In images that is a deficit of 243 going to 223 out of 4,746: 20 images
-recovered for 1,500 extra steps, 8.2% of the gap. Extrapolating that rate
-linearly, closing the remainder would take roughly 18,000 further steps,
-about 37x the original budget — and the extrapolation is generous, because
-the random arm's training loss is oscillating rather than improving by then
-(13.01 at step 500, 13.50 at 1,000, 12.45 at 1,500, 11.83 at 2,000).
+**Quadrupling the budget moves the random arm by at most 0.61 pp.** Every
+cell changes by less than a percentage point, and at 7x7 on unseen
+positions it moves the wrong way (-0.17 pp, eight images). The random arm's
+training loss is oscillating rather than improving over that range (13.01
+at step 500, 13.50 at 1,000, 12.45 at 1,500, 11.83 at 2,000). **The budget
+is not what limits the random arm**, and that conclusion does not depend on
+the seed comparison, because it compares the random arm against itself.
 
-At 7x7 the extra steps do not help either, and on unseen positions the
-random arm is marginally *lower* (-0.17 pp, eight images). So the budget is
-not what limits either arm at either size.
+For scale: 0.61 pp is small against the random arm's own cross-seed spread
+at 16x16 unseen positions (3.27 pp) and tiny against the fixed arm's
+(28.45 pp). **Four times the optimization budget matters less than changing
+the seed.** That is the probe's most useful contribution now, and it is an
+argument for reporting seed spread rather than for any claim about patch
+size.
 
-**So the under-training explanation is ruled out, and the 16x16 reversal
-stands as a property of the setting rather than of the schedule.** This is
-the one explanation `docs/placement-results.md` previously listed as cheap
-to eliminate, and it is now eliminated.
-
-As a side benefit the probe re-ran the fixed arm unchanged, and it
-reproduced the equal-budget run exactly — 213, 187, 4,275 and 4,054 images,
-with identical controls — confirming the run is deterministic from its seed
-and that only the random arm's training differed.
+The probe also re-ran the fixed arm unchanged and reproduced the seed-42
+run exactly — 213, 187, 4,275 and 4,054 images, with identical controls —
+confirming a run is deterministic from its seed and that only the random
+arm's training differed.
 
 ## What the numbers support
 
-**At 7x7 randomized training works, and the effect is large.** Moved to
-positions it never saw, the fixed-trained patch scores **-0.44 pp**: it is
-marginally *worse* than random noise of the same size in the same place.
-Optimizing against one position does not merely fail to generalize, it
-produces something with no value away from that position. The
-randomized-trained patch goes the other way, from +1.56 pp at the corner to
-+8.79 pp on unseen positions.
-
-**At 7x7 the trade the proposal anticipated is real and is visible in both
-directions.** Randomized training costs about half the strength at the
-training position (+1.56 against +3.08) and buys a result that survives
-relocation. Neither arm dominates; which is better depends entirely on
+**The trade the proposal anticipated is real, and it holds at BOTH sizes.**
+Fixed-placement training wins at the position it trained on, at every size
+and in every one of the three seeds: +5.18 against +1.45 at 7x7, +67.43
+against +58.91 at 16x16, with no seed overlapping. Randomized training pays
+for that and buys relocation. Which arm is better depends entirely on
 whether the attacker controls placement at deployment time.
 
-**At 16x16 randomized training buys nothing.** The fixed arm wins at the
-training position (+68.29 against +57.69) **and** at unseen positions
-(+52.11 against +46.99). The hypothesis that randomized placement improves
-robustness to placement is refuted at this size on this model. A fixed-
-trained 16x16 patch already relocates well, keeping about 76% of its gap.
+**At 7x7 the randomized arm wins decisively away from the training
+position.** +8.11 pp (5.92 to 9.61) against the fixed arm's +0.02 pp
+(-0.44 to +0.78). The fixed arm's three runs straddle zero, so at unseen
+positions a fixed-trained 7x7 patch is **indistinguishable from pasting
+noise of the same size in the same place** -- it retains none of its
+optimization. That is the extension's clearest result.
 
-**So the extension's answer is conditional, not general.** The value of
-randomized placement training falls as the patch grows, and by 16x16 it has
-reversed. The report must not state "randomized placement training improves
-placement robustness" without the size qualifier; on this evidence that
-claim is true at 7x7 and false at 16x16.
+**What randomized training actually buys at 16x16 is reliability, not
+strength.** The means are close and favour the random arm slightly
+(+49.14 against +46.00), but the means are not the finding. The spreads
+are:
+
+| 16x16, unseen positions | mean | range | spread |
+| --- | ---: | --- | ---: |
+| Fixed arm | +46.00 | +28.72 .. +57.16 | **28.45** |
+| Random arm | +49.14 | +46.99 .. +50.25 | **3.27** |
+
+The fixed arm's run-to-run spread is **nine times** the random arm's, and
+its binomial sampling floor is only 0.88 pp, so that 28.45 pp is real
+variability between training runs rather than measurement noise. The fixed
+arm beats the random arm in two seeds of three and then loses by 21.5 pp in
+the third. **A fixed-trained 16x16 patch is a gamble on relocation; a
+randomized-trained one is not.**
+
+**So the extension's answer is about variance, which a single run cannot
+express.** Randomized placement training does not reliably raise the mean
+ASR at unseen positions, and at 7x7 it raises it enormously; what it does
+at every size is make the unseen-position result repeatable. Report it that
+way, with the ranges.
 
 **Occlusion is position-dependent, so conditions must not be compared
 across columns.** The random-patch control rises from 1.41% to 4.38% at 7x7
@@ -152,38 +185,97 @@ what is really occlusion.
 
 ## What the numbers do not support
 
-**No mechanism for the size reversal is established.** The obvious reading
-is that a 16x16 patch covers 25% of a 32x32 image, so its effect is
-dominated by how much it hides rather than by position-specific features,
-leaving randomization nothing to buy. That is consistent with the control
-rising to 33.31% in the interior, but consistency is not a test. An
-intermediate size such as 10x10 or 12x12 would show whether the crossover is
-gradual or abrupt, and was not run.
+**There is no size reversal to explain.** An earlier version of this
+document reported one and offered a mechanism for it. Both are withdrawn:
+the reversal was a property of seed 42, not of patch size (see the
+corrections section). Any sentence in the report of the form "randomized
+placement training stops helping at large patch sizes" is unsupported.
 
-**One model, one seed, one held-out block.** Everything here is DenseNet at
-seed 42, with the withheld region fixed to the top-left 25%. The 7x7
-sign change (-0.44 pp) is six images out of 4,746 below the control and
-could be noise; the direction is supported by the random arm's much larger
-+8.79 pp, but the magnitude of the fixed arm's failure is not resolvable at
-one seed. Whether the 16x16 reversal holds on VGG or ResNet is untested.
+**Why the fixed arm is so unstable at 16x16 is not established.** Its
+unseen-position gap ranges over 28 pp across three seeds while its
+training-position gap ranges over only 4.8 pp, so the instability is
+specific to relocation rather than general run-to-run noise in patch
+optimization. A plausible reading is that optimizing at one position can
+land on either a position-specific feature exploit or a broadly disruptive
+pattern, and only the latter relocates -- but nothing here tests that, and
+three seeds cannot characterize a distribution.
+
+**Three seeds give a range, not a confidence interval.** Every number above
+is a mean of three with its observed min and max. That is enough to show
+the 7x7 fixed cell straddles zero and that the 16x16 fixed arm is far more
+variable than the random arm; it is not enough to quote a standard error,
+and no significance test is performed anywhere in this document.
+
+**One model, one held-out block.** Everything here is DenseNet with the
+withheld region fixed to the top-left 25%. Whether the variance asymmetry
+at 16x16 appears on VGG or ResNet is untested.
 
 **"Unseen positions" means unseen during training, not adversarially
 chosen.** Held-out positions are sampled uniformly from one withheld block.
 A placement chosen to be worst-case for each patch would likely give lower
 numbers for both arms, and that experiment was not run.
 
-**The two arms are equally budgeted, not equally converged — but
-under-training has now been ruled out as the explanation.** See the budget
-probe below. The caveat that remains is narrower: the probe shows more steps
-do not rescue the random arm, which is not the same as showing the two arms
-reach comparable optima.
+**The two arms are equally budgeted, not equally converged.** The budget
+probe shows more steps do not move the random arm, which is not the same as
+showing the two arms reach comparable optima. Note also that the probe was
+run at one seed, so it inherits that limitation.
 
-## Open items
+## Corrections from the seed repetition
 
-1. Add an intermediate size (10x10 or 12x12) to locate the crossover.
-2. Repeat 7x7 at a second seed; the -0.44 pp cell is the single most
-   quoted-worthy number here and currently rests on one run.
-3. ~~Test whether the 16x16 reversal survives a longer budget for the random
-   arm, which is the one explanation above that is cheap to rule out.~~ Done
-   2026-11-11 at 4x the budget: it survives. See the budget probe above.
-4. Repeat on a second receiving model before generalizing beyond DenseNet.
+Both of these were stated from the seed-42 run and are withdrawn. They are
+recorded rather than deleted because each would otherwise have gone into the
+report as a finding, and because the pattern — a single run licensing a
+confident claim — is the thing the repetition was run to catch.
+
+**1. "A fixed-trained 7x7 patch is worse than random noise at positions it
+never saw."** The seed-42 gap was -0.44 pp. Across seeds it is -0.44, -0.27
+and **+0.78**: the sign flips, so the cell is zero. The correct statement is
+that the patch drops *to the level of* its occlusion control, retaining none
+of its optimization. That is still a strong result; it is not the stronger
+one originally claimed.
+
+**2. "At 16x16 randomized training buys nothing; the fixed arm wins at both
+the training position and unseen positions, so the hypothesis is refuted at
+this size."** The fixed arm wins at unseen positions in two seeds of three
+and loses by 21.5 pp in the third (+28.72 against +50.25). Its cross-seed
+spread there is 28.45 pp against the random arm's 3.27 pp. There is no
+reliable reversal, and with it goes the headline that the value of
+randomized placement training "falls as the patch grows and has reversed by
+16x16", plus the mechanism offered for it. What replaces them is the
+variance finding above.
+
+A note on why this was catchable in advance: the binomial sampling floor for
+the 7x7 fixed cell is 0.42 pp, so -0.44 pp was about one standard deviation
+from zero before any seed was repeated. The 16x16 failure was not
+foreseeable that way — its floor is 0.88 pp against an apparent 5.12 pp lead
+— because the variability there is between training runs, not within the
+evaluation. **Only repetition exposes that kind, which is why the proposal
+asks for it.**
+
+## Open items — proposal commitments
+
+1. ~~Repeat selected configurations across patch initialization seeds to
+   assess variability.~~ Done 2026-11-11 at seeds 42, 43 and 44, both sizes,
+   both arms. It overturned two conclusions; see the corrections above.
+   The proposal schedules further repetition for Nov 24-30, so more seeds
+   may still be added — the fixed arm at 16x16 would benefit most, since
+   three runs cannot characterize a 28 pp spread.
+2. ~~Test whether a longer budget rescues the random arm.~~ Done 2026-11-11
+   at 4x the budget: it does not. See the budget probe above.
+
+## Scope boundaries
+
+Not required by the proposal. Recorded so that claims in the report stay
+inside what was measured, not as work owed.
+
+- **The fixed arm's instability at 16x16 has no established cause.** Three
+  seeds show it; nothing here explains it or bounds its distribution.
+- **No intermediate patch size was run.** 7x7 and 16x16 behave differently
+  and 10x10 or 12x12 would show how the transition goes, but with the size
+  reversal withdrawn there is no longer a crossover to locate — only a
+  gradient from "randomized training wins hugely at unseen positions" to
+  "randomized training wins on consistency".
+- **One receiving model.** Everything is DenseNet; whether the variance
+  asymmetry appears on VGG or ResNet is untested.
+- **One held-out block**, the top-left 25% of each placement axis, sampled
+  uniformly rather than adversarially.

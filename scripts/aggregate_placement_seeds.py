@@ -66,19 +66,46 @@ def load_runs(paths):
 
     # Everything except the seed must match, or the spread would mix seed
     # variability with a change of model, data or schedule.
-    def fingerprint(p):
+    #
+    # Fields are compared only where EVERY run carries them. Result files
+    # gained split_content_sha256 partway through the project, so an earlier
+    # run legitimately lacks it; treating absent as a distinct value would
+    # reject a valid set. A field present in some runs but not all is
+    # reported rather than silently dropped, because then the set is only as
+    # well identified as its weakest member.
+    def fields(p):
         o = p["optimization"]
-        return (p["model"], p.get("checkpoint_sha256"), p.get("split_content_sha256"),
-                p.get("held_out_fraction"), o["steps"], o["learning_rate"],
-                o["batch_size"])
+        return {
+            "model": p.get("model"),
+            "checkpoint_sha256": p.get("checkpoint_sha256"),
+            "split_file_sha256": p.get("split_file_sha256"),
+            "split_content_sha256": p.get("split_content_sha256"),
+            "held_out_fraction": p.get("held_out_fraction"),
+            "steps": o.get("steps"),
+            "learning_rate": o.get("learning_rate"),
+            "batch_size": o.get("batch_size"),
+        }
 
-    prints = {fingerprint(p) for _, p in runs}
-    if len(prints) > 1:
+    per_run = [fields(p) for _, p in runs]
+    everywhere = [k for k in per_run[0]
+                  if all(f.get(k) is not None for f in per_run)]
+    partial = sorted(k for k in per_run[0] if k not in everywhere
+                     and any(f.get(k) is not None for f in per_run))
+
+    differing = sorted(k for k in everywhere
+                       if len({f[k] for f in per_run}) > 1)
+    if differing:
         raise ValueError(
-            "the runs differ in more than the seed (model, checkpoint, split, "
-            "held-out fraction, or schedule), so their spread would not be "
-            "seed variability"
+            "the runs differ in more than the seed "
+            f"({', '.join(differing)}), so their spread would not be seed "
+            "variability"
         )
+    if "model" not in everywhere:
+        raise ValueError("at least one run does not record its model")
+    if partial:
+        print(f"note: {', '.join(partial)} is recorded by some runs but not "
+              f"all, so it could not be compared across the set; the fields "
+              f"that could be compared agree.\n")
 
     seeds = [p["optimization"]["seed"] for _, p in runs]
     if len(set(seeds)) != len(seeds):

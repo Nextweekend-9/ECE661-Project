@@ -95,6 +95,33 @@ class TestWhatMayBePooled:
         with pytest.raises(ValueError, match="share a seed"):
             load_runs([a, b])
 
+    def test_a_field_missing_from_some_runs_does_not_reject_the_set(self, tmp_path, capsys):
+        """Result files gained split_content_sha256 partway through the
+        project, so the seed-42 run legitimately lacks it. Treating absent as
+        a distinct value would reject a valid set of repetitions."""
+        older = run(42, CELL)
+        del older["split_content_sha256"]
+        a = write(tmp_path, "a.json", older)
+        b = write(tmp_path, "b.json", run(43, CELL))
+        runs, seeds = load_runs([a, b])
+        assert seeds == [42, 43]
+        # The set is only as well identified as its weakest member, so say so.
+        assert "split_content_sha256" in capsys.readouterr().out
+
+    def test_a_field_present_everywhere_but_differing_is_still_refused(self, tmp_path):
+        a = write(tmp_path, "a.json", run(42, CELL))
+        b = write(tmp_path, "b.json", run(43, CELL, split="d" * 64))
+        with pytest.raises(ValueError, match="split_content_sha256"):
+            load_runs([a, b])
+
+    def test_a_run_without_a_model_is_refused(self, tmp_path):
+        payload = run(43, CELL)
+        del payload["model"]
+        a = write(tmp_path, "a.json", run(42, CELL))
+        b = write(tmp_path, "b.json", payload)
+        with pytest.raises(ValueError, match="does not record its model"):
+            load_runs([a, b])
+
     def test_a_non_placement_file_is_refused(self, tmp_path):
         a = write(tmp_path, "a.json", run(42, CELL))
         b = write(tmp_path, "b.json", {**run(43, CELL), "experiment": "something_else"})

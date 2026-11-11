@@ -10,7 +10,7 @@ analysis** -- every figure is quoted from a result file in `artifacts/`.
 | DenseNet-BC baseline | `densenet-baseline-notes.md` | `checkpoints/densenet/best.pt` |
 | Untargeted transfer | `transfer-results.md` | `artifacts/transfer/{resnet-white-box,densenet-from-resnet,vgg-from-resnet}.json` |
 | Targeted transfer | `targeted-transfer-results.md` | `artifacts/transfer/{densenet,vgg}-targeted-from-resnet.json` |
-| Placement extension | `placement-results.md` | `artifacts/placement/densenet-placement{,-budget-probe}.json` |
+| Placement extension | `placement-results.md` | `artifacts/placement/densenet-placement{,-seed43,-seed44,-budget-probe}.json` |
 
 ## The one thing to get right before quoting any number
 
@@ -136,41 +136,42 @@ position per image per step. A block of positions (top-left 25% of each axis)
 was withheld from **both** arms, which is what makes "unseen positions" mean
 the same thing for each.
 
+**Run at three seeds (42, 43, 44)**, identical in every other respect. The
+spread across seeds, not the mean, is where this experiment's answer lives.
+
 | Size | Evaluated at | Fixed arm | Random arm | Control |
 | --- | --- | ---: | ---: | --- |
-| 7x7 | Training position | **+3.08** | +1.56 | 1.41% |
-| 7x7 | Unseen positions | **-0.44** | **+8.79** | 4.38% |
-| 16x16 | Training position | **+68.29** | +57.69 | 21.79% |
-| 16x16 | Unseen positions | **+52.11** | +46.99 | 33.31% |
+| 7x7 | Training position | **+5.18** (3.08 .. 6.51) | +1.45 (1.03 .. 1.77) | 1.41-1.75% |
+| 7x7 | Unseen positions | **+0.02** (-0.44 .. +0.78) | **+8.11** (5.92 .. 9.61) | 3.92-4.64% |
+| 16x16 | Training position | **+67.43** (64.58 .. 69.41) | +58.91 (56.97 .. 62.07) | 20.40-21.79% |
+| 16x16 | Unseen positions | +46.00 (**28.72 .. 57.16**) | **+49.14** (46.99 .. 50.25) | 31.31-33.67% |
 
 **Findings.**
 
-1. **At 7x7 the anticipated trade is real and large in both directions.**
-   Moved to positions it never saw, the fixed-trained patch scores **-0.44
-   pp**: marginally *worse* than random noise of the same size in the same
-   place. Optimizing against one position does not merely fail to
-   generalize; it produces something with no value away from that position.
-   The random arm goes the other way, +1.56 at the corner to +8.79 on unseen
-   positions.
-2. **At 16x16 the hypothesis is refuted.** The fixed arm wins at the training
-   position *and* at unseen positions, keeping about 76% of its gap when
-   relocated. Randomized training buys nothing.
-3. **This is not an under-training artifact.** Giving only the random arm 4x
-   the budget (2,000 steps against 500) moved it by at most 0.61 pp and the
-   reversal survived: at 16x16 on unseen positions the fixed arm's lead
-   narrowed from 5.12 to 4.70 pp -- 20 images out of 4,746 recovered for
-   1,500 extra steps, with the random arm's loss oscillating rather than
-   improving. The same probe re-ran the fixed arm unchanged and reproduced
-   its counts exactly, confirming only the random arm differed.
-4. **So the extension's answer is conditional.** The value of randomized
-   placement training falls as the patch grows and has reversed by 16x16.
-   **Do not write "randomized placement training improves placement
-   robustness" without the size qualifier**; on this evidence it is true at
-   7x7 and false at 16x16.
-5. **Occlusion is position-dependent**, rising from 1.41% to 4.38% at 7x7 and
-   21.79% to 33.31% at 16x16 when the patch leaves the corner. Comparing a
-   corner ASR against an interior ASR without their controls attributes to
-   placement what is really occlusion.
+1. **Fixed-placement training wins at the position it trained on, at both
+   sizes and in all three seeds**, with no overlap between the arms' ranges:
+   +5.18 against +1.45 at 7x7, +67.43 against +58.91 at 16x16. The trade the
+   proposal anticipated is real.
+2. **At 7x7 the fixed arm retains nothing away from its training position.**
+   +0.02 pp, with the three seeds straddling zero (-0.44, -0.27, +0.78), so
+   it is indistinguishable from pasting noise of the same size in the same
+   place. The random arm reaches +8.11 pp there. This is the extension's
+   clearest result.
+3. **At 16x16 what randomized training buys is reliability, not strength.**
+   The means are close (+49.14 against +46.00), but the fixed arm's
+   cross-seed spread is **28.45 pp against the random arm's 3.27 pp** -- nine
+   times wider, against a binomial sampling floor of 0.88 pp, so it is real
+   run-to-run variability. The fixed arm wins in two seeds and loses by
+   21.5 pp in the third. A fixed-trained 16x16 patch is a gamble on
+   relocation; a randomized-trained one is not.
+4. **Four times the optimization budget matters less than changing the
+   seed.** Giving only the random arm 2,000 steps instead of 500 moved every
+   cell by under 0.61 pp, against cross-seed spreads of 3.27 and 28.45 pp.
+   The budget is not what limits the random arm.
+5. **Occlusion is position-dependent**, rising from ~1.4% to ~4.4% at 7x7 and
+   ~21% to ~33% at 16x16 when the patch leaves the corner. Comparing a corner
+   ASR against an interior ASR without their controls attributes to placement
+   what is really occlusion.
 
 ## Claims the data does NOT support
 
@@ -196,16 +197,21 @@ Each of these is tempting, and each is wrong or unestablished.
    clean-correct count (494) but a low gap (+17.31), while airplane at 482
    reaches +57.34. Report the ordering as an observation with a candidate
    explanation.
-5. **Any mechanism for the 16x16 placement reversal.** The "a 16x16 patch is
-   dominated by how much it hides, not where" reading is consistent with the
-   control rising to 33.31% in the interior, but consistency is not a test.
-   An intermediate size (10x10, 12x12) would locate the crossover and was
-   not run.
-6. **Anything with an uncertainty estimate.** Every patch was optimized once,
-   at seed 42. No confidence interval exists for any number on this page,
-   which is why small-size cells are called "indistinguishable from the
-   control" rather than "zero". The 7x7 -0.44 pp cell is six images below its
-   control.
+5. **That randomized placement training stops helping at large patch
+   sizes.** An earlier draft said so. The 16x16 "reversal" held in two seeds
+   of three and reversed hard in the third; it was a property of seed
+   42, not of patch size. Any size-qualified claim about the extension is
+   unsupported.
+6. **Why the fixed arm is unstable at 16x16.** Its unseen-position gap spans
+   28 pp across seeds while its training-position gap spans 4.8 pp, so the
+   instability is specific to relocation. Nothing here explains it.
+7. **Uncertainty on anything except the placement extension.** The placement
+   numbers have three seeds and are quoted with ranges. Every transfer
+   number -- untargeted and targeted, all 92 cells -- still comes from one
+   patch per configuration at seed 42 and carries no uncertainty estimate.
+   That is why small-size transfer cells are called "indistinguishable from
+   the control" rather than "zero", and it is the main thing a second seed
+   would still buy.
 7. **Generalization beyond these pairs.** The placement extension is
    DenseNet-only. Whether ResNet-to-VGG is an easy direction specifically, or
    DenseNet is a hard receiver generally, would need patches optimized on
@@ -220,7 +226,9 @@ Recorded because each would have produced a wrong sentence in the report.
 | "3x3 transfers poorly" | No white-box reference; the attack failed at its origin too | `8ecb151` |
 | "Targeted is harder at every size" | True of means only | `e931e0b` |
 | "Transfer beats white-box at 5x5/7x7" | Gap metric does not cancel VGG's baseline fragility | `21fd204` |
-| "The automobile patch reaches 77.43% on VGG" | That is airplane's raw ASR; automobile leads on the *gap*, not raw ASR | this document's commit |
+| "The automobile patch reaches 77.43% on VGG" | That is airplane's raw ASR; automobile leads on the *gap*, not raw ASR | `fce8b4e` |
+| "A fixed-trained 7x7 patch is worse than noise at unseen positions" | Seeds disagree on the sign (-0.44, -0.27, +0.78); the cell is zero | this document's commit |
+| "At 16x16 randomized training buys nothing" | Held in 2 seeds of 3; the fixed arm lost by 21.5 pp in the third | this document's commit |
 
 ## Figures
 
@@ -229,8 +237,9 @@ figures/transfer-asr-vs-size.pdf        untargeted: ASR vs size, one panel per m
 figures/transfer-table.csv              adds ratio_to_control beside gap_pp
 figures/targeted-transfer-heatmap.pdf   10 targets x 4 sizes, both receivers
 figures/targeted-transfer-table.md      16x16 rows only; CSV has all 80
-figures/placement-fixed-vs-random.pdf   grouped bars, per-panel y scales
-figures/placement-table.csv
+figures/placement-fixed-vs-random.pdf   grouped bars + per-seed dots and range
+figures/placement-table.csv             the seed-42 run
+figures/placement-seeds-table.csv       per-cell mean, range and sign agreement
 ```
 
 `scripts/plot_placement.py` refuses a result file whose arms did not share one

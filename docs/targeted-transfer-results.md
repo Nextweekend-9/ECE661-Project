@@ -66,7 +66,7 @@ Gap over the occlusion control, in percentage points:
 ## What the numbers support
 
 **Targeted transfer is confined to 16x16.** At 3x3, 5x5 and 7x7 every one of
-the 60 cells is under +2 pp, and six are negative. Across both models and
+the 60 cells is under +2 pp, and five are negative. Across both models and
 all three small sizes the attack is indistinguishable from pasting noise of
 the same size in the same place. This matches the untargeted finding at 3x3
 and extends it: for targeted attacks the dead zone reaches all the way to
@@ -79,13 +79,20 @@ margin is large: on VGG at 7x7 untargeted reaches 11.45% while the mean
 targeted ASR is 0.74% and even the best target reaches 2.15%.
 
 At 16x16 the averages keep that ordering (DenseNet 28.89% against 48.29%;
-VGG 37.15% against 74.87%) but the best targets **overturn** it. The
-automobile patch reaches 77.43% on VGG and the airplane patch 57.50% on
-DenseNet, both above the untargeted patch's own ASR on the same model. Since
-targeted success requires the specific class and untargeted success requires
-only an error, a targeted patch scoring 77.43% is necessarily misclassifying
-at least that many eligible images: for a favourable target it is the
-stronger attack by both measures. The proposal's expected ordering therefore
+VGG 37.15% against 74.87%) but the best targets **overturn** it. On VGG the
+airplane patch reaches 77.43% (3,269/4,222) and the automobile patch 77.14%
+(3,253/4,217), both above untargeted's 74.87% on the same model; on DenseNet
+the airplane patch reaches 57.50% (2,452/4,264) against untargeted's 48.29%.
+Since targeted success requires the specific class and untargeted success
+requires only an error, a targeted patch scoring 77.43% is necessarily
+misclassifying at least that many eligible images: for a favourable target it
+is the stronger attack by both measures.
+
+Note that the best *raw ASR* and the best *gap* are different classes on VGG:
+airplane leads on raw ASR (77.43%) while automobile leads on the gap
+(+76.55 pp against airplane's +70.13 pp), because airplane's occlusion
+control is far higher (7.30% against 0.59%). Quote whichever matches the
+claim being made, and say which one it is. The proposal's expected ordering therefore
 holds as a statement about averages and fails as a statement about what the
 attack can achieve.
 

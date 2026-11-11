@@ -161,6 +161,53 @@ differ by 1.76x (+46.63 against +26.51) and the ratios by only 1.20x (2.65x
 against 2.22x). The direction is robust; the magnitude is not, and the report
 should quote the metric it is using.
 
+## Scored on a common clean-correct subset
+
+The proposal's primary denominator is each model's own clean-correct
+images, which is what the table above uses and what every claim in this
+document rests on. It also says comparisons across models "will
+additionally use a common clean-correct subset when appropriate", and this
+is the case it was meant for: the three ASRs above are measured on three
+different image sets (4,768 / 4,746 / 4,699), so part of any cross-model
+difference could be that the sets differ in difficulty rather than that the
+models differ in robustness. An image VGG gets wrong is excluded from VGG's
+denominator but may sit inside DenseNet's.
+
+Re-scored on the **4,555 images all three models classify correctly**
+(91.1% of the split), with the same patch at the same placement, so only
+the model changes:
+
+| Size | ResNet-18 (white-box) | DenseNet-BC | VGG16-BN |
+| ---: | ---: | ---: | ---: |
+| 3 | +0.11 \| +0.08 | +0.07 \| +0.13 | +0.04 \| +0.11 |
+| 5 | +0.72 \| +1.03 | +0.37 \| +0.42 | +2.20 \| +2.32 |
+| 7 | +3.01 \| +3.69 | +1.14 \| +1.18 | +8.89 \| +9.30 |
+| 16 | +71.13 \| +69.71 | +26.34 \| +26.51 | +47.29 \| +46.63 |
+
+*Each cell: gap in pp on the common subset | on the model's own
+denominator. Reproduce with `python -m scripts.common_subset_transfer`;
+machine-readable in `figures/common-subset-table.csv`.*
+
+**Every ordering survives.** VGG exceeds DenseNet at each size from 5x5 up
+on both denominators, and at 16x16 the white-box > VGG > DenseNet ordering
+holds on both. So "VGG is the more fragile receiver" is a statement about
+the models, not an artifact of their denominators differing -- which is
+what this check existed to establish.
+
+**The residual 7x7 difference also survives, and is slightly larger on the
+ratio.** On the common subset the ratio to control is 5.57x white-box
+against VGG's 6.55x, an 18% margin where the own-denominator figures gave
+14%. Holding the image set fixed therefore does not explain it away. The
+two candidate readings left in the section below -- VGG is genuinely the
+more fragile receiver at this size, or the white-box optimization had not
+converged -- are both still open, and one seed cannot separate them.
+
+**Read the absolute numbers with care.** The intersection is a biased
+sample: every image in it is one that all three models classify correctly,
+so it over-represents easy images. Absolute ASRs on it are not comparable
+to the headline figures and should not replace them. It answers one
+question, whether the ordering between models survives a fixed image set.
+
 ## What the numbers do not support
 
 **No explanation for the VGG/DenseNet asymmetry is established.** Several

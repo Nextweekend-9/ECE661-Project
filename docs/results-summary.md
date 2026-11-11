@@ -108,6 +108,15 @@ comparable, not merely adjacent.**
    small sizes. Transfer to VGG exceeds transfer to DenseNet at every size
    from 5x5 up, but the magnitude depends on the metric: at 7x7 it is 8x by
    gap and 3x by ratio.
+4. **That ordering is not an artifact of the three denominators differing.**
+   Re-scored on the 4,555 images all three models classify correctly (91.1%
+   of the split), every ordering above survives: VGG > DenseNet at each size
+   from 5x5 up, and white-box > VGG > DenseNet at 16x16. The residual 7x7
+   difference survives too, slightly larger (ratio 6.55x on VGG against
+   5.57x white-box), so holding the image set fixed does not explain it
+   away. The intersection is a biased, easier sample, so its absolute ASRs
+   do not replace the headline figures -- it answers only whether the
+   ordering holds.
 
 ## 3. Targeted transfer (40 patches: 10 targets x 4 sizes)
 
@@ -281,6 +290,13 @@ provenance, and the split fingerprint. All four experiments share source
 checkpoint `c5eca7fc...` and split content hash `ed373bbd...`, which is what
 licenses comparing them to each other.
 
+**All three models' transfer results were independently reproduced on CPU**
+after the originals were measured on a Colab T4: ResNet white-box, VGG
+untargeted and VGG targeted were re-run locally and every count matched
+exactly -- 8, 8 and 80 counts plus 80 targeted denominators. Combined with
+the placement extension reproducing bit-for-bit on a fresh GPU runtime,
+nothing in this summary depends on a particular machine.
+
 Commands are in each detail document's "Reproduce with" block. Three honest
 gaps, none of which affects a number above:
 
@@ -313,14 +329,11 @@ gaps, none of which affects a number above:
    scripts. Until the re-runs land, the deliverable is satisfied by the code
    rather than by the artifacts.
 
-3. **No cross-model common clean-correct subset has been computed.**
-   `evaluation.metrics.common_clean_correct` is implemented and tested but
-   unused, so the proposal's "comparisons across models will additionally use
-   a common clean-correct subset when appropriate" has not been exercised.
-   Every transfer number here uses each model's own clean-correct denominator
-   (4,768 / 4,746 / 4,699), which is the proposal's primary definition. The
-   saved predictions now make the common-subset version a pure post-hoc
-   computation over three `.npz` files, with no model to re-run.
+3. ~~No cross-model common clean-correct subset has been computed.~~ Done;
+   see section 2, finding 4, and `scripts/common_subset_transfer.py`. Every
+   headline transfer number still uses each model's own clean-correct
+   denominator, which is the proposal's primary definition; the common
+   subset is reported alongside as the cross-model check.
 
 ## Figures
 

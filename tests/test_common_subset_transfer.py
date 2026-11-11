@@ -112,3 +112,52 @@ class TestTheIntersection:
         mask = common_mask(runs)
         assert int(mask.sum()) == 0
         assert score(runs[0], "size-3-learned", mask) == (0, 0)
+
+
+class TestTablePrecision:
+    """A rate rounded too hard cannot reproduce the gap it came from.
+
+    The first version wrote four decimals, and recomputing the ResNet 5x5
+    gap from those gave +0.73 pp where the exact value is +0.72. The counts
+    are authoritative, but a reader who uses the rate column should land on
+    the same number.
+    """
+
+    def test_a_gap_from_the_written_rates_matches_one_from_the_counts(self, tmp_path):
+        import csv
+
+        from scripts.common_subset_transfer import write_table
+
+        # Chosen so the quotient is not representable in few decimals.
+        table = [
+            {"model": "VGG16-BN", "patch_size": 7, "patch": "learned",
+             "common_successes": 407, "common_total": 4555,
+             "common_asr": 407 / 4555, "own_successes": 538,
+             "own_total": 4699, "own_asr": 538 / 4699},
+            {"model": "VGG16-BN", "patch_size": 7, "patch": "control",
+             "common_successes": 62, "common_total": 4555,
+             "common_asr": 62 / 4555, "own_successes": 101,
+             "own_total": 4699, "own_asr": 101 / 4699},
+        ]
+        out = tmp_path / "t.csv"
+        write_table(table, out)
+        rows = {r["patch"]: r for r in csv.DictReader(open(out))}
+
+        exact = (407 - 62) / 4555 * 100
+        from_rates = (float(rows["learned"]["common_asr"])
+                      - float(rows["control"]["common_asr"])) * 100
+        assert round(from_rates, 2) == round(exact, 2)
+
+    def test_the_counts_are_written_exactly(self, tmp_path):
+        import csv
+
+        from scripts.common_subset_transfer import write_table
+
+        table = [{"model": "M", "patch_size": 3, "patch": "learned",
+                  "common_successes": 407, "common_total": 4555,
+                  "common_asr": 407 / 4555, "own_successes": 538,
+                  "own_total": 4699, "own_asr": 538 / 4699}]
+        out = tmp_path / "t.csv"
+        write_table(table, out)
+        row = next(iter(csv.DictReader(open(out))))
+        assert (row["common_successes"], row["common_total"]) == ("407", "4555")

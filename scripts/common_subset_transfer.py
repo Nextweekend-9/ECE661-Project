@@ -182,6 +182,14 @@ HEADER = ["model", "patch_size", "patch", "common_successes", "common_total",
 
 
 def write_table(table, output: Path):
+    """Write the table, rates rounded but counts exact.
+
+    The counts are the authoritative columns. A rate rounded to four
+    decimals cannot reproduce a gap to two: recomputing the ResNet 5x5 gap
+    from the rounded ASRs gives +0.73 pp where the exact value is +0.72.
+    Anyone checking this table should subtract the counts and divide by the
+    denominator, which is why both are present on every row.
+    """
     output.parent.mkdir(parents=True, exist_ok=True)
     with open(output, "w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=HEADER)
@@ -189,8 +197,11 @@ def write_table(table, output: Path):
         for row in table:
             writer.writerow({
                 **{k: row[k] for k in HEADER if not k.endswith("_asr")},
-                "common_asr": "n/a" if row["common_asr"] is None else f"{row['common_asr']:.4f}",
-                "own_asr": "n/a" if row["own_asr"] is None else f"{row['own_asr']:.4f}",
+                # Six decimals: enough that a gap recomputed from these
+                # rounds to the same two decimals as one computed from the
+                # counts, for denominators of this size.
+                "common_asr": "n/a" if row["common_asr"] is None else f"{row['common_asr']:.6f}",
+                "own_asr": "n/a" if row["own_asr"] is None else f"{row['own_asr']:.6f}",
             })
     print(f"\nwrote {output}")
 

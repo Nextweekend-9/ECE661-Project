@@ -1,16 +1,49 @@
 # Results summary: transfer, targeted transfer, and the placement extension
 
-Consolidates the four experiments owned by Han Tang into one page, for
-drafting the report. Each section names the source document; go there for the
-protocol, the full tables and the limitations. **Nothing here is new
-analysis** -- every figure is quoted from a result file in `artifacts/`.
+**Read this file on its own.** It is the single entry point for everything
+Han Tang (Member C) measured: the DenseNet baseline, untargeted and targeted
+cross-model transfer, and the placement extension. It states the protocol it
+needs, so the per-experiment documents are for depth, not for understanding
+what follows. **Nothing here is new analysis** -- every figure is quoted from
+a result file in `artifacts/` and checked against it by script.
 
-| Experiment | Source document | Result file |
+| Experiment | Detail document | Result file |
 | --- | --- | --- |
 | DenseNet-BC baseline | `densenet-baseline-notes.md` | `checkpoints/densenet/best.pt` |
 | Untargeted transfer | `transfer-results.md` | `artifacts/transfer/{resnet-white-box,densenet-from-resnet,vgg-from-resnet}.json` |
 | Targeted transfer | `targeted-transfer-results.md` | `artifacts/transfer/{densenet,vgg}-targeted-from-resnet.json` |
 | Placement extension | `placement-results.md` | `artifacts/placement/densenet-placement{,-seed43,-seed44,-budget-probe}.json` |
+
+## How everything here was measured
+
+The definitions live in `evaluation/metrics.py` and are shared by every
+script below, which is what makes the four experiments comparable rather than
+merely adjacent.
+
+- **Clean accuracy** -- over every evaluated image.
+- **Untargeted ASR** -- denominator is the images **the evaluated model
+  itself** classifies correctly unpatched; a success is any patched
+  prediction differing from the true label. The denominators are 4,768
+  (ResNet), 4,746 (DenseNet) and 4,699 (VGG): different numbers, never
+  interchangeable.
+- **Targeted ASR** -- denominator is clean-correct images **whose true label
+  is not the target**. An image already labelled "airplane" is excluded from
+  the airplane row, because predicting airplane there is what the model was
+  supposed to do. The denominator therefore changes per target class.
+- **Occlusion control** -- every learned patch is paired with an unoptimized
+  random patch of the same size at the same position, sharing one eligibility
+  mask, so the difference isolates optimization from occlusion.
+- An empty denominator is reported as `n/a`, never as `0.0`, so "no eligible
+  images" cannot be read as "the attack failed".
+
+Every rate below carries its numerator and denominator. The official CIFAR-10
+test split was never instantiated; all selection and tuning used the shared
+validation split.
+
+**Transfer means no optimization against the receiving model.** The patches
+were optimized against ResNet-18 and applied to DenseNet and VGG unchanged.
+The ResNet row is therefore a white-box reference, not a transfer result, and
+it exists so that "weak transfer" can be told apart from "weak attack".
 
 ## The one thing to get right before quoting any number
 
@@ -129,12 +162,23 @@ the same place. The untargeted attack had already escaped that dead zone at
 
 ## 4. Placement extension (DenseNet)
 
-Two training arms at one shared budget (500 Adam steps, lr 0.05, batch 128,
-seed 42, same initialization, same training-row sequence): a **fixed** arm
-always at the bottom-right corner, a **random** arm with an independent
-position per image per step. A block of positions (top-left 25% of each axis)
-was withheld from **both** arms, which is what makes "unseen positions" mean
-the same thing for each.
+**Design.** Two training arms at one shared budget -- 500 Adam steps,
+lr 0.05, batch 128, the same patch initialization and the same training-row
+sequence, asserted equal at runtime:
+
+- **Fixed arm** -- every step places the patch at the bottom-right corner,
+  matching how every patch in `artifacts/` was made.
+- **Random arm** -- every image in every step gets an independent position.
+
+**A block of positions is withheld from BOTH arms**: the top-left 25% of each
+placement axis is never trained on by either. Without this, "unseen
+positions" would be false for the random arm, which would have trained on
+everything, and the comparison would quietly reduce to in-distribution versus
+out-of-distribution with only one arm out of distribution.
+
+The two evaluation conditions are therefore **training position**
+(bottom-right, where the fixed arm trained) and **unseen positions** (inside
+the withheld block, seen by neither arm).
 
 **Run at three seeds (42, 43, 44)**, identical in every other respect. The
 spread across seeds, not the mean, is where this experiment's answer lives.
@@ -229,6 +273,37 @@ Recorded because each would have produced a wrong sentence in the report.
 | "The automobile patch reaches 77.43% on VGG" | That is airplane's raw ASR; automobile leads on the *gap*, not raw ASR | `fce8b4e` |
 | "A fixed-trained 7x7 patch is worse than noise at unseen positions" | Seeds disagree on the sign (-0.44, -0.27, +0.78); the cell is zero | this document's commit |
 | "At 16x16 randomized training buys nothing" | Held in 2 seeds of 3; the fixed arm lost by 21.5 pp in the third | this document's commit |
+
+## Reproducibility, and what is not in this branch
+
+Every result file records the receiving checkpoint's SHA-256, the dataset
+provenance, and the split fingerprint. All four experiments share source
+checkpoint `c5eca7fc...` and split content hash `ed373bbd...`, which is what
+licenses comparing them to each other.
+
+Commands are in each detail document's "Reproduce with" block. Three honest
+gaps, none of which affects a number above:
+
+1. **The 40 ResNet-targeted patches are not in this branch.** They live in
+   Yirong Xu's pull request (`artifacts/resnet-targeted/`). The targeted
+   results here were produced with them present on Colab, and all 40
+   SHA-256s were verified against the manifest at run time, but three tests
+   in `tests/test_targeted_transfer_eval.py` skip on this branch until that
+   PR merges. Merging it makes the targeted run reproducible from a clean
+   checkout.
+2. **The placement extension's trained patches are not saved.** Each run
+   optimizes four patches (two sizes x two arms) and discards them after
+   evaluation. They are deterministic from `--seed`, so they regenerate
+   exactly, but "learned patch images" is a listed deliverable and these are
+   not currently among them.
+3. **Per-image predictions are not written out.** The result files hold
+   counts, not the clean and patched prediction vectors. That is enough for
+   every ASR here, but "clean and patched predictions" is a listed
+   deliverable, and it is also what a common clean-correct subset across the
+   three models would need -- `evaluation.metrics.common_clean_correct`
+   exists and is tested but is not used by any analysis, so the proposal's
+   "comparisons across models will additionally use a common clean-correct
+   subset when appropriate" has not been exercised.
 
 ## Figures
 

@@ -144,6 +144,17 @@ local ResNet checkpoint, which verifies the pipeline and the split, but the
 remaining 38 values are taken on trust. Re-running the full white-box set
 would make the transfer-loss comparison first-hand.
 
+**The split was verified across machines, by rerun rather than by hash.**
+These runs were executed on Colab (NumPy 2.4.6) and record a different
+`split_file_sha256` than the locally executed white-box untargeted run
+(NumPy 2.2.6), because the NumPy version changes the `.npy` bytes inside the
+archive. That disagreement is not evidence of a different split: repeating the
+*untargeted* VGG transfer run on the local split reproduced the Colab counts
+exactly (see `docs/transfer-results.md`), and these targeted runs used the same
+Colab split and reproduced the same clean-correct counts (4,746 and 4,699).
+Result files now carry a portable `split_content_sha256`; the files in
+`artifacts/transfer/` predate that field.
+
 **Single seed.** All 40 patches were optimized once, at seed 42, at one fixed
 placement. None of the gaps above carries an uncertainty estimate, which is
 why the small-size cells can only be called "indistinguishable from the

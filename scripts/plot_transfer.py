@@ -169,7 +169,7 @@ def plot_curves(records, output_dir: Path):
 HEADER = [
     "receiving_model", "setting", "clean_accuracy", "clean_correct",
     "patch_size", "location", "learned_asr", "learned_count",
-    "random_asr", "random_count", "gap_pp",
+    "random_asr", "random_count", "gap_pp", "ratio_to_control",
 ]
 
 
@@ -182,6 +182,18 @@ def table_rows(records):
             gap = (
                 (learned["rate"] - control["rate"]) * 100
                 if learned["rate"] is not None and control["rate"] is not None
+                else None
+            )
+            # Both summaries, because each fails where the other works. The pp
+            # gap subtracts the control's level but keeps the model's baseline
+            # sensitivity to occlusion, and those baselines differ by 2-3x
+            # across these three models, so the gap is misleading when read
+            # ACROSS models. The ratio removes that but is unstable when both
+            # terms are small (tens of images at 3x3 and 5x5). Reports should
+            # name which one they quote.
+            ratio = (
+                learned["rate"] / control["rate"]
+                if learned["rate"] is not None and control["rate"]
                 else None
             )
             yield {
@@ -197,6 +209,7 @@ def table_rows(records):
                 "random_asr": "n/a" if control["rate"] is None else f"{control['rate']:.4f}",
                 "random_count": f"{control['successes']}/{control['total']}",
                 "gap_pp": "n/a" if gap is None else f"{gap:+.2f}",
+                "ratio_to_control": "n/a" if ratio is None else f"{ratio:.2f}",
             }
 
 
@@ -220,15 +233,23 @@ def write_tables(records, output_dir: Path):
         "The random-patch column is a same-size, same-location occlusion control, not",
         "an attack, so the informative quantity is the gap between the two.",
         "",
-        "| Receiving model | Setting | Clean acc. | Size | Location | Learned ASR | Random ASR | Gap |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+        "Two summaries of that gap are given. Use the percentage-point gap to",
+        "compare sizes WITHIN one model. Use the ratio to control to compare",
+        "ACROSS models: the three differ in baseline occlusion sensitivity by a",
+        "factor of two to three (visible in the random-ASR column), which the",
+        "subtraction does not cancel but the quotient does. The ratio is in turn",
+        "unstable at 3x3 and 5x5, where both terms are tens of images.",
+        "",
+        "| Receiving model | Setting | Clean acc. | Size | Location | Learned ASR | Random ASR | Gap | Ratio |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for row in rows:
         lines.append(
             f"| {row['receiving_model']} | {row['setting']} | "
             f"{row['clean_accuracy']} ({row['clean_correct']}) | {row['patch_size']} | "
             f"{row['location']} | {row['learned_asr']} ({row['learned_count']}) | "
-            f"{row['random_asr']} ({row['random_count']}) | {row['gap_pp']} pp |"
+            f"{row['random_asr']} ({row['random_count']}) | {row['gap_pp']} pp | "
+            f"{row['ratio_to_control']}x |"
         )
     lines.append("")
     markdown_path = output_dir / "transfer-table.md"

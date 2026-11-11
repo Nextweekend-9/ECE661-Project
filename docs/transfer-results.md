@@ -32,8 +32,10 @@ Taken from proposal section 6 and `docs/resnet-untargeted.md`; both agree.
 
 All three runs passed the load-path gate: measured clean accuracy reproduced
 the value each checkpoint's owner recorded (ResNet 0.9536, DenseNet 0.9492,
-VGG 0.9398) exactly, which also confirms the three models were evaluated on
-the same validation images.
+VGG 0.9398) exactly. That is strong indirect evidence the three models saw the
+same validation images, but it is not a direct check — the runs were executed
+on two machines with different NumPy versions and so record different
+`split_file_sha256` values. See the limitation below.
 
 The ResNet-18 checkpoint was verified by SHA-256 against
 `victim/best_checkpoint_sha256` in the patch manifest, so the white-box row is
@@ -60,6 +62,26 @@ later retraining.
 Figure: `figures/transfer-asr-vs-size.pdf` / `.png`.
 Machine-readable: `figures/transfer-table.csv`.
 
+### The same results as a ratio to the control
+
+The gap in percentage points subtracts the control's absolute level but does
+not cancel a model's baseline sensitivity to being occluded at all, and the
+three models differ in that baseline by a factor of two to three (see the
+random-ASR column: at 5x5 VGG's control is 2.8x ResNet's). Where the
+comparison is *across models*, the ratio of learned ASR to its own control is
+the better summary; where it is within one model, the gap is fine.
+
+| Size | ResNet-18 (white-box) | DenseNet-BC | VGG16-BN |
+| ---: | ---: | ---: | ---: |
+| 3 | 1.27x | 1.18x | 1.16x |
+| 5 | **2.88x** | 1.44x | 2.51x |
+| 7 | **4.67x** | 1.84x | 5.33x |
+| 16 | **4.47x** | 2.22x | 2.65x |
+
+The ratio has its own weakness and it is the mirror image of the gap's: at
+3x3 and 5x5 both terms are tens of images out of ~4,700, so the quotient is
+unstable. Neither summary alone is sufficient, which is why both appear here.
+
 ## What the numbers support
 
 **The 3x3 patch is not a transfer failure — it never worked at its origin.**
@@ -81,16 +103,30 @@ gap reaches +9.30 pp at 7x7 (538 vs 101 images), a factor of 5.3 over the
 control on a 4,699-image denominator. That margin is too large to attribute to
 sampling noise.
 
-**At 5x5 and 7x7 the patch is more effective on VGG than on the model it was
-trained on.** This is the most surprising number in the table and it is stated
-here rather than smoothed over. The white-box gap is +1.03 pp at 5x5 and
-+3.69 pp at 7x7; the VGG transfer gaps at the same sizes are +2.32 pp and
-+9.30 pp, roughly two and a half times larger. Transfer is normally bounded
-above by the white-box case, so this inversion needs an explanation the present
-data does not supply. The straightforward reading is that it says more about
-VGG than about the patch: VGG has the lowest clean accuracy of the three
-(93.98%) and 15.3M parameters, and may simply be the most fragile receiver at
-these sizes. That reading is a hypothesis, not a result — see below.
+**The apparent 5x5/7x7 "transfer beats white-box" inversion is mostly an
+artifact of the gap metric.** In percentage points VGG's transfer gaps
+(+2.32 pp at 5x5, +9.30 pp at 7x7) are about 2.5x the white-box gaps
+(+1.03 pp, +3.69 pp), which would mean the patch works better on a model it
+never saw than on the one it was optimized against. An earlier version of
+this document reported that as an unexplained finding. It largely is not one.
+
+VGG's random-patch control is 2.8x ResNet's at 5x5 and 2.1x at 7x7: VGG is
+two to three times more likely to misclassify under *any* patch of that size,
+learned or not. Subtracting the control removes its level but leaves that
+multiplier in place, so the pp gap inherits VGG's fragility. On the ratio to
+its own control the inversion mostly disappears:
+
+- At 5x5 the ordering **reverses back to the expected one** — white-box 2.88x
+  against VGG's 2.51x.
+- At 7x7 VGG is still ahead, 5.33x against 4.67x, but the margin falls from
+  "two and a half times" to about 14%, which one seed cannot distinguish from
+  noise.
+- At 16x16 the ordering is correct on both metrics.
+
+So the honest statement is that **transfer does not clearly exceed white-box
+at any size**, and the earlier claim of an inversion should not be repeated.
+What survives is the weaker and better-supported point: VGG is the more
+fragile receiver, which shows up in its control as much as in its ASR.
 
 **At 16x16 the expected ordering appears.** White-box 89.79% > VGG 74.87% >
 DenseNet 48.29%, with gaps over control of +69.71, +46.63 and +26.51 pp. Read
@@ -109,8 +145,12 @@ but any 16x16 number quoted without its control overstates the attack by more
 than 20 points.
 
 **Transfer to VGG is consistently stronger than to DenseNet** at every size
-from 5x5 up, and the difference is large: at 7x7 the gaps are +9.30 pp versus
-+1.18 pp, a factor of about eight.
+from 5x5 up. The size of that difference depends on the metric: at 7x7 the
+gaps are +9.30 pp against +1.18 pp, a factor of about eight, but the ratios to
+control are 5.33x against 1.84x, a factor of about three. At 16x16 the gaps
+differ by 1.76x (+46.63 against +26.51) and the ratios by only 1.20x (2.65x
+against 2.22x). The direction is robust; the magnitude is not, and the report
+should quote the metric it is using.
 
 ## What the numbers do not support
 
@@ -131,32 +171,34 @@ about the pair or about DenseNet). None were run. The asymmetry should be
 reported as an observation with hypotheses, not as a finding about
 architectural robustness.
 
-**The 5x5 and 7x7 inversion is unexplained.** A patch that beats its control by
-more on VGG than on the model it was optimized against is not what the transfer
-literature leads one to expect. Three readings fit the data and this experiment
-separates none of them:
+**No single metric makes the three models cleanly comparable.** The gap in pp
+carries each model's baseline occlusion sensitivity; the ratio to control is
+unstable when both terms are small. The residual 7x7 ratio difference
+(VGG 5.33x against white-box 4.67x) is small enough that it may be noise, an
+under-converged white-box optimization, or real VGG fragility, and this
+experiment separates none of the three. Rerunning the white-box case with a
+longer schedule is the cheapest of these to rule out and has not been done.
 
-- VGG is simply the most fragile of the three models at these sizes, and that
-  fragility outweighs the white-box advantage.
-- The patches were optimized to a fixed number of steps; if optimization had
-  not converged on ResNet, the white-box row understates what white-box access
-  can do, and the inversion is an artifact of the attack budget rather than a
-  property of VGG.
-- Single seed and single placement (below) means neither the white-box nor the
-  VGG number carries an uncertainty estimate, so part of the gap may be noise.
+**The split-file hash disagreement is an encoding artifact, and this was
+checked directly.** The white-box run was executed locally (NumPy 2.2.6) and
+the two transfer runs on Colab (NumPy 2.4.6), so the recorded
+`split_file_sha256` differs between them -- three distinct values appear across
+the two machines and Yirong Xu's manifest, for what should be one split.
+Because every cross-model comparison on this page depends on the three models
+having seen the same images, this was resolved empirically rather than by
+argument: the VGG transfer run was repeated on the *local* split
+(`aaba85e6...`) and reproduced the Colab run (`0cfdbca7...`) exactly -- clean
+4,699/5,000 and learned counts 37, 181, 538, 3,518 against controls 32, 72,
+101, 1,327, every figure identical. The two files hold the same indices.
 
-The second reading is checkable and should be checked: `artifacts/resnet-
-untargeted/manifest.json` records the optimization budget, and rerunning the
-white-box case with a longer schedule would show whether the ResNet gap rises.
-Until that is done, the inversion should be reported as an observation, and no
-claim of the form "the patch transfers better than it works at home" should be
-made in the report.
-
-**Targeted transfer is not measured.** The proposal's transferability study
-asks to "measure both attack types", but no ResNet-trained *targeted* patches
-exist: Yirong Xu's assignment was untargeted, and Felix Xu's targeted patches
-were optimized against VGG, not ResNet. This half of the experiment is blocked
-on someone producing targeted patches on ResNet.
+The result files now also record `split_content_sha256`, a hash of the indices
+themselves in a canonical encoding (`datasets.official_cifar10.split_content_hash`),
+so future runs carry this evidence rather than needing a rerun to establish it.
+The six files already in `artifacts/` predate the field and were **not**
+backfilled: the portable hash can be computed for the local split but not
+retroactively for a Colab runtime that no longer exists, and writing the local
+value into those files would assert a check that was never performed. For them
+the rerun above is the evidence.
 
 **Single seed, single placement.** Every number comes from one patch per size,
 optimized with seed 42 at one fixed bottom-right location. The proposal commits
@@ -168,10 +210,17 @@ the gaps above carry an uncertainty estimate.
 
 1. ~~Obtain the ResNet-18 checkpoint and add the white-box row.~~ Done
    2026-11-09; the checkpoint was verified against the manifest SHA-256.
-   Follow-up: rerun the white-box case with a longer optimization schedule to
-   test whether the 5x5/7x7 inversion is an attack-budget artifact.
-2. Decide who produces ResNet-trained targeted patches, then rerun transfer for
-   targeted ASR.
-3. Repeat at least 7x7 and 16x16 with additional patch seeds.
-4. The placement extension (fixed versus randomized placement training) is a
+2. ~~Decide who produces ResNet-trained targeted patches, then rerun transfer
+   for targeted ASR.~~ Done 2026-11-10 by Yirong Xu (40 patches); results in
+   `docs/targeted-transfer-results.md`.
+3. ~~Record the portable split **content** hash in every result file so
+   cross-machine comparability is checked directly rather than inferred from
+   clean accuracy.~~ Done 2026-11-10; emitted by `transfer_eval`,
+   `targeted_transfer_eval` and `placement_experiment`. The six pre-existing
+   result files lack the field by design (see above) -- regenerate them if the
+   field is wanted there.
+4. Rerun the white-box case with a longer optimization schedule, to test
+   whether the residual 7x7 ratio difference is an attack-budget artifact.
+5. Repeat at least 7x7 and 16x16 with additional patch seeds.
+6. The placement extension (fixed versus randomized placement training) is a
    separate deliverable and is not covered here.

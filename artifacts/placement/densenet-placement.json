@@ -1,11 +1,12 @@
 {
   "experiment": "placement_extension",
   "model": "densenet",
-  "checkpoint": "checkpoints/densenet/best.pt",
+  "checkpoint": "/content/ece661/checkpoints/densenet/best.pt",
   "checkpoint_sha256": "0665dd2c80bf0db17a4154ec6a768c8012fb445a776a193de6cd6918e257d7cb",
   "split": "val",
   "split_images": 5000,
   "split_file_sha256": "0cfdbca77a16acd5ed6cc5032f8515aaaaa4bd1428f50331b13b62b8e42e5aad",
+  "split_content_sha256": "ed373bbd8013965adb0d151f812194b25e5e2fbc6a38e29d128f995984b2fc14",
   "dataset_provenance": {
     "dataset_source": "official_cifar10",
     "source_url": "https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz",
@@ -83,7 +84,9 @@
     "batch_size": 128,
     "seed": 42,
     "optimizer": "Adam",
-    "shared_by_both_arms": true
+    "shared_by_both_arms": true,
+    "fixed_arm_steps": 500,
+    "random_arm_steps": 500
   },
   "held_out_fraction": 0.25,
   "official_test_evaluated": false,

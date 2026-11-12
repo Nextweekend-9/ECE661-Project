@@ -269,7 +269,7 @@ Each of these is tempting, and each is wrong or unestablished.
    in the work**, and the placement extension is the reason to take it
    seriously: repeating that at three seeds overturned two conclusions, one
    of which no amount of care could have caught from a single run.
-7. **Generalization beyond these pairs.** The placement extension is
+8. **Generalization beyond these pairs.** The placement extension is
    DenseNet-only. Whether ResNet-to-VGG is an easy direction specifically, or
    DenseNet is a hard receiver generally, would need patches optimized on
    VGG and transferred back; that was not run.
@@ -296,49 +296,43 @@ checkpoint `c5eca7fc...` and split content hash `ed373bbd...`, which is what
 licenses comparing them to each other.
 
 **All three models' transfer results were independently reproduced on CPU**
-after the originals were measured on a Colab T4: ResNet white-box, VGG
-untargeted and VGG targeted were re-run locally and every count matched
-exactly -- 8, 8 and 80 counts plus 80 targeted denominators. Combined with
-the placement extension reproducing bit-for-bit on a fresh GPU runtime,
-nothing in this summary depends on a particular machine.
+after the originals were measured on a Colab T4: ResNet white-box (8 counts),
+VGG untargeted (8), VGG targeted (80 counts and 80 denominators) and the full
+white-box targeted row (80 and 80) were re-run locally and every count
+matched exactly. Combined with the placement extension reproducing
+bit-for-bit on a fresh GPU runtime, nothing in this summary depends on a
+particular machine.
 
-Commands are in each detail document's "Reproduce with" block. Three honest
-gaps, none of which affects a number above:
+Commands are in each detail document's "Reproduce with" block.
 
-1. **The 40 ResNet-targeted patches are not in this branch.** They live in
-   Yirong Xu's pull request (`artifacts/resnet-targeted/`). The targeted
-   results here were produced with them present on Colab, and all 40
-   SHA-256s were verified against the manifest at run time, but three tests
-   in `tests/test_targeted_transfer_eval.py` skip on this branch until that
-   PR merges. Merging it makes the targeted run reproducible from a clean
-   checkout.
-2. **Learned patches and per-image predictions are saved as of
-   `evaluation/records.py`, but the committed result files predate it.** Both
-   are listed deliverables and neither was written out before: the placement
-   experiment discarded the four patches it trained per run, and every script
-   recorded counts rather than the clean and patched prediction vectors.
+**The two listed deliverables that were missing are now present.** Earlier the
+placement experiment discarded the four patches it trained per run, and every
+script recorded counts rather than prediction vectors, so "learned patch
+images" and "clean and patched predictions" existed nowhere. Every experiment
+was re-run after `evaluation/records.py` landed, and the artifacts are
+committed: **32 patch tensors with a magnified PNG each**, and **10
+prediction files** (int8 vectors, ~890 KB in total) covering all 328 evaluated
+configurations.
 
-   All three experiment scripts now emit them beside the result JSON, as
-   `predictions/<run>.npz` (int8 vectors, ~18-133 KB per run) and
-   `patches/<run>/*.pt` with a magnified PNG for each. Verified on a
-   smoke run: every count in the result file re-derives exactly from the
-   saved predictions, 8 of 8.
+Re-running was safe to do because the runs are reproducible: the 7x7 seed-42
+configuration reproduced all four cells to the image on a fresh Colab runtime
+(213/67, 141/67, 187/208, 625/208) with an identical per-step loss
+trajectory. Reproducibility here is *observed*, not enforced -- patch
+optimization does not set `torch.use_deterministic_algorithms`, unlike the
+classifier training scripts -- and every re-run was checked count by count
+against the published numbers before anything was replaced.
 
-   **Producing them for the committed results needs the experiments re-run.**
-   That is safe: on 2026-11-11 the 7x7 seed-42 configuration was re-run on a
-   fresh Colab runtime and reproduced all four cells to the image (213/67,
-   141/67, 187/208, 625/208) with an identical per-step loss trajectory, so a
-   re-run cannot silently move a published number. Note that this is observed
-   reproducibility, not enforced: patch optimization does not set
-   `torch.use_deterministic_algorithms`, unlike the classifier training
-   scripts. Until the re-runs land, the deliverable is satisfied by the code
-   rather than by the artifacts.
+Those files are what made two checks possible that could not have been done
+from counts alone: every published figure re-derives from them, and the
+white-box targeted row was validated against an independently written
+implementation.
 
-3. ~~No cross-model common clean-correct subset has been computed.~~ Done;
-   see section 2, finding 4, and `scripts/common_subset_transfer.py`. Every
-   headline transfer number still uses each model's own clean-correct
-   denominator, which is the proposal's primary definition; the common
-   subset is reported alongside as the cross-model check.
+**One gap remains.** The 40 ResNet-targeted patches live in Yirong Xu's
+branch, not this one, so three tests in
+`tests/test_targeted_transfer_eval.py` skip on a clean checkout. They pass
+when his files are present -- verified locally, all 40 SHA-256s and the
+source-checkpoint match. Merging his PR resolves it; his artifacts were
+deliberately not copied here.
 
 ## Figures
 

@@ -184,8 +184,10 @@ archive. That disagreement is not evidence of a different split: repeating the
 *untargeted* VGG transfer run on the local split reproduced the Colab counts
 exactly (see `docs/transfer-results.md`), and these targeted runs used the same
 Colab split and reproduced the same clean-correct counts (4,746 and 4,699).
-Result files now carry a portable `split_content_sha256`; the files in
-`artifacts/transfer/` predate that field.
+Both runs' prediction files carry a portable `split_content_sha256` measured
+at run time, and it agrees with every other run in the project
+(`ed373bbd...`). Some of the older result JSONs predate that field and were
+not backfilled.
 
 **Single seed.** All 40 patches were optimized once, at seed 42, at one fixed
 placement. None of the gaps above carries an uncertainty estimate, which is

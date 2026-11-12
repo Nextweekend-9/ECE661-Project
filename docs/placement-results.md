@@ -224,9 +224,11 @@ reproduced it exactly, and on 2026-11-11 the whole 7x7 seed-42
 configuration was re-run on a fresh Colab runtime and reproduced all four
 cells to the image -- 213/67, 141/67, 187/208, 625/208 -- with an identical
 per-step loss trajectory (0.0046, 0.1441, 0.0763, 0.0548, 0.1007). A
-re-run therefore cannot silently move these numbers, which is what makes it
-safe to regenerate the patch and prediction files for runs that predate
-them. It is not a guarantee on arbitrary hardware.
+re-run therefore cannot silently move these numbers, which is what made it
+safe to regenerate the patch and prediction files for the runs that predated
+them -- and they were regenerated, with every count checked against the
+published values before anything was replaced. It is not a guarantee on
+arbitrary hardware.
 
 **The two arms are equally budgeted, not equally converged.** The budget
 probe shows more steps do not move the random arm, which is not the same as

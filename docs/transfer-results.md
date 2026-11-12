@@ -247,14 +247,17 @@ argument: the VGG transfer run was repeated on the *local* split
 4,699/5,000 and learned counts 37, 181, 538, 3,518 against controls 32, 72,
 101, 1,327, every figure identical. The two files hold the same indices.
 
-The result files now also record `split_content_sha256`, a hash of the indices
-themselves in a canonical encoding (`datasets.official_cifar10.split_content_hash`),
-so future runs carry this evidence rather than needing a rerun to establish it.
-The six files already in `artifacts/` predate the field and were **not**
-backfilled: the portable hash can be computed for the local split but not
-retroactively for a Colab runtime that no longer exists, and writing the local
-value into those files would assert a check that was never performed. For them
-the rerun above is the evidence.
+Runs now record `split_content_sha256`, a hash of the indices themselves in a
+canonical encoding (`datasets.official_cifar10.split_content_hash`), so the
+check no longer needs a rerun to establish. **Every one of the ten prediction
+files carries it, and all ten agree** (`ed373bbd...`), which covers all four
+experiments on both machines.
+
+Some of the older result JSONs predate the field and were not backfilled:
+writing a value into a file whose run never computed it would assert a check
+that was never performed. The companion `.npz` for each of those runs does
+carry it, measured at run time, so nothing is lost -- look there rather than
+in the JSON.
 
 **Single seed, single placement.** Every number comes from one patch per size,
 optimized with seed 42 at one fixed bottom-right location. The proposal commits

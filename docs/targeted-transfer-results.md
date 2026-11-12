@@ -36,7 +36,12 @@ tables and limitations.
 - The learned patch and its random control share one placement and one
   eligibility mask, so the gap isolates optimization from occlusion.
 - Placement is the fixed bottom-right coordinate each patch was optimized at.
-- The official test split is untouched.
+- The official test split is untouched, so **every number here is a
+  validation-split result, not a final test-set score.** The proposal keeps
+  the test split for final evaluation; `official_test_evaluated: false` is
+  recorded in each result file. Patches were optimized against these same
+  validation images, so these figures are an optimistic estimate of test
+  performance.
 
 Both runs passed the load-path gate: measured clean accuracy reproduced the
 value each checkpoint's owner recorded (DenseNet 0.9492, VGG 0.9398) exactly.
@@ -72,9 +77,14 @@ Gap over the occlusion control, in percentage points:
 **Targeted transfer is confined to 16x16.** At 3x3, 5x5 and 7x7 every one of
 the 60 cells is under +2 pp, and five are negative. Across both models and
 all three small sizes the attack is indistinguishable from pasting noise of
-the same size in the same place. This matches the untargeted finding at 3x3
-and extends it: for targeted attacks the dead zone reaches all the way to
-7x7, which untargeted transfer had already escaped (+9.30 pp on VGG).
+the same size in the same place.
+
+Stated against the untargeted results, so the two are not confused:
+**untargeted transfer is already effective at 7x7** (+9.30 pp on VGG),
+whereas **targeted transfer shows no clear effect below 16x16 in these
+experiments**. Both attack types fail at 3x3. The dead zone is wider for the
+targeted attack, which is the expected direction: forcing one specific class
+is a stronger demand than forcing any error at all.
 
 **Targeted transfer is harder than untargeted transfer on average, but not
 for every target class.** Averaged over the ten targets, targeted ASR is

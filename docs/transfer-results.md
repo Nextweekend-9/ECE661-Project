@@ -37,7 +37,12 @@ Taken from proposal section 6 and `docs/resnet-untargeted.md`; both agree.
   placement, so the gap between them isolates optimization from occlusion.
 - Placement is the fixed bottom-right coordinate each patch was optimized at:
   (29,29), (27,27), (25,25), (16,16) for sizes 3, 5, 7, 16.
-- The official test split is untouched.
+- The official test split is untouched, so **every number here is a
+  validation-split result, not a final test-set score.** The proposal keeps
+  the test split for final evaluation; `official_test_evaluated: false` is
+  recorded in each result file. Patches were optimized against these same
+  validation images, so these figures are an optimistic estimate of test
+  performance.
 
 All three runs passed the load-path gate: measured clean accuracy reproduced
 the value each checkpoint's owner recorded (ResNet 0.9536, DenseNet 0.9492,

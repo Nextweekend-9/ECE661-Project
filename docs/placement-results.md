@@ -46,6 +46,11 @@ positions" would be false for the random arm, which would have trained on
 everything, and the comparison would silently reduce to in-distribution
 versus out-of-distribution with only one arm out of distribution.
 
+**The official test split is untouched**, so every number here is a
+validation-split result rather than a final test-set score;
+`official_test_evaluated: false` is recorded in each result file. Both arms
+were trained on the training partition and scored on the validation split.
+
 Evaluation conditions:
 
 | Condition | Meaning |

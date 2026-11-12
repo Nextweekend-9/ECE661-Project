@@ -7,6 +7,15 @@ needs, so the per-experiment documents are for depth, not for understanding
 what follows. **Nothing here is new analysis** -- every figure is quoted from
 a result file in `artifacts/` and checked against it by script.
 
+> **Status: these are validation-split results, not final numbers.** The
+> proposal reserves the official CIFAR-10 test split (10,000 images) for
+> final evaluation, and it has never been instantiated in this work. Every
+> figure below comes from the 5,000-image validation split carved out of the
+> training partition, which is also where all patch optimization and tuning
+> happened. A final test-split evaluation is a separate, still-unrun step for
+> the team, and the numbers it produces will not be identical to these.
+> Integration is likewise incomplete -- see "Reproducibility" at the end.
+
 | Experiment | Detail document | Result file |
 | --- | --- | --- |
 | DenseNet-BC baseline | `densenet-baseline-notes.md` | `checkpoints/densenet/best.pt` |
@@ -36,9 +45,12 @@ merely adjacent.
 - An empty denominator is reported as `n/a`, never as `0.0`, so "no eligible
   images" cannot be read as "the attack failed".
 
-Every rate below carries its numerator and denominator. The official CIFAR-10
-test split was never instantiated; all selection and tuning used the shared
-validation split.
+Every rate below carries its numerator and denominator. **The official
+CIFAR-10 test split was never instantiated**: every number here is measured on
+the shared 5,000-image validation split, which is also where patches were
+optimized and where every design choice was made. That is the protocol the
+proposal specifies -- the test split is kept for final evaluation -- but it
+means nothing on this page is a held-out test result.
 
 **Transfer means no optimization against the receiving model.** The patches
 were optimized against ResNet-18 and applied to DenseNet and VGG unchanged.
@@ -122,8 +134,14 @@ comparable, not merely adjacent.**
 
 **Confined to 16x16.** At 3x3, 5x5 and 7x7 all 60 cells are under +2 pp and
 five are negative -- indistinguishable from pasting noise of the same size in
-the same place. The untargeted attack had already escaped that dead zone at
-7x7 (+9.30 pp on VGG); for targeted attacks it reaches all the way to 7x7.
+the same place.
+
+The two attack types therefore differ in where they start working:
+**untargeted transfer is already effective at 7x7** (+9.30 pp on VGG),
+while **targeted transfer shows no clear effect below 16x16 in these
+experiments**. The dead zone is wider for targeted attacks, which is the
+expected direction -- forcing one specific class is a stronger demand than
+forcing any error.
 
 16x16, ordered by gap over control:
 
@@ -327,12 +345,24 @@ from counts alone: every published figure re-derives from them, and the
 white-box targeted row was validated against an independently written
 implementation.
 
-**One gap remains.** The 40 ResNet-targeted patches live in Yirong Xu's
-branch, not this one, so three tests in
-`tests/test_targeted_transfer_eval.py` skip on a clean checkout. They pass
-when his files are present -- verified locally, all 40 SHA-256s and the
-source-checkpoint match. Merging his PR resolves it; his artifacts were
-deliberately not copied here.
+**Two things are still open, and neither is closed by this branch alone.**
+
+1. **Integration.** The 40 ResNet-targeted patches live in Yirong Xu's
+   branch, not this one, so three tests in
+   `tests/test_targeted_transfer_eval.py` skip on a clean checkout. They
+   pass when his files are present -- verified locally, all 40 SHA-256s and
+   the source-checkpoint match. Merging his PR resolves it; his artifacts
+   were deliberately not copied here.
+2. **Final evaluation.** Everything on this page is measured on the
+   validation split. The proposal keeps the official test split for final
+   evaluation and it has never been loaded; `official_test_evaluated: false`
+   is recorded in every result file. Producing the report's final numbers
+   means running the chosen configurations on the test split, which is a
+   team step that has not happened. Expect the figures to move: the patches
+   were optimized against validation images, so validation ASR is an
+   optimistic estimate of test ASR, and the small-size cells that are
+   currently "indistinguishable from the control" are the ones most likely
+   to read differently.
 
 ## Figures
 

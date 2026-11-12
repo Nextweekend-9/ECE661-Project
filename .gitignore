@@ -28,3 +28,6 @@ results/*
 
 # IDE
 .vscode/
+
+# Selected ResNet targeted patches for team transferability
+!/artifacts/resnet-targeted/*.pt

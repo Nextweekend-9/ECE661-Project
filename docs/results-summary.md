@@ -158,11 +158,13 @@ the same place. The untargeted attack had already escaped that dead zone at
    automobile 77.14% (3,253/4,217), both above untargeted's 74.87%; on
    DenseNet airplane reaches 57.50% (2,452/4,264) against 48.29%. Targeted success implies misclassification, so for
    a favourable target it is the stronger attack by both measures.
-4. **The white-box targeted row is ~1.0000 for every class**, so the entire
-   class-dependence arises in transfer, not in the attack. The difficulty is
-   not "steer an image to dog" -- it is "carry that steering to another
-   model". (Carried from the patch manifest; 2 of 40 re-measured locally and
-   reproduced exactly.)
+4. **The white-box targeted row is >= 0.9956 for every class**, so the
+   entire class-dependence arises in transfer, not in the attack. The
+   difficulty is not "steer an image to dog" -- it is "carry that steering to
+   another model". All 40 white-box configurations were re-measured locally
+   and reproduced exactly (120 figures: learned successes, control successes
+   and denominators), using a *separate* implementation of targeted ASR from
+   the one that produced them.
 5. **Occlusion can favour specific classes.** A random 16x16 patch sends 556
    DenseNet images to "bird" (13.0%) and 308 VGG images to "airplane"
    (7.3%), while most other targets see near zero. Roughly a third of bird's

@@ -158,13 +158,23 @@ family reaches +76.55 pp on automobile. Whether this reflects something about
 the dog class, about that particular patch's optimization, or about a single
 unlucky run cannot be determined from one seed.
 
-**The white-box column is not re-measured.** `source_white_box_asr` in the
-CSV is the value the patches' author recorded, carried through from the
-manifest rather than independently reproduced here. Two spot checks were
-reproduced exactly (target 0 size 3: 6/4289; target 1 size 3: 1/4281) on the
-local ResNet checkpoint, which verifies the pipeline and the split, but the
-remaining 38 values are taken on trust. Re-running the full white-box set
-would make the transfer-loss comparison first-hand.
+**The white-box column is now first-hand.** It was previously carried from
+the patch manifest with only two spot checks. On 2026-11-11 all 40
+configurations were re-measured locally on the ResNet-18 checkpoint
+(`c5eca7fc...`, verified against the manifest) using this repository's own
+evaluation interface, and **every one reproduced exactly** -- learned
+successes, random-control successes and eligible denominators, 120 figures
+in total, no mismatches. Clean accuracy measured 0.9536 (4,768/5,000).
+
+This is worth more than a provenance check. The recorded values were
+produced by `evaluation/targeted.py` (Felix Xu's module, used by Yirong Xu's
+training script) and re-measured here by `evaluation/metrics.py`, which is a
+**separate implementation written independently**. Both define eligibility as
+`(clean == labels) & (labels != target)` and both report an empty denominator
+as `None` rather than `0.0`. Two independent implementations agreeing to the
+image on all 40 configurations is the strongest available evidence that the
+targeted ASR definition is applied consistently across the project, and it is
+what licenses placing the white-box and transfer columns in one table.
 
 **The split was verified across machines, by rerun rather than by hash.**
 These runs were executed on Colab (NumPy 2.4.6) and record a different
@@ -184,8 +194,9 @@ control" rather than "zero".
 
 ## Open items
 
-1. Re-measure the white-box targeted row locally so the transfer loss is
-   first-hand across all 40 configurations.
+1. ~~Re-measure the white-box targeted row locally so the transfer loss is
+   first-hand across all 40 configurations.~~ Done 2026-11-11: all 40
+   reproduced exactly. See "What the numbers do not support" above.
 2. Repeat at least the 16x16 row at a second patch seed, to tell the class
    ordering apart from run-to-run variation.
 3. ~~If the class ordering is to be discussed in the report, pair it with

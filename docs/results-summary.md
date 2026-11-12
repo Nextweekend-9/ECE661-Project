@@ -265,8 +265,10 @@ Each of these is tempting, and each is wrong or unestablished.
    number -- untargeted and targeted, all 92 cells -- still comes from one
    patch per configuration at seed 42 and carries no uncertainty estimate.
    That is why small-size transfer cells are called "indistinguishable from
-   the control" rather than "zero", and it is the main thing a second seed
-   would still buy.
+   the control" rather than "zero". **This is the largest remaining weakness
+   in the work**, and the placement extension is the reason to take it
+   seriously: repeating that at three seeds overturned two conclusions, one
+   of which no amount of care could have caught from a single run.
 7. **Generalization beyond these pairs.** The placement extension is
    DenseNet-only. Whether ResNet-to-VGG is an easy direction specifically, or
    DenseNet is a hard receiver generally, would need patches optimized on
@@ -278,12 +280,13 @@ Recorded because each would have produced a wrong sentence in the report.
 
 | Claim | Why it was wrong | Commit |
 | --- | --- | --- |
-| "3x3 transfers poorly" | No white-box reference; the attack failed at its origin too | `8ecb151` |
-| "Targeted is harder at every size" | True of means only | `e931e0b` |
-| "Transfer beats white-box at 5x5/7x7" | Gap metric does not cancel VGG's baseline fragility | `21fd204` |
-| "The automobile patch reaches 77.43% on VGG" | That is airplane's raw ASR; automobile leads on the *gap*, not raw ASR | `fce8b4e` |
-| "A fixed-trained 7x7 patch is worse than noise at unseen positions" | Seeds disagree on the sign (-0.44, -0.27, +0.78); the cell is zero | this document's commit |
-| "At 16x16 randomized training buys nothing" | Held in 2 seeds of 3; the fixed arm lost by 21.5 pp in the third | this document's commit |
+| "3x3 transfers poorly" | No white-box reference; the attack failed at its origin too | `ee1cd1a` |
+| "Targeted is harder at every size" | True of means only | `0d1ab14` |
+| "Transfer beats white-box at 5x5/7x7" | Gap metric does not cancel VGG's baseline fragility | `9a4cc16` |
+| "The automobile patch reaches 77.43% on VGG" | That is airplane's raw ASR; automobile leads on the *gap*, not raw ASR | `94e889b` |
+| "Six of the 60 small-size targeted cells are negative" | Five are; the table was right and the prose count was wrong | `94e889b` |
+| "A fixed-trained 7x7 patch is worse than noise at unseen positions" | Seeds disagree on the sign (-0.44, -0.27, +0.78); the cell is zero | `93938bd` |
+| "At 16x16 randomized training buys nothing" | Held in 2 seeds of 3; the fixed arm lost by 21.5 pp in the third | `93938bd` |
 
 ## Reproducibility, and what is not in this branch
 

@@ -259,8 +259,19 @@ the rerun above is the evidence.
 **Single seed, single placement.** Every number comes from one patch per size,
 optimized with seed 42 at one fixed bottom-right location. The proposal commits
 to repeating selected configurations across patch initialization seeds to
-assess variability; that has not been done for the transfer setting, so none of
-the gaps above carry an uncertainty estimate.
+assess variability; that has been done for the placement extension but **not**
+for the transfer setting, so none of the gaps above carries an uncertainty
+estimate.
+
+This is the largest remaining weakness on this page, and the placement
+extension shows why. Repeating it at three seeds overturned two conclusions
+there, one of which was invisible from a single run at any level of care
+because the variability lay between training runs rather than within the
+evaluation (`docs/placement-results.md`, "Corrections from the seed
+repetition"). The transfer patches were optimized once each. The 16x16 row is
+large enough that seed variation is unlikely to change its direction, but the
+5x5 and 7x7 rows are tens of images and nothing here bounds their run-to-run
+spread.
 
 ## Open items
 

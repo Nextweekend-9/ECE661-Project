@@ -122,9 +122,8 @@ def training_placement(patch_size: int, withheld: int, generator: torch.Generato
     neither arm: at 7x7 that is 400 training positions out of 676 valid
     (640 would be the complement of the 6x6 held-out square; 240 strip
     positions are unused), at 16x16 it is 169 of 289 (273 complement; 104
-    unused). This keeps the training region strictly further from the
-    held-out block than the complement would, which makes the held-out
-    evaluation a harder test for the random arm, not an easier one.
+    unused). Whether training on the full complement instead would raise
+    or lower the random arm's held-out ASR has not been measured.
 
     Rejection-free: coordinates are drawn from the allowed span and shifted
     past the withheld block, so every draw is usable and the distribution

@@ -216,10 +216,9 @@ either. The random arm's training region is the bottom-right square whose
 coordinates are both past the block -- 400 of 676 valid positions at 7x7,
 169 of 289 at 16x16 -- not the block's full complement (640 / 273); the
 L-shaped strips in between are used by neither arm. Earlier text described
-the region as the complement; the code never did that. The held-out block is
-therefore further from the random arm's training positions than described,
-which makes the "unseen positions" condition a harder test for the random
-arm, not an easier one. Without a held-out block, "unseen positions" would
+the region as the complement; the code never did that. How the random arm
+would fare if trained on the complement instead is unmeasured, in either
+direction. Without a held-out block, "unseen positions" would
 be false for the random arm, which would have trained on everything, and the
 comparison would quietly reduce to in-distribution versus out-of-distribution
 with only one arm out of distribution.
@@ -388,13 +387,13 @@ implementation.
    is recorded in every result file. Producing the report's final numbers
    means running the chosen configurations on the test split, which is a
    team step that has not happened. Patches were optimized on the training
-   split, not the validation split, so there is no train/validation leakage
-   to correct for; the validation-to-test difference should be ordinary
-   sampling variation (two disjoint 5,000- and 10,000-image draws) plus the
-   mild selection effect of having picked sizes and designs by looking at
-   validation results. Expect small moves, not a systematic drop; the
-   small-size cells that are currently "indistinguishable from the control"
-   are the ones most likely to read differently.
+   split, not the validation split, so the validation figures are not
+   contaminated by patch optimization; what they do carry is the selection
+   effect of sizes and designs having been chosen by looking at them. How
+   much, and in which direction, the test-split figures will differ is not
+   known until that evaluation is run. The small-size cells that are
+   currently "indistinguishable from the control" are the ones whose
+   reading is most sensitive to such a change.
 
 ## Figures
 

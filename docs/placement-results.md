@@ -51,11 +51,11 @@ exactly one coordinate falls inside the withheld range (240 positions at
 document and the code docstring described the training region as "every
 allowed position outside the block", which was wrong; the unit test
 `test_covers_its_whole_allowed_region` and the implementation always agreed
-on the square. The consequence for interpretation: the random arm's
-training positions are strictly further from the held-out block than the
-complement would be, so the held-out condition is a *harder* test for the
-random arm than the description implied. Its +8.11 pp at 7x7 held-out
-positions is therefore, if anything, understated. Without a held-out block
+on the square. The random arm's results below are therefore results for a
+patch trained on that square. Whether training on the full complement
+instead -- which includes positions adjacent to the held-out block -- would
+raise or lower its held-out ASR has not been measured, and no direction
+should be assumed. Without a held-out block
 at all, "unseen positions" would be false for the random arm, which would
 have trained on everything, and the comparison would silently reduce to
 in-distribution versus out-of-distribution with only one arm out of

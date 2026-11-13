@@ -39,12 +39,27 @@ the second arm would otherwise train on a different image order; the arms
 would then differ by data as well as by placement. The initializations are
 asserted equal at runtime.
 
-**A block of positions is withheld from BOTH arms.** The random arm draws
-uniformly from the allowed region only; the top-left 25% of each placement
-axis is never used in training by either arm. Without this, "unseen
-positions" would be false for the random arm, which would have trained on
-everything, and the comparison would silently reduce to in-distribution
-versus out-of-distribution with only one arm out of distribution.
+**A block of positions is withheld from BOTH arms.** The held-out block is
+the top-left square of placement space, 25% of each axis (6x6 = 36
+positions at 7x7, 4x4 = 16 at 16x16). The random arm draws each coordinate
+uniformly from the remaining span, so its **training region is the
+bottom-right square** whose coordinates are both past the block: 20x20 = 400
+positions at 7x7 and 13x13 = 169 at 16x16. That is *not* the full complement
+of the held-out block (640 and 273 positions): the L-shaped strips where
+exactly one coordinate falls inside the withheld range (240 positions at
+7x7, 104 at 16x16) are used by neither arm. An earlier version of this
+document and the code docstring described the training region as "every
+allowed position outside the block", which was wrong; the unit test
+`test_covers_its_whole_allowed_region` and the implementation always agreed
+on the square. The consequence for interpretation: the random arm's
+training positions are strictly further from the held-out block than the
+complement would be, so the held-out condition is a *harder* test for the
+random arm than the description implied. Its +8.11 pp at 7x7 held-out
+positions is therefore, if anything, understated. Without a held-out block
+at all, "unseen positions" would be false for the random arm, which would
+have trained on everything, and the comparison would silently reduce to
+in-distribution versus out-of-distribution with only one arm out of
+distribution.
 
 **The official test split is untouched**, so every number here is a
 validation-split result rather than a final test-set score;
@@ -298,4 +313,5 @@ inside what was measured, not as work owed.
 - **One receiving model.** Everything is DenseNet; whether the variance
   asymmetry appears on VGG or ResNet is untested.
 - **One held-out block**, the top-left 25% of each placement axis, sampled
-  uniformly rather than adversarially.
+  uniformly rather than adversarially; the random arm trains on the
+  bottom-right square past it, not on the block's full complement.

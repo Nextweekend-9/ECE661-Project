@@ -40,9 +40,10 @@ Taken from proposal section 6 and `docs/resnet-untargeted.md`; both agree.
 - The official test split is untouched, so **every number here is a
   validation-split result, not a final test-set score.** The proposal keeps
   the test split for final evaluation; `official_test_evaluated: false` is
-  recorded in each result file. Patches were optimized against these same
-  validation images, so these figures are an optimistic estimate of test
-  performance.
+  recorded in each result file. Patches were optimized on the 45,000-image
+  training split and only evaluated here, so the validation images are held
+  out from patch optimization; the validation split's role is design
+  selection, and the test split remains for final evaluation.
 
 All three runs passed the load-path gate: measured clean accuracy reproduced
 the value each checkpoint's owner recorded (ResNet 0.9536, DenseNet 0.9492,

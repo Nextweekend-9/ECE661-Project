@@ -11,9 +11,11 @@ a result file in `artifacts/` and checked against it by script.
 > proposal reserves the official CIFAR-10 test split (10,000 images) for
 > final evaluation, and it has never been instantiated in this work. Every
 > figure below comes from the 5,000-image validation split carved out of the
-> training partition, which is also where all patch optimization and tuning
-> happened. A final test-split evaluation is a separate, still-unrun step for
-> the team, and the numbers it produces will not be identical to these.
+> training partition. Patches are optimized on the remaining 45,000 training
+> images and only *evaluated* on the validation split, so the validation
+> images are genuinely held out from patch optimization; what the validation
+> split is used for is choosing between designs. A final test-split
+> evaluation is a separate, still-unrun step for the team.
 > Integration is likewise incomplete -- see "Reproducibility" at the end.
 
 | Experiment | Detail document | Result file |
@@ -47,10 +49,12 @@ merely adjacent.
 
 Every rate below carries its numerator and denominator. **The official
 CIFAR-10 test split was never instantiated**: every number here is measured on
-the shared 5,000-image validation split, which is also where patches were
-optimized and where every design choice was made. That is the protocol the
+the shared 5,000-image validation split. Patches were optimized on the
+45,000-image training split (all three training paths load `"train"`), so
+the validation images were never seen by the optimizer; the validation split
+is where design choices were made and compared. That is the protocol the
 proposal specifies -- the test split is kept for final evaluation -- but it
-means nothing on this page is a held-out test result.
+means nothing on this page is a final test-split result.
 
 **Transfer means no optimization against the receiving model.** The patches
 were optimized against ResNet-18 and applied to DenseNet and VGG unchanged.
@@ -170,12 +174,19 @@ forcing any error.
 2. **Both models rank the targets similarly** -- vehicles easiest, animals
    hardest, dog hardest on each. Since the patches were optimized against
    neither receiver, this is a property the two have in common.
-3. **Targeted is harder than untargeted on average, but not for the best
-   targets.** Means: DenseNet 28.89% against 48.29%, VGG 37.15% against
-   74.87%. But on VGG the airplane patch reaches 77.43% (3,269/4,222) and
-   automobile 77.14% (3,253/4,217), both above untargeted's 74.87%; on
-   DenseNet airplane reaches 57.50% (2,452/4,264) against 48.29%. Targeted success implies misclassification, so for
-   a favourable target it is the stronger attack by both measures.
+3. **Targeted is harder than untargeted on average; for the best target it
+   is stronger on DenseNet but not on VGG.** Means: DenseNet 28.89% against
+   48.29%, VGG 37.15% against 74.87%. The per-class targeted ASRs (VGG
+   airplane 77.43% of 4,222, DenseNet airplane 57.50% of 4,264) cannot be
+   set against the untargeted figures directly, because targeted ASR
+   excludes images of the target class and untargeted ASR does not -- the
+   denominators are different image sets. Scored as "any error" on the
+   **same** clean-correct images from the saved predictions: VGG airplane
+   72.61% (3,412/4,699) and automobile 74.61% (3,506/4,699) are both
+   *below* untargeted's 74.87% (3,518/4,699); DenseNet airplane 54.64%
+   (2,593/4,746) is above untargeted's 48.29% (2,292/4,746). An earlier
+   draft claimed "stronger by both measures" on both models; that holds
+   only for DenseNet.
 4. **The white-box targeted row is >= 0.9956 for every class**, so the
    entire class-dependence arises in transfer, not in the attack. The
    difficulty is not "steer an image to dog" -- it is "carry that steering to
@@ -200,10 +211,18 @@ sequence, asserted equal at runtime:
 - **Random arm** -- every image in every step gets an independent position.
 
 **A block of positions is withheld from BOTH arms**: the top-left 25% of each
-placement axis is never trained on by either. Without this, "unseen
-positions" would be false for the random arm, which would have trained on
-everything, and the comparison would quietly reduce to in-distribution versus
-out-of-distribution with only one arm out of distribution.
+placement axis (6x6 positions at 7x7, 4x4 at 16x16) is never trained on by
+either. The random arm's training region is the bottom-right square whose
+coordinates are both past the block -- 400 of 676 valid positions at 7x7,
+169 of 289 at 16x16 -- not the block's full complement (640 / 273); the
+L-shaped strips in between are used by neither arm. Earlier text described
+the region as the complement; the code never did that. The held-out block is
+therefore further from the random arm's training positions than described,
+which makes the "unseen positions" condition a harder test for the random
+arm, not an easier one. Without a held-out block, "unseen positions" would
+be false for the random arm, which would have trained on everything, and the
+comparison would quietly reduce to in-distribution versus out-of-distribution
+with only one arm out of distribution.
 
 The two evaluation conditions are therefore **training position**
 (bottom-right, where the fixed arm trained) and **unseen positions** (inside
@@ -255,11 +274,18 @@ Each of these is tempting, and each is wrong or unestablished.
    ratio, 5x5 reverses to the expected ordering and 7x7's margin falls to
    ~14%, inside single-seed noise.
 2. **"Targeted transfer is harder than untargeted at every size."** True of
-   averages, false for the best targets at 16x16 (finding 3.3).
+   averages; false for the best target on DenseNet at 16x16 (finding 3.3).
+   The VGG counter-example an earlier draft gave was an artifact of
+   comparing rates over different denominators -- on the same images the
+   VGG targeted patches cause slightly fewer errors than the untargeted one.
+   **Any comparison across attack types must use one image set and one
+   success definition** (any error on the model's clean-correct images).
 3. **Comparing a targeted gap with an untargeted gap.** The two controls
    measure different things -- a random patch misclassifies easily but almost
    never produces one specific class -- so targeted gaps are inflated by
-   construction. Compare **raw ASR** across attack types. On DenseNet at
+   construction. Compare **any-error rates on one image set** across attack
+   types (see finding 3.3) -- not raw ASRs either, since the targeted
+   denominator excludes the target class. On DenseNet at
    16x16 the mean targeted gap (+26.47 pp) and the untargeted gap (+26.51 pp)
    are nearly identical; that is a coincidence of two incomparable
    quantities, not a finding.
@@ -305,6 +331,9 @@ Recorded because each would have produced a wrong sentence in the report.
 | "Six of the 60 small-size targeted cells are negative" | Five are; the table was right and the prose count was wrong | `94e889b` |
 | "A fixed-trained 7x7 patch is worse than noise at unseen positions" | Seeds disagree on the sign (-0.44, -0.27, +0.78); the cell is zero | `93938bd` |
 | "At 16x16 randomized training buys nothing" | Held in 2 seeds of 3; the fixed arm lost by 21.5 pp in the third | `93938bd` |
+| "Patches were optimized against the validation images, so validation ASR is an optimistic estimate" | False: all three training paths optimize on the 45,000-image training split; validation is held out from the optimizer and used for design selection. Raised by both reviewers on PR #6 | this PR |
+| "The random arm trains on every allowed position outside the held-out block" | The implementation draws each coordinate from `[withheld, limit)`, i.e. the bottom-right square (400 of 676 positions at 7x7, 169 of 289 at 16x16), not the block's complement (640 / 273); the L-shaped strips are used by neither arm. The code and its unit test always agreed; the docstring and the documents were wrong. Raised by Felix Xu on PR #6 | this PR |
+| "For a favourable target, targeted is the stronger attack by both measures" (VGG and DenseNet) | Compared targeted ASR (denominator excludes the target class) with untargeted ASR (denominator does not). On the same clean-correct images, VGG airplane/automobile cause 72.61% / 74.61% any-error against untargeted's 74.87%; only DenseNet airplane (54.64% vs 48.29%) survives. Raised by Felix Xu on PR #6 | this PR |
 
 ## Reproducibility, and what is not in this branch
 
@@ -358,11 +387,14 @@ implementation.
    evaluation and it has never been loaded; `official_test_evaluated: false`
    is recorded in every result file. Producing the report's final numbers
    means running the chosen configurations on the test split, which is a
-   team step that has not happened. Expect the figures to move: the patches
-   were optimized against validation images, so validation ASR is an
-   optimistic estimate of test ASR, and the small-size cells that are
-   currently "indistinguishable from the control" are the ones most likely
-   to read differently.
+   team step that has not happened. Patches were optimized on the training
+   split, not the validation split, so there is no train/validation leakage
+   to correct for; the validation-to-test difference should be ordinary
+   sampling variation (two disjoint 5,000- and 10,000-image draws) plus the
+   mild selection effect of having picked sizes and designs by looking at
+   validation results. Expect small moves, not a systematic drop; the
+   small-size cells that are currently "indistinguishable from the control"
+   are the ones most likely to read differently.
 
 ## Figures
 

@@ -37,7 +37,11 @@ Design, and the reasoning behind each choice:
     the headline figure.
 
   - A HELD-OUT POSITION BLOCK. The random arm does NOT draw from every valid
-    position: a block in the top-left is withheld from training. Without this
+    position: a block in the top-left is withheld from training, and the
+    random arm trains on the bottom-right square of positions whose
+    coordinates are both past the block (see training_placement for the
+    exact counts; the L-shaped strips between are used by neither arm).
+    Without this
     the phrase "unseen positions" would be false for the random arm, which
     would otherwise have trained on everything, and the comparison would
     quietly reduce to "in-distribution versus out-of-distribution" with only
@@ -108,11 +112,23 @@ def held_out_limit(image_size: int, patch_size: int, fraction: float) -> int:
 
 
 def training_placement(patch_size: int, withheld: int, generator: torch.Generator):
-    """Uniform over allowed positions, excluding the held-out top-left block.
+    """Uniform over the bottom-right (limit - withheld)^2 square of positions.
+
+    Each coordinate is drawn independently from [withheld, limit), so the
+    training region is the square whose top-left corner is (withheld,
+    withheld) -- NOT the full complement of the held-out block. The L-shaped
+    strips with exactly one coordinate below `withheld` (top rows with
+    column >= withheld, left columns with row >= withheld) are used by
+    neither arm: at 7x7 that is 400 training positions out of 676 valid
+    (640 would be the complement of the 6x6 held-out square; 240 strip
+    positions are unused), at 16x16 it is 169 of 289 (273 complement; 104
+    unused). This keeps the training region strictly further from the
+    held-out block than the complement would, which makes the held-out
+    evaluation a harder test for the random arm, not an easier one.
 
     Rejection-free: coordinates are drawn from the allowed span and shifted
     past the withheld block, so every draw is usable and the distribution
-    stays exactly uniform over the allowed positions.
+    stays exactly uniform over the training square.
     """
     limit = valid_range(IMAGE_SIZE, patch_size)
     span = limit - withheld

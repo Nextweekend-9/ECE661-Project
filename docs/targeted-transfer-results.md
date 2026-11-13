@@ -39,9 +39,10 @@ tables and limitations.
 - The official test split is untouched, so **every number here is a
   validation-split result, not a final test-set score.** The proposal keeps
   the test split for final evaluation; `official_test_evaluated: false` is
-  recorded in each result file. Patches were optimized against these same
-  validation images, so these figures are an optimistic estimate of test
-  performance.
+  recorded in each result file. Patches were optimized on the 45,000-image
+  training split and only evaluated here, so the validation images are held
+  out from patch optimization; the validation split's role is design
+  selection, and the test split remains for final evaluation.
 
 Both runs passed the load-path gate: measured clean accuracy reproduced the
 value each checkpoint's owner recorded (DenseNet 0.9492, VGG 0.9398) exactly.
@@ -93,14 +94,34 @@ margin is large: on VGG at 7x7 untargeted reaches 11.45% while the mean
 targeted ASR is 0.74% and even the best target reaches 2.15%.
 
 At 16x16 the averages keep that ordering (DenseNet 28.89% against 48.29%;
-VGG 37.15% against 74.87%) but the best targets **overturn** it. On VGG the
-airplane patch reaches 77.43% (3,269/4,222) and the automobile patch 77.14%
-(3,253/4,217), both above untargeted's 74.87% on the same model; on DenseNet
-the airplane patch reaches 57.50% (2,452/4,264) against untargeted's 48.29%.
-Since targeted success requires the specific class and untargeted success
-requires only an error, a targeted patch scoring 77.43% is necessarily
-misclassifying at least that many eligible images: for a favourable target it
-is the stronger attack by both measures.
+VGG 37.15% against 74.87%). The best targets come close to or exceed the
+untargeted figure -- on VGG the airplane patch reaches 77.43% (3,269/4,222)
+and the automobile patch 77.14% (3,253/4,217); on DenseNet the airplane
+patch reaches 57.50% (2,452/4,264) -- but **those percentages cannot be
+compared with the untargeted ASR directly**, because the denominators are
+different image sets: targeted ASR excludes the images whose true label is
+the target (4,222 or 4,217 on VGG, 4,264 on DenseNet), untargeted ASR does
+not (4,699 and 4,746). A rate on a subset is not a rate on the whole.
+
+The comparison that is valid asks one question of one image set: **of the
+model's clean-correct images, how many does each patch cause to be
+misclassified (any error)?** That is recomputed from the saved per-image
+predictions (`artifacts/transfer/predictions/*.npz`), and it changes the
+answer on VGG:
+
+| Receiver, 16x16 | Untargeted patch, any error | Targeted patch, any error on the **same** images | Targeted stronger? |
+| --- | --- | --- | --- |
+| VGG, airplane | 74.87% (3,518/4,699) | 72.61% (3,412/4,699) | No |
+| VGG, automobile | 74.87% (3,518/4,699) | 74.61% (3,506/4,699) | No |
+| DenseNet, airplane | 48.29% (2,292/4,746) | 54.64% (2,593/4,746) | Yes |
+
+On VGG the two best targeted patches cause slightly *fewer* errors than the
+untargeted patch; on DenseNet the airplane patch causes more. An earlier
+version of this page said that for a favourable target the targeted attack
+"is the stronger attack by both measures" on both models. That was wrong for
+VGG: it relied on "targeted success implies misclassification", which is
+true image by image but does not license comparing rates over different
+denominators. The claim survives only on DenseNet, and only for airplane.
 
 Note that the best *raw ASR* and the best *gap* are different classes on VGG:
 airplane leads on raw ASR (77.43%) while automobile leads on the gap

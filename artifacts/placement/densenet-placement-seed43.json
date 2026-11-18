@@ -1,0 +1,243 @@
+{
+  "experiment": "placement_extension",
+  "model": "densenet",
+  "checkpoint": "/content/ece661/checkpoints/densenet/best.pt",
+  "checkpoint_sha256": "0665dd2c80bf0db17a4154ec6a768c8012fb445a776a193de6cd6918e257d7cb",
+  "split": "val",
+  "split_images": 5000,
+  "split_file_sha256": "0cfdbca77a16acd5ed6cc5032f8515aaaaa4bd1428f50331b13b62b8e42e5aad",
+  "split_content_sha256": "ed373bbd8013965adb0d151f812194b25e5e2fbc6a38e29d128f995984b2fc14",
+  "held_out_fraction": 0.25,
+  "official_test_evaluated": false,
+  "dataset_provenance": {
+    "dataset_source": "official_cifar10",
+    "source_url": "https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz",
+    "archive_md5_expected": "c58f30108f718f92721af3b95e74349a",
+    "archive_sha256": "6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce",
+    "class_names": [
+      "airplane",
+      "automobile",
+      "bird",
+      "cat",
+      "deer",
+      "dog",
+      "frog",
+      "horse",
+      "ship",
+      "truck"
+    ],
+    "class_to_idx": {
+      "airplane": 0,
+      "automobile": 1,
+      "bird": 2,
+      "cat": 3,
+      "deer": 4,
+      "dog": 5,
+      "frog": 6,
+      "horse": 7,
+      "ship": 8,
+      "truck": 9
+    },
+    "partition_used": "official training partition only",
+    "official_test_instantiated": false,
+    "archive_note": "Official distribution includes test_batch; it is never instantiated or used for metrics.",
+    "split_seed": 42,
+    "algorithm": "NumPy PCG64; per-class permutation, first 500 validation; indices sorted",
+    "train_size": 45000,
+    "val_size": 5000,
+    "train_counts": [
+      4500,
+      4500,
+      4500,
+      4500,
+      4500,
+      4500,
+      4500,
+      4500,
+      4500,
+      4500
+    ],
+    "val_counts": [
+      500,
+      500,
+      500,
+      500,
+      500,
+      500,
+      500,
+      500,
+      500,
+      500
+    ],
+    "split_file_sha256": "0cfdbca77a16acd5ed6cc5032f8515aaaaa4bd1428f50331b13b62b8e42e5aad",
+    "source_files_sha256": {
+      "cifar-10-batches-py/data_batch_1": "54636561a3ce25bd3e19253c6b0d8538147b0ae398331ac4a2d86c6d987368cd",
+      "cifar-10-batches-py/data_batch_2": "766b2cef9fbc745cf056b3152224f7cf77163b330ea9a15f9392beb8b89bc5a8",
+      "cifar-10-batches-py/data_batch_3": "0f00d98ebfb30b3ec0ad19f9756dc2630b89003e10525f5e148445e82aa6a1f9",
+      "cifar-10-batches-py/data_batch_4": "3f7bb240661948b8f4d53e36ec720d8306f5668bd0071dcb4e6c947f78e9682b",
+      "cifar-10-batches-py/data_batch_5": "d91802434d8376bbaeeadf58a737e3a1b12ac839077e931237e0dcd43adcb154",
+      "cifar-10-batches-py/batches.meta": "f962466ef690d46b226450fb9aadc74ba4bc64a76aa526b5827fe4bc5c7125cb"
+    },
+    "numpy_version": "2.4.6"
+  },
+  "optimization": {
+    "steps": 500,
+    "learning_rate": 0.05,
+    "batch_size": 128,
+    "seed": 43,
+    "optimizer": "Adam",
+    "shared_by_both_arms": true,
+    "fixed_arm_steps": 500,
+    "random_arm_steps": 500
+  },
+  "results": [
+    {
+      "patch_size": 7,
+      "condition": "matched_fixed",
+      "held_out_limit": 6,
+      "valid_limit": 26,
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "fixed_arm": {
+        "learned": {
+          "successes": 366,
+          "total": 4746,
+          "rate": 0.07711757269279393
+        },
+        "control": {
+          "successes": 83,
+          "total": 4746,
+          "rate": 0.01748841129372103
+        },
+        "gap_pp": 5.96291613990729
+      },
+      "random_arm": {
+        "learned": {
+          "successes": 132,
+          "total": 4746,
+          "rate": 0.02781289506953224
+        },
+        "control": {
+          "successes": 83,
+          "total": 4746,
+          "rate": 0.01748841129372103
+        },
+        "gap_pp": 1.0324483775811208
+      }
+    },
+    {
+      "patch_size": 7,
+      "condition": "held_out",
+      "held_out_limit": 6,
+      "valid_limit": 26,
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "fixed_arm": {
+        "learned": {
+          "successes": 207,
+          "total": 4746,
+          "rate": 0.04361567635903919
+        },
+        "control": {
+          "successes": 220,
+          "total": 4746,
+          "rate": 0.046354825115887066
+        },
+        "gap_pp": -0.2739148756847873
+      },
+      "random_arm": {
+        "learned": {
+          "successes": 501,
+          "total": 4746,
+          "rate": 0.10556257901390645
+        },
+        "control": {
+          "successes": 220,
+          "total": 4746,
+          "rate": 0.046354825115887066
+        },
+        "gap_pp": 5.920775389801938
+      }
+    },
+    {
+      "patch_size": 16,
+      "condition": "matched_fixed",
+      "held_out_limit": 4,
+      "valid_limit": 17,
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "fixed_arm": {
+        "learned": {
+          "successes": 4275,
+          "total": 4746,
+          "rate": 0.9007585335018964
+        },
+        "control": {
+          "successes": 981,
+          "total": 4746,
+          "rate": 0.20670037926675094
+        },
+        "gap_pp": 69.40581542351454
+      },
+      "random_arm": {
+        "learned": {
+          "successes": 3685,
+          "total": 4746,
+          "rate": 0.7764433206911083
+        },
+        "control": {
+          "successes": 981,
+          "total": 4746,
+          "rate": 0.20670037926675094
+        },
+        "gap_pp": 56.97429414243573
+      }
+    },
+    {
+      "patch_size": 16,
+      "condition": "held_out",
+      "held_out_limit": 4,
+      "valid_limit": 17,
+      "clean_accuracy": {
+        "successes": 4746,
+        "total": 5000,
+        "rate": 0.9492
+      },
+      "fixed_arm": {
+        "learned": {
+          "successes": 4199,
+          "total": 4746,
+          "rate": 0.8847450484618626
+        },
+        "control": {
+          "successes": 1486,
+          "total": 4746,
+          "rate": 0.31310577328276445
+        },
+        "gap_pp": 57.16392751790982
+      },
+      "random_arm": {
+        "learned": {
+          "successes": 3868,
+          "total": 4746,
+          "rate": 0.8150021070375053
+        },
+        "control": {
+          "successes": 1486,
+          "total": 4746,
+          "rate": 0.31310577328276445
+        },
+        "gap_pp": 50.18963337547409
+      }
+    }
+  ]
+}

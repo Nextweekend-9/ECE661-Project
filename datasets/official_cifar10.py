@@ -19,8 +19,43 @@ CLASS_NAMES = ("airplane", "automobile", "bird", "cat", "deer", "dog",
 
 
 def sha256(path):
+    # Chunked rather than hashlib.file_digest, which needs Python 3.11+.
+    # Same digest, but this module also has to import on 3.10 runtimes.
+    digest = hashlib.sha256()
     with Path(path).open("rb") as handle:
-        return hashlib.file_digest(handle, "sha256").hexdigest()
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def canonical_split_hash(train, val):
+    """Hash the split's CONTENT, independent of file or NumPy encoding.
+
+    `split_file_sha256` hashes the bytes of split_seed42.npz, which is a fine
+    integrity check on one machine but is NOT portable: np.savez writes a zip,
+    Python's zipfile stamps members with a create-system field that differs by
+    platform, and the NumPy version can change the .npy payload encoding. Two
+    machines holding the identical indices therefore disagree on the file hash,
+    which makes it useless for the question that actually matters across
+    machines -- "did we evaluate on the same images?".
+
+    This hashes the indices themselves in a fixed canonical encoding (sorted,
+    int64, little-endian), so equality here means the same split whatever the
+    file bytes say.
+    """
+    digest = hashlib.sha256()
+    for name, array in (("train", train), ("val", val)):
+        canonical = np.sort(np.asarray(array).astype("<i8", copy=False))
+        digest.update(name.encode())
+        digest.update(str(canonical.size).encode())
+        digest.update(canonical.tobytes())
+    return digest.hexdigest()
+
+
+def split_content_hash(root):
+    """The portable content hash of the split stored under `root`."""
+    with np.load(Path(root) / "split_seed42.npz") as data:
+        return canonical_split_hash(data["train"], data["val"])
 
 
 def stratified_indices(labels, seed=42, validation_per_class=500):

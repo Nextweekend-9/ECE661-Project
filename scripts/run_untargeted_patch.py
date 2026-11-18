@@ -16,7 +16,7 @@ import torchvision
 from torch.utils.data import DataLoader
 
 from attacks.train_untargeted import train_untargeted_patch
-from datasets.official_cifar10 import CLASS_NAMES, OfficialCIFAR10
+from datasets.official_cifar10 import CLASS_NAMES, OfficialCIFAR10, sha256
 from evaluation.untargeted import evaluate_untargeted
 from models.resnet import CIFARResNet18
 from scripts.train_resnet import preprocessing_metadata
@@ -91,8 +91,10 @@ def load_official_splits(root):
 
 
 def sha256_file(path):
-    with Path(path).open("rb") as handle:
-        return hashlib.file_digest(handle, "sha256").hexdigest()
+    # Delegates to the chunked implementation in datasets.official_cifar10:
+    # hashlib.file_digest needs Python 3.11+, and this script has to run on
+    # 3.10 runtimes (Colab, and the test environment). Same digest.
+    return sha256(path)
 
 
 def load_victim_checkpoint(path, model, provenance):

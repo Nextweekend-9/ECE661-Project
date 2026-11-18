@@ -5,3 +5,4 @@ Pillow
 tqdm
 PyYAML
 pytest
+huggingface_hub

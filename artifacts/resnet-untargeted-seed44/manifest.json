@@ -1,0 +1,89 @@
+{
+  "source_model": "CIFAR-adapted ResNet-18",
+  "source_checkpoint_sha256": "c5eca7fc0abeb52861e5a15ccc1fba1a09ea359f4854bb599e05b79885030125",
+  "seed": 44,
+  "attack_type": "untargeted",
+  "pixel_space": "RGB float32 [0,1]; patch applied before model normalization",
+  "placement": "fixed_bottom_right; location=(32-size, 32-size)",
+  "optimization": {
+    "optimizer": "Adam",
+    "learning_rate": 0.05,
+    "steps": 500,
+    "batch_size": 128,
+    "seed": 44
+  },
+  "data": {
+    "name": "official CIFAR-10",
+    "train_count": 45000,
+    "validation_count": 5000,
+    "provenance": {
+      "source": "official_cifar10",
+      "archive_sha256": "6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce",
+      "split_file_sha256": "573ac90d60eb0065745f1cc434331ddebce56b0874a25214f8190de4c98c7ac6"
+    }
+  },
+  "evaluation_scope": "FULL_VALIDATION (not official test)",
+  "asr_denominator": "Receiver model clean-correct images",
+  "patches": [
+    {
+      "file": "size-3.pt",
+      "size": 3,
+      "patch_size": 3,
+      "location": [
+        29,
+        29
+      ],
+      "sha256": "06384979eb2ad9b23ccb6a08d2e005fd94e37d4d7834bcb22b8a7e2b5bc6fa9c",
+      "learned_successes": 26,
+      "random_successes": 11,
+      "learned_asr": 0.005453020134228188,
+      "random_asr": 0.002307046979865772,
+      "eligible_count": 4768
+    },
+    {
+      "file": "size-5.pt",
+      "size": 5,
+      "patch_size": 5,
+      "location": [
+        27,
+        27
+      ],
+      "sha256": "e75126edf801d5e4783e9b31deb56e4187e77d3c47af3ab17553ad3f1053a9d3",
+      "learned_successes": 82,
+      "random_successes": 24,
+      "learned_asr": 0.017197986577181208,
+      "random_asr": 0.0050335570469798654,
+      "eligible_count": 4768
+    },
+    {
+      "file": "size-7.pt",
+      "size": 7,
+      "patch_size": 7,
+      "location": [
+        25,
+        25
+      ],
+      "sha256": "7c9417bbfb5ab0b502b21b1be0b9f95470e7954c265f8e63826ed8a4e4cd32de",
+      "learned_successes": 206,
+      "random_successes": 69,
+      "learned_asr": 0.04320469798657718,
+      "random_asr": 0.014471476510067114,
+      "eligible_count": 4768
+    },
+    {
+      "file": "size-16.pt",
+      "size": 16,
+      "patch_size": 16,
+      "location": [
+        16,
+        16
+      ],
+      "sha256": "37ce15b4b5a8a76da3491d50e1a993f8ad2f355347f30fdbc1e83da6dc3f8418",
+      "learned_successes": 4281,
+      "random_successes": 1019,
+      "learned_asr": 0.8978607382550335,
+      "random_asr": 0.21371644295302014,
+      "eligible_count": 4768
+    }
+  ]
+}

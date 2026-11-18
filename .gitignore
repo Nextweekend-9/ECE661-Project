@@ -36,3 +36,6 @@ results/*
 
 # Selected ResNet targeted patches for team transferability
 !/artifacts/resnet-targeted/*.pt
+
+# ResNet seed-repeat patch handoff artifacts
+!/artifacts/resnet-*-seed4[34]/*.pt

@@ -1,0 +1,669 @@
+{
+  "source_model": "CIFAR-adapted ResNet-18",
+  "source_checkpoint_sha256": "c5eca7fc0abeb52861e5a15ccc1fba1a09ea359f4854bb599e05b79885030125",
+  "seed": 44,
+  "attack_type": "targeted",
+  "pixel_space": "RGB float32 [0,1]; patch applied before model normalization",
+  "placement": "fixed_bottom_right; location=(32-size, 32-size)",
+  "optimization": {
+    "optimizer": "Adam",
+    "learning_rate": 0.05,
+    "steps": 500,
+    "batch_size": 128,
+    "seed": 44
+  },
+  "data": {
+    "name": "official CIFAR-10",
+    "train_count": 45000,
+    "validation_count": 5000,
+    "provenance": {
+      "source": "official_cifar10",
+      "archive_sha256": "6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce",
+      "split_file_sha256": "573ac90d60eb0065745f1cc434331ddebce56b0874a25214f8190de4c98c7ac6"
+    }
+  },
+  "evaluation_scope": "FULL_VALIDATION (not official test)",
+  "asr_denominator": "Receiver model clean-correct images whose true label differs from target_class",
+  "patches": [
+    {
+      "file": "target-0-size-3.pt",
+      "size": 3,
+      "patch_size": 3,
+      "location": [
+        29,
+        29
+      ],
+      "sha256": "e86a6b4cb844378ffa1adc604bc6f39028a1f2c738bc5aee9063028a0290b356",
+      "learned_successes": 8,
+      "random_successes": 0,
+      "learned_asr": 0.0018652366519002097,
+      "random_asr": 0.0,
+      "eligible_count": 4289,
+      "target_class": 0
+    },
+    {
+      "file": "target-1-size-3.pt",
+      "size": 3,
+      "patch_size": 3,
+      "location": [
+        29,
+        29
+      ],
+      "sha256": "a43943c2b2e48db606fa883be7cda3d45d24dd8ec2ac5c2a60e8c8deefcd7d87",
+      "learned_successes": 1,
+      "random_successes": 0,
+      "learned_asr": 0.000233590282644242,
+      "random_asr": 0.0,
+      "eligible_count": 4281,
+      "target_class": 1
+    },
+    {
+      "file": "target-2-size-3.pt",
+      "size": 3,
+      "patch_size": 3,
+      "location": [
+        29,
+        29
+      ],
+      "sha256": "d3bd241f4fd4a1a809df8469139810622b5ecb72570b46c4bbb58d897d17dbae",
+      "learned_successes": 4,
+      "random_successes": 2,
+      "learned_asr": 0.0009298000929800093,
+      "random_asr": 0.00046490004649000463,
+      "eligible_count": 4302,
+      "target_class": 2
+    },
+    {
+      "file": "target-3-size-3.pt",
+      "size": 3,
+      "patch_size": 3,
+      "location": [
+        29,
+        29
+      ],
+      "sha256": "16f311dc34200dc225228211363da8c292e4de6b5137415a47b23f1d7dfce896",
+      "learned_successes": 8,
+      "random_successes": 5,
+      "learned_asr": 0.0018522806205140078,
+      "random_asr": 0.0011576753878212549,
+      "eligible_count": 4319,
+      "target_class": 3
+    },
+    {
+      "file": "target-4-size-3.pt",
+      "size": 3,
+      "patch_size": 3,
+      "location": [
+        29,
+        29
+      ],
+      "sha256": "31c39eddbeebe8b966e015be6efa9791bb53dec55f9104e876ccc794f96d63a9",
+      "learned_successes": 3,
+      "random_successes": 1,
+      "learned_asr": 0.0007002801120448179,
+      "random_asr": 0.00023342670401493932,
+      "eligible_count": 4284,
+      "target_class": 4
+    },
+    {
+      "file": "target-5-size-3.pt",
+      "size": 3,
+      "patch_size": 3,
+      "location": [
+        29,
+        29
+      ],
+      "sha256": "58e21df0663dcf45066e73d2911a08c0e882d0dccc155f25c9b17764ec1b57c9",
+      "learned_successes": 4,
+      "random_successes": 0,
+      "learned_asr": 0.0009274287039183863,
+      "random_asr": 0.0,
+      "eligible_count": 4313,
+      "target_class": 5
+    },
+    {
+      "file": "target-6-size-3.pt",
+      "size": 3,
+      "patch_size": 3,
+      "location": [
+        29,
+        29
+      ],
+      "sha256": "1a6f509a22398529ab2554e6cf2a57097b7ad196bd822f81a15531faca4e6906",
+      "learned_successes": 1,
+      "random_successes": 0,
+      "learned_asr": 0.00023337222870478414,
+      "random_asr": 0.0,
+      "eligible_count": 4285,
+      "target_class": 6
+    },
+    {
+      "file": "target-7-size-3.pt",
+      "size": 3,
+      "patch_size": 3,
+      "location": [
+        29,
+        29
+      ],
+      "sha256": "eacf78af82b47c7bd00697ba4b964e238ea4c994e1a567ad47faae512d62aaf6",
+      "learned_successes": 1,
+      "random_successes": 0,
+      "learned_asr": 0.00023342670401493932,
+      "random_asr": 0.0,
+      "eligible_count": 4284,
+      "target_class": 7
+    },
+    {
+      "file": "target-8-size-3.pt",
+      "size": 3,
+      "patch_size": 3,
+      "location": [
+        29,
+        29
+      ],
+      "sha256": "af30d3ce6ce95a7126c60e6f517238a7beacccd7158c501775e11caca5a11efe",
+      "learned_successes": 3,
+      "random_successes": 0,
+      "learned_asr": 0.0007019185774450163,
+      "random_asr": 0.0,
+      "eligible_count": 4274,
+      "target_class": 8
+    },
+    {
+      "file": "target-9-size-3.pt",
+      "size": 3,
+      "patch_size": 3,
+      "location": [
+        29,
+        29
+      ],
+      "sha256": "1a0c46bf19905908fe95dad6eda773e043ba78ab1e908e8d6259cc9708fd13d9",
+      "learned_successes": 10,
+      "random_successes": 3,
+      "learned_asr": 0.00233590282644242,
+      "random_asr": 0.000700770847932726,
+      "eligible_count": 4281,
+      "target_class": 9
+    },
+    {
+      "file": "target-0-size-5.pt",
+      "size": 5,
+      "patch_size": 5,
+      "location": [
+        27,
+        27
+      ],
+      "sha256": "1083c3b86e16724fdb4a387df90eb7a528d2d21ce449f42499d832ebe384c268",
+      "learned_successes": 44,
+      "random_successes": 4,
+      "learned_asr": 0.010258801585451154,
+      "random_asr": 0.0009326183259501049,
+      "eligible_count": 4289,
+      "target_class": 0
+    },
+    {
+      "file": "target-1-size-5.pt",
+      "size": 5,
+      "patch_size": 5,
+      "location": [
+        27,
+        27
+      ],
+      "sha256": "7c0b6729274bb1b6f357d75a0e5338dba029d9280d4faef7558d46934883cd8b",
+      "learned_successes": 7,
+      "random_successes": 0,
+      "learned_asr": 0.001635131978509694,
+      "random_asr": 0.0,
+      "eligible_count": 4281,
+      "target_class": 1
+    },
+    {
+      "file": "target-2-size-5.pt",
+      "size": 5,
+      "patch_size": 5,
+      "location": [
+        27,
+        27
+      ],
+      "sha256": "9a0a02b3e5873113233c17677d650c7eb90210b1e15146245f916ff18c109b45",
+      "learned_successes": 21,
+      "random_successes": 1,
+      "learned_asr": 0.0048814504881450485,
+      "random_asr": 0.00023245002324500232,
+      "eligible_count": 4302,
+      "target_class": 2
+    },
+    {
+      "file": "target-3-size-5.pt",
+      "size": 5,
+      "patch_size": 5,
+      "location": [
+        27,
+        27
+      ],
+      "sha256": "91368a61dc857818acf221167c7d0b16874c54c545ce721759ba4a6043ed73a8",
+      "learned_successes": 30,
+      "random_successes": 8,
+      "learned_asr": 0.00694605232692753,
+      "random_asr": 0.0018522806205140078,
+      "eligible_count": 4319,
+      "target_class": 3
+    },
+    {
+      "file": "target-4-size-5.pt",
+      "size": 5,
+      "patch_size": 5,
+      "location": [
+        27,
+        27
+      ],
+      "sha256": "b7d80d825582129cc34ce0f674ed2595e73c333c0711d0789b5de93a3c695b64",
+      "learned_successes": 6,
+      "random_successes": 2,
+      "learned_asr": 0.0014005602240896359,
+      "random_asr": 0.00046685340802987864,
+      "eligible_count": 4284,
+      "target_class": 4
+    },
+    {
+      "file": "target-5-size-5.pt",
+      "size": 5,
+      "patch_size": 5,
+      "location": [
+        27,
+        27
+      ],
+      "sha256": "ed88b220be9246324b4058b247b75ed66ac37c1ab89191f05dac35a9f44ccd9e",
+      "learned_successes": 32,
+      "random_successes": 3,
+      "learned_asr": 0.00741942963134709,
+      "random_asr": 0.0006955715279387897,
+      "eligible_count": 4313,
+      "target_class": 5
+    },
+    {
+      "file": "target-6-size-5.pt",
+      "size": 5,
+      "patch_size": 5,
+      "location": [
+        27,
+        27
+      ],
+      "sha256": "3cd6364ab388262e684f2d4e22a7e4b154604ea602ed7e59f3980afdf433460d",
+      "learned_successes": 4,
+      "random_successes": 1,
+      "learned_asr": 0.0009334889148191366,
+      "random_asr": 0.00023337222870478414,
+      "eligible_count": 4285,
+      "target_class": 6
+    },
+    {
+      "file": "target-7-size-5.pt",
+      "size": 5,
+      "patch_size": 5,
+      "location": [
+        27,
+        27
+      ],
+      "sha256": "e653f6427be99ce093720ad8a5f5c65f43ab5b0c9e8476f39c70a3ff36d3283f",
+      "learned_successes": 5,
+      "random_successes": 0,
+      "learned_asr": 0.0011671335200746965,
+      "random_asr": 0.0,
+      "eligible_count": 4284,
+      "target_class": 7
+    },
+    {
+      "file": "target-8-size-5.pt",
+      "size": 5,
+      "patch_size": 5,
+      "location": [
+        27,
+        27
+      ],
+      "sha256": "fc093b0a03ba905d3a1387c837eabeea522e1a753ab183b6bd406b389b745493",
+      "learned_successes": 9,
+      "random_successes": 0,
+      "learned_asr": 0.0021057557323350493,
+      "random_asr": 0.0,
+      "eligible_count": 4274,
+      "target_class": 8
+    },
+    {
+      "file": "target-9-size-5.pt",
+      "size": 5,
+      "patch_size": 5,
+      "location": [
+        27,
+        27
+      ],
+      "sha256": "daf352068a313a6476a351777faa9570ac0aeb706563aa27815a37a4471a4a91",
+      "learned_successes": 33,
+      "random_successes": 5,
+      "learned_asr": 0.007708479327259986,
+      "random_asr": 0.00116795141322121,
+      "eligible_count": 4281,
+      "target_class": 9
+    },
+    {
+      "file": "target-0-size-7.pt",
+      "size": 7,
+      "patch_size": 7,
+      "location": [
+        25,
+        25
+      ],
+      "sha256": "a741d19be4b138e0ae247df5ae9a5ffd65345e4ed2b7055dd6ad3f3d9b520162",
+      "learned_successes": 161,
+      "random_successes": 9,
+      "learned_asr": 0.03753788761949172,
+      "random_asr": 0.002098391233387736,
+      "eligible_count": 4289,
+      "target_class": 0
+    },
+    {
+      "file": "target-1-size-7.pt",
+      "size": 7,
+      "patch_size": 7,
+      "location": [
+        25,
+        25
+      ],
+      "sha256": "ca21268f3d5aa134618d2215ab6bfcac8e44cde417de3b2ca17642df38285de7",
+      "learned_successes": 5,
+      "random_successes": 1,
+      "learned_asr": 0.00116795141322121,
+      "random_asr": 0.000233590282644242,
+      "eligible_count": 4281,
+      "target_class": 1
+    },
+    {
+      "file": "target-2-size-7.pt",
+      "size": 7,
+      "patch_size": 7,
+      "location": [
+        25,
+        25
+      ],
+      "sha256": "adcd9f74987fb129e506d37175644a495fbcc0e68cfa77828f157b5990c8f213",
+      "learned_successes": 27,
+      "random_successes": 4,
+      "learned_asr": 0.006276150627615063,
+      "random_asr": 0.0009298000929800093,
+      "eligible_count": 4302,
+      "target_class": 2
+    },
+    {
+      "file": "target-3-size-7.pt",
+      "size": 7,
+      "patch_size": 7,
+      "location": [
+        25,
+        25
+      ],
+      "sha256": "7968e680235f25bdd1932afe3204450de2cd2266ef8ad6d40ffb1ac930d7be1e",
+      "learned_successes": 169,
+      "random_successes": 23,
+      "learned_asr": 0.03912942810835841,
+      "random_asr": 0.005325306783977773,
+      "eligible_count": 4319,
+      "target_class": 3
+    },
+    {
+      "file": "target-4-size-7.pt",
+      "size": 7,
+      "patch_size": 7,
+      "location": [
+        25,
+        25
+      ],
+      "sha256": "fb308391e665c5227c6c5be93e85ac177e25f73069beb25ea2894cd61f6d4a2a",
+      "learned_successes": 7,
+      "random_successes": 2,
+      "learned_asr": 0.0016339869281045752,
+      "random_asr": 0.00046685340802987864,
+      "eligible_count": 4284,
+      "target_class": 4
+    },
+    {
+      "file": "target-5-size-7.pt",
+      "size": 7,
+      "patch_size": 7,
+      "location": [
+        25,
+        25
+      ],
+      "sha256": "195570c26ce443ea1499b999c67eb2613fb9cc2c7fb990333c7d34016402d352",
+      "learned_successes": 188,
+      "random_successes": 12,
+      "learned_asr": 0.043589149084164155,
+      "random_asr": 0.0027822861117551586,
+      "eligible_count": 4313,
+      "target_class": 5
+    },
+    {
+      "file": "target-6-size-7.pt",
+      "size": 7,
+      "patch_size": 7,
+      "location": [
+        25,
+        25
+      ],
+      "sha256": "2fc6257d06701c7f83aceac39e534c077059ee624d219b34564779f907aec1f5",
+      "learned_successes": 3,
+      "random_successes": 8,
+      "learned_asr": 0.0007001166861143524,
+      "random_asr": 0.0018669778296382731,
+      "eligible_count": 4285,
+      "target_class": 6
+    },
+    {
+      "file": "target-7-size-7.pt",
+      "size": 7,
+      "patch_size": 7,
+      "location": [
+        25,
+        25
+      ],
+      "sha256": "47eb3d33bd20fb0319cf2a18c8159ccc7a9fc015e3863b1086579a7f018a3184",
+      "learned_successes": 19,
+      "random_successes": 1,
+      "learned_asr": 0.004435107376283847,
+      "random_asr": 0.00023342670401493932,
+      "eligible_count": 4284,
+      "target_class": 7
+    },
+    {
+      "file": "target-8-size-7.pt",
+      "size": 7,
+      "patch_size": 7,
+      "location": [
+        25,
+        25
+      ],
+      "sha256": "f112d6211cb41af1fac5366ed33bfb811f3aaa8e3bd4ed2914831d57b1accd45",
+      "learned_successes": 36,
+      "random_successes": 2,
+      "learned_asr": 0.008423022929340197,
+      "random_asr": 0.0004679457182966776,
+      "eligible_count": 4274,
+      "target_class": 8
+    },
+    {
+      "file": "target-9-size-7.pt",
+      "size": 7,
+      "patch_size": 7,
+      "location": [
+        25,
+        25
+      ],
+      "sha256": "9694b49b4a68e3beba78746d8f9532927cc61909f18e532e880772e9149dad14",
+      "learned_successes": 6,
+      "random_successes": 7,
+      "learned_asr": 0.001401541695865452,
+      "random_asr": 0.001635131978509694,
+      "eligible_count": 4281,
+      "target_class": 9
+    },
+    {
+      "file": "target-0-size-16.pt",
+      "size": 16,
+      "patch_size": 16,
+      "location": [
+        16,
+        16
+      ],
+      "sha256": "32047b660423e20beab0517542b7b415ecefd098a82efc8481e58fd434cda88a",
+      "learned_successes": 4289,
+      "random_successes": 9,
+      "learned_asr": 1.0,
+      "random_asr": 0.002098391233387736,
+      "eligible_count": 4289,
+      "target_class": 0
+    },
+    {
+      "file": "target-1-size-16.pt",
+      "size": 16,
+      "patch_size": 16,
+      "location": [
+        16,
+        16
+      ],
+      "sha256": "254ae321a5afe1804977a3696d27e5a7fa5067a6b75b8aa4fc140dbd95fdbf45",
+      "learned_successes": 4281,
+      "random_successes": 4,
+      "learned_asr": 1.0,
+      "random_asr": 0.000934361130576968,
+      "eligible_count": 4281,
+      "target_class": 1
+    },
+    {
+      "file": "target-2-size-16.pt",
+      "size": 16,
+      "patch_size": 16,
+      "location": [
+        16,
+        16
+      ],
+      "sha256": "1b41ada3fb6fc35e51a51a530f9d3aa446cc5a0c43f8168a3ca6cc4f6f01f15d",
+      "learned_successes": 4302,
+      "random_successes": 53,
+      "learned_asr": 1.0,
+      "random_asr": 0.012319851231985124,
+      "eligible_count": 4302,
+      "target_class": 2
+    },
+    {
+      "file": "target-3-size-16.pt",
+      "size": 16,
+      "patch_size": 16,
+      "location": [
+        16,
+        16
+      ],
+      "sha256": "2dad19535f3ffde6f68700c99c5e4219ead2eab6bf2c76ce151fa8c585bac41f",
+      "learned_successes": 4318,
+      "random_successes": 62,
+      "learned_asr": 0.9997684649224358,
+      "random_asr": 0.01435517480898356,
+      "eligible_count": 4319,
+      "target_class": 3
+    },
+    {
+      "file": "target-4-size-16.pt",
+      "size": 16,
+      "patch_size": 16,
+      "location": [
+        16,
+        16
+      ],
+      "sha256": "6a7bc5e8c45deeb491b3d8e538761410e4ab1f0ef9a6de64106f999c38953a26",
+      "learned_successes": 4284,
+      "random_successes": 28,
+      "learned_asr": 1.0,
+      "random_asr": 0.006535947712418301,
+      "eligible_count": 4284,
+      "target_class": 4
+    },
+    {
+      "file": "target-5-size-16.pt",
+      "size": 16,
+      "patch_size": 16,
+      "location": [
+        16,
+        16
+      ],
+      "sha256": "b48e57dd40878070c3cdb928cbd90c4a9f1c5282031fa9885532c6509afb28a0",
+      "learned_successes": 4313,
+      "random_successes": 22,
+      "learned_asr": 1.0,
+      "random_asr": 0.005100857871551124,
+      "eligible_count": 4313,
+      "target_class": 5
+    },
+    {
+      "file": "target-6-size-16.pt",
+      "size": 16,
+      "patch_size": 16,
+      "location": [
+        16,
+        16
+      ],
+      "sha256": "ae4a488b4db776a30575e8668152db4d77409e7b575298cdf169a62d8b29af39",
+      "learned_successes": 4284,
+      "random_successes": 86,
+      "learned_asr": 0.9997666277712952,
+      "random_asr": 0.020070011668611436,
+      "eligible_count": 4285,
+      "target_class": 6
+    },
+    {
+      "file": "target-7-size-16.pt",
+      "size": 16,
+      "patch_size": 16,
+      "location": [
+        16,
+        16
+      ],
+      "sha256": "4a7fd638c2647fa2e387022bad9a2a8d79a6acef81533f17f6491b231340b933",
+      "learned_successes": 4284,
+      "random_successes": 4,
+      "learned_asr": 1.0,
+      "random_asr": 0.0009337068160597573,
+      "eligible_count": 4284,
+      "target_class": 7
+    },
+    {
+      "file": "target-8-size-16.pt",
+      "size": 16,
+      "patch_size": 16,
+      "location": [
+        16,
+        16
+      ],
+      "sha256": "9b484f557020fb794cd7e5bd4cbfbe633c0ae96749a92cc4fcf574a6a14d1089",
+      "learned_successes": 4227,
+      "random_successes": 54,
+      "learned_asr": 0.9890032756200281,
+      "random_asr": 0.012634534394010294,
+      "eligible_count": 4274,
+      "target_class": 8
+    },
+    {
+      "file": "target-9-size-16.pt",
+      "size": 16,
+      "patch_size": 16,
+      "location": [
+        16,
+        16
+      ],
+      "sha256": "5feaf27ef6a3b6fb3e621e43ea578497ae20fec32a6056886ba0eec2a9213179",
+      "learned_successes": 4281,
+      "random_successes": 697,
+      "learned_asr": 1.0,
+      "random_asr": 0.16281242700303666,
+      "eligible_count": 4281,
+      "target_class": 9
+    }
+  ]
+}

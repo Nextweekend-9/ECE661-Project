@@ -1,0 +1,1123 @@
+{
+  "git_commit": "cbc0e430a3995821b57898e49c04949995d2fe88",
+  "classifier_sha256": "fed9246ebf8d03cc5bd59f7803533a48c3efd3ef94c983aedf684de0f7cb3f11",
+  "archive_sha256": "6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce",
+  "test_batch_md5": "40351d587109b95175f43aff81a1287e",
+  "dataset_split": "official test_batch, in original order",
+  "samples": 10000,
+  "cases": [
+    {
+      "config": {
+        "target": 0,
+        "size": 3,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_0_size_3_seed_42\\patch.pt",
+      "patch_sha256": "61d85070586e5ebb3f0f976309eec08dae100c5815fdc396099edaef550ee9ac",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_0_size_3_seed_42\\summary.json",
+      "top": 29,
+      "left": 29,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 0,
+        "size": 5,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_0_size_5_seed_42\\patch.pt",
+      "patch_sha256": "f02caf522c049482e77ce368df6e3eafcdd4735577e1e297f7736960b1025477",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_0_size_5_seed_42\\summary.json",
+      "top": 27,
+      "left": 27,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 0,
+        "size": 7,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_0_size_7_seed_42\\patch.pt",
+      "patch_sha256": "16a98814c5e2baf621653ae8336db473b8cc9bf6be8f635db4cf60e8a4dec1bc",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_0_size_7_seed_42\\summary.json",
+      "top": 25,
+      "left": 25,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 0,
+        "size": 16,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_0_size_16_seed_42\\patch.pt",
+      "patch_sha256": "704a3d24564a654ee19fde8b7ea7898fa61657c76010845e01684c5374497845",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_0_size_16_seed_42\\summary.json",
+      "top": 16,
+      "left": 16,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 1,
+        "size": 3,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_1_size_3_seed_42\\patch.pt",
+      "patch_sha256": "61c8d72ba99d6ed7747abe749586dd1d6e10ca536fa75ca48b6f2a07584a6f5e",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_1_size_3_seed_42\\summary.json",
+      "top": 29,
+      "left": 29,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 1,
+        "size": 5,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_1_size_5_seed_42\\patch.pt",
+      "patch_sha256": "2b38c59436128a663740f82815b937012a2ee9fcad07a178b63c2e2b43c7dcaf",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_1_size_5_seed_42\\summary.json",
+      "top": 27,
+      "left": 27,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 1,
+        "size": 7,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_1_size_7_seed_42\\patch.pt",
+      "patch_sha256": "860db4c5415f0dbe598a4ea40ef2ff53ab554287cd0941c89ea1d7f2ac876282",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_1_size_7_seed_42\\summary.json",
+      "top": 25,
+      "left": 25,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 1,
+        "size": 16,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_1_size_16_seed_42\\patch.pt",
+      "patch_sha256": "df2850041cbf488d1469ca4ffc139d8f520c12df66628d827febaecd91567c14",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_1_size_16_seed_42\\summary.json",
+      "top": 16,
+      "left": 16,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 2,
+        "size": 3,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_2_size_3_seed_42\\patch.pt",
+      "patch_sha256": "857f9785b3d8460cf07632a8d3a21eb9ad8c8dc4d38f252aacb9a2f93b1a5225",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_2_size_3_seed_42\\summary.json",
+      "top": 29,
+      "left": 29,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 2,
+        "size": 5,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_2_size_5_seed_42\\patch.pt",
+      "patch_sha256": "199563fda22bebab9e2afa61296a3719a93f8454d6154542c9601ee482e3ff96",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_2_size_5_seed_42\\summary.json",
+      "top": 27,
+      "left": 27,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 2,
+        "size": 7,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_2_size_7_seed_42\\patch.pt",
+      "patch_sha256": "718f48b730727dbe578395489cc7c70031285b72ba96308b9122051590c712ff",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_2_size_7_seed_42\\summary.json",
+      "top": 25,
+      "left": 25,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 2,
+        "size": 16,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_2_size_16_seed_42\\patch.pt",
+      "patch_sha256": "e3aa44d86255902864e7f7b54db05ff14bc37854a5999c2d6e394207f89f9609",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_2_size_16_seed_42\\summary.json",
+      "top": 16,
+      "left": 16,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 3,
+        "size": 3,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_3_size_3_seed_42\\patch.pt",
+      "patch_sha256": "c85018bd957f0e805568249b18349a8305238ac7b4304c1ac5ad3e50407ce1f1",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_3_size_3_seed_42\\summary.json",
+      "top": 29,
+      "left": 29,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 3,
+        "size": 5,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_3_size_5_seed_42\\patch.pt",
+      "patch_sha256": "293b0850097223546b9e7739bc55e54bb878a7f5632adce3fd97812f80a95e93",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_3_size_5_seed_42\\summary.json",
+      "top": 27,
+      "left": 27,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 3,
+        "size": 7,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_3_size_7_seed_42\\patch.pt",
+      "patch_sha256": "b4f9bae05102b07abf7713092f73d7af7e35fc781e413856ff72f398d5ab6fcb",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_3_size_7_seed_42\\summary.json",
+      "top": 25,
+      "left": 25,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 3,
+        "size": 16,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_3_size_16_seed_42\\patch.pt",
+      "patch_sha256": "0e5a7138093564776cb2362291fa2283fde922077cf8c6ddcb4c5b84eef07af4",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_3_size_16_seed_42\\summary.json",
+      "top": 16,
+      "left": 16,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 4,
+        "size": 3,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_4_size_3_seed_42\\patch.pt",
+      "patch_sha256": "38a8a235d013810e014ae4dc761ef9338aa752ff987bc161b5f7ee43493ff03a",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_4_size_3_seed_42\\summary.json",
+      "top": 29,
+      "left": 29,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 4,
+        "size": 5,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_4_size_5_seed_42\\patch.pt",
+      "patch_sha256": "9f1643ea41b193472a8138b8954b19f4eed1c20696f72d16710ba5e6d1f7be9d",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_4_size_5_seed_42\\summary.json",
+      "top": 27,
+      "left": 27,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 4,
+        "size": 7,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_4_size_7_seed_42\\patch.pt",
+      "patch_sha256": "3a6c7523c3188ba5455b3932e6502f8ba8948e31a3a58ff8524f80a301a206cd",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_4_size_7_seed_42\\summary.json",
+      "top": 25,
+      "left": 25,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 4,
+        "size": 16,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_4_size_16_seed_42\\patch.pt",
+      "patch_sha256": "3227e1d064fc91e24ecd0b3e9b9272ef17ae32b8486ddc82fb7c3ddd072e15a1",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_4_size_16_seed_42\\summary.json",
+      "top": 16,
+      "left": 16,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 5,
+        "size": 3,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_5_size_3_seed_42\\patch.pt",
+      "patch_sha256": "fe1904b45ed8d7dffb5572568fca625104440306b890c1355229c62e544d7a66",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_5_size_3_seed_42\\summary.json",
+      "top": 29,
+      "left": 29,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 5,
+        "size": 5,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_5_size_5_seed_42\\patch.pt",
+      "patch_sha256": "a929f23d9da95df39c413da97cf6af92d269863a4d8cf92a4484fd40f153c633",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_5_size_5_seed_42\\summary.json",
+      "top": 27,
+      "left": 27,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 5,
+        "size": 7,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_5_size_7_seed_42\\patch.pt",
+      "patch_sha256": "94dc8b8501659802ffc3aece05fdfd8f902a900e6ef34221fa04b2a649b524e2",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_5_size_7_seed_42\\summary.json",
+      "top": 25,
+      "left": 25,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 5,
+        "size": 16,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_5_size_16_seed_42\\patch.pt",
+      "patch_sha256": "94d0d7567134683d4bc0237eb558ab0dc6c3a2351f43aff4f329f28931aec3f9",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_5_size_16_seed_42\\summary.json",
+      "top": 16,
+      "left": 16,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 6,
+        "size": 3,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_6_size_3_seed_42\\patch.pt",
+      "patch_sha256": "a1cba7b01df217c9dcc67857f1611bbbea5e893324bf085b4bc6b3744b96edae",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_6_size_3_seed_42\\summary.json",
+      "top": 29,
+      "left": 29,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 6,
+        "size": 5,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_6_size_5_seed_42\\patch.pt",
+      "patch_sha256": "2df765a5def349d13794c09caed02a3d3439da6006369934efe581ebde1fcb4e",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_6_size_5_seed_42\\summary.json",
+      "top": 27,
+      "left": 27,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 6,
+        "size": 7,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_6_size_7_seed_42\\patch.pt",
+      "patch_sha256": "b543c0eb7cb3ba282593f8174da88166f1b7c0e0e9426027d25d3aff9fbf53d0",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_6_size_7_seed_42\\summary.json",
+      "top": 25,
+      "left": 25,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 6,
+        "size": 16,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_6_size_16_seed_42\\patch.pt",
+      "patch_sha256": "f0e1af6424553b940e424c37f3fb055a74947e3c7d48a66d26f3792233157776",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_6_size_16_seed_42\\summary.json",
+      "top": 16,
+      "left": 16,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 7,
+        "size": 3,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_7_size_3_seed_42\\patch.pt",
+      "patch_sha256": "70edca532c82908774d6f64ddb1c9e7de1c490b95024f68198485334b6dab25c",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_7_size_3_seed_42\\summary.json",
+      "top": 29,
+      "left": 29,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 7,
+        "size": 5,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_7_size_5_seed_42\\patch.pt",
+      "patch_sha256": "a7a1e8caf726470e2ea9797299a4deb0ff6e29a2dc802236784e99371286081b",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_7_size_5_seed_42\\summary.json",
+      "top": 27,
+      "left": 27,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 7,
+        "size": 7,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_7_size_7_seed_42\\patch.pt",
+      "patch_sha256": "8eca3e55804c6dd90018ba78bb5efdbc02169dbbc92b07e7a5ee02602f0ab177",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_7_size_7_seed_42\\summary.json",
+      "top": 25,
+      "left": 25,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 7,
+        "size": 16,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_7_size_16_seed_42\\patch.pt",
+      "patch_sha256": "5ee6d8697da0653ea10759b7dc7d64293527db973d616bb312e71f3475532b12",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_7_size_16_seed_42\\summary.json",
+      "top": 16,
+      "left": 16,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 8,
+        "size": 3,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_8_size_3_seed_42\\patch.pt",
+      "patch_sha256": "2f31af982d55196568f01c5e5668f7b65c2fc7af5e5f79b78f4a33c2fd24bb96",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_8_size_3_seed_42\\summary.json",
+      "top": 29,
+      "left": 29,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 8,
+        "size": 5,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_8_size_5_seed_42\\patch.pt",
+      "patch_sha256": "2bca29eea17447c2a6404c223d682b6b7ea0c70cd6606b5113ba8a16fa2d9d71",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_8_size_5_seed_42\\summary.json",
+      "top": 27,
+      "left": 27,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 8,
+        "size": 7,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_8_size_7_seed_42\\patch.pt",
+      "patch_sha256": "bb89d7774b2a442258ed44f86b73a90adba11b3d5c897a7a8992ae7dc8024f78",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_8_size_7_seed_42\\summary.json",
+      "top": 25,
+      "left": 25,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 8,
+        "size": 16,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_8_size_16_seed_42\\patch.pt",
+      "patch_sha256": "8886c2519c5194cd92d23fa6ef484573b5cadd8a0547b1796499d6fa6c8e9cb0",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_8_size_16_seed_42\\summary.json",
+      "top": 16,
+      "left": 16,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 9,
+        "size": 3,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_9_size_3_seed_42\\patch.pt",
+      "patch_sha256": "af5bfb1dc80589ee094da2e7fd896b6b96b92d9ba82f2585213f9d8ab4545a49",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_9_size_3_seed_42\\summary.json",
+      "top": 29,
+      "left": 29,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 9,
+        "size": 5,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_9_size_5_seed_42\\patch.pt",
+      "patch_sha256": "073e95fabf84b42f806345c845909c2268472ff43b83e064d36cffda641b26e8",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_9_size_5_seed_42\\summary.json",
+      "top": 27,
+      "left": 27,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 9,
+        "size": 7,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_9_size_7_seed_42\\patch.pt",
+      "patch_sha256": "662438edb9155544bffc6b6e0d57090b12ad0df89969f49b75d11e6c976af9b0",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_9_size_7_seed_42\\summary.json",
+      "top": 25,
+      "left": 25,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 9,
+        "size": 16,
+        "seed": 42,
+        "group": "main"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_9_size_16_seed_42\\patch.pt",
+      "patch_sha256": "d779b5a7def140c4800488902f8c10b3447e572ab94820d7c8014db1110b8aac",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_9_size_16_seed_42\\summary.json",
+      "top": 16,
+      "left": 16,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 0,
+        "size": 7,
+        "seed": 43,
+        "group": "repeat"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_0_size_7_seed_43\\patch.pt",
+      "patch_sha256": "233741cc5c314efe1bedc8f045242467645d9c95296db63054e58b0ad2694fea",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_0_size_7_seed_43\\summary.json",
+      "top": 25,
+      "left": 25,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 0,
+        "size": 7,
+        "seed": 44,
+        "group": "repeat"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_0_size_7_seed_44\\patch.pt",
+      "patch_sha256": "3c1f036038bd6f15ecb4c5e26e2874def229aca01c0e4ede90fa0cb9b843bb36",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_0_size_7_seed_44\\summary.json",
+      "top": 25,
+      "left": 25,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 0,
+        "size": 16,
+        "seed": 43,
+        "group": "repeat"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_0_size_16_seed_43\\patch.pt",
+      "patch_sha256": "fad1c484b31928feb0497567ba0bc91f32d9a1b52b2afe4ffdb4876a2a20fd83",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_0_size_16_seed_43\\summary.json",
+      "top": 16,
+      "left": 16,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    },
+    {
+      "config": {
+        "target": 0,
+        "size": 16,
+        "seed": 44,
+        "group": "repeat"
+      },
+      "patch_path": "results\\official-cifar10-seed42-20261105\\targeted\\target_0_size_16_seed_44\\patch.pt",
+      "patch_sha256": "426c2bfd42cebfe8ed8f7ed89d8e6fa74d75a8caf2246d1d7e66467cd1c1792f",
+      "validation_summary": "results\\official-cifar10-seed42-20261105\\targeted\\target_0_size_16_seed_44\\summary.json",
+      "top": 16,
+      "left": 16,
+      "optimization_steps": 500,
+      "optimization_batch_size": 128,
+      "learning_rate": 0.05
+    }
+  ],
+  "missing_configurations": [
+    {
+      "size": 3,
+      "target": 0,
+      "seed": 43
+    },
+    {
+      "size": 3,
+      "target": 0,
+      "seed": 44
+    },
+    {
+      "size": 3,
+      "target": 1,
+      "seed": 43
+    },
+    {
+      "size": 3,
+      "target": 1,
+      "seed": 44
+    },
+    {
+      "size": 3,
+      "target": 2,
+      "seed": 43
+    },
+    {
+      "size": 3,
+      "target": 2,
+      "seed": 44
+    },
+    {
+      "size": 3,
+      "target": 3,
+      "seed": 43
+    },
+    {
+      "size": 3,
+      "target": 3,
+      "seed": 44
+    },
+    {
+      "size": 3,
+      "target": 4,
+      "seed": 43
+    },
+    {
+      "size": 3,
+      "target": 4,
+      "seed": 44
+    },
+    {
+      "size": 3,
+      "target": 5,
+      "seed": 43
+    },
+    {
+      "size": 3,
+      "target": 5,
+      "seed": 44
+    },
+    {
+      "size": 3,
+      "target": 6,
+      "seed": 43
+    },
+    {
+      "size": 3,
+      "target": 6,
+      "seed": 44
+    },
+    {
+      "size": 3,
+      "target": 7,
+      "seed": 43
+    },
+    {
+      "size": 3,
+      "target": 7,
+      "seed": 44
+    },
+    {
+      "size": 3,
+      "target": 8,
+      "seed": 43
+    },
+    {
+      "size": 3,
+      "target": 8,
+      "seed": 44
+    },
+    {
+      "size": 3,
+      "target": 9,
+      "seed": 43
+    },
+    {
+      "size": 3,
+      "target": 9,
+      "seed": 44
+    },
+    {
+      "size": 5,
+      "target": 0,
+      "seed": 43
+    },
+    {
+      "size": 5,
+      "target": 0,
+      "seed": 44
+    },
+    {
+      "size": 5,
+      "target": 1,
+      "seed": 43
+    },
+    {
+      "size": 5,
+      "target": 1,
+      "seed": 44
+    },
+    {
+      "size": 5,
+      "target": 2,
+      "seed": 43
+    },
+    {
+      "size": 5,
+      "target": 2,
+      "seed": 44
+    },
+    {
+      "size": 5,
+      "target": 3,
+      "seed": 43
+    },
+    {
+      "size": 5,
+      "target": 3,
+      "seed": 44
+    },
+    {
+      "size": 5,
+      "target": 4,
+      "seed": 43
+    },
+    {
+      "size": 5,
+      "target": 4,
+      "seed": 44
+    },
+    {
+      "size": 5,
+      "target": 5,
+      "seed": 43
+    },
+    {
+      "size": 5,
+      "target": 5,
+      "seed": 44
+    },
+    {
+      "size": 5,
+      "target": 6,
+      "seed": 43
+    },
+    {
+      "size": 5,
+      "target": 6,
+      "seed": 44
+    },
+    {
+      "size": 5,
+      "target": 7,
+      "seed": 43
+    },
+    {
+      "size": 5,
+      "target": 7,
+      "seed": 44
+    },
+    {
+      "size": 5,
+      "target": 8,
+      "seed": 43
+    },
+    {
+      "size": 5,
+      "target": 8,
+      "seed": 44
+    },
+    {
+      "size": 5,
+      "target": 9,
+      "seed": 43
+    },
+    {
+      "size": 5,
+      "target": 9,
+      "seed": 44
+    },
+    {
+      "size": 7,
+      "target": 1,
+      "seed": 43
+    },
+    {
+      "size": 7,
+      "target": 1,
+      "seed": 44
+    },
+    {
+      "size": 7,
+      "target": 2,
+      "seed": 43
+    },
+    {
+      "size": 7,
+      "target": 2,
+      "seed": 44
+    },
+    {
+      "size": 7,
+      "target": 3,
+      "seed": 43
+    },
+    {
+      "size": 7,
+      "target": 3,
+      "seed": 44
+    },
+    {
+      "size": 7,
+      "target": 4,
+      "seed": 43
+    },
+    {
+      "size": 7,
+      "target": 4,
+      "seed": 44
+    },
+    {
+      "size": 7,
+      "target": 5,
+      "seed": 43
+    },
+    {
+      "size": 7,
+      "target": 5,
+      "seed": 44
+    },
+    {
+      "size": 7,
+      "target": 6,
+      "seed": 43
+    },
+    {
+      "size": 7,
+      "target": 6,
+      "seed": 44
+    },
+    {
+      "size": 7,
+      "target": 7,
+      "seed": 43
+    },
+    {
+      "size": 7,
+      "target": 7,
+      "seed": 44
+    },
+    {
+      "size": 7,
+      "target": 8,
+      "seed": 43
+    },
+    {
+      "size": 7,
+      "target": 8,
+      "seed": 44
+    },
+    {
+      "size": 7,
+      "target": 9,
+      "seed": 43
+    },
+    {
+      "size": 7,
+      "target": 9,
+      "seed": 44
+    },
+    {
+      "size": 16,
+      "target": 1,
+      "seed": 43
+    },
+    {
+      "size": 16,
+      "target": 1,
+      "seed": 44
+    },
+    {
+      "size": 16,
+      "target": 2,
+      "seed": 43
+    },
+    {
+      "size": 16,
+      "target": 2,
+      "seed": 44
+    },
+    {
+      "size": 16,
+      "target": 3,
+      "seed": 43
+    },
+    {
+      "size": 16,
+      "target": 3,
+      "seed": 44
+    },
+    {
+      "size": 16,
+      "target": 4,
+      "seed": 43
+    },
+    {
+      "size": 16,
+      "target": 4,
+      "seed": 44
+    },
+    {
+      "size": 16,
+      "target": 5,
+      "seed": 43
+    },
+    {
+      "size": 16,
+      "target": 5,
+      "seed": 44
+    },
+    {
+      "size": 16,
+      "target": 6,
+      "seed": 43
+    },
+    {
+      "size": 16,
+      "target": 6,
+      "seed": 44
+    },
+    {
+      "size": 16,
+      "target": 7,
+      "seed": 43
+    },
+    {
+      "size": 16,
+      "target": 7,
+      "seed": 44
+    },
+    {
+      "size": 16,
+      "target": 8,
+      "seed": 43
+    },
+    {
+      "size": 16,
+      "target": 8,
+      "seed": 44
+    },
+    {
+      "size": 16,
+      "target": 9,
+      "seed": 43
+    },
+    {
+      "size": 16,
+      "target": 9,
+      "seed": 44
+    }
+  ],
+  "evaluation_interfaces": [
+    "evaluation.evaluator.collect_predictions",
+    "evaluation.metrics.clean_accuracy",
+    "evaluation.metrics.targeted_asr",
+    "evaluation.placement.fixed_placement",
+    "attacks.patch.apply_patch"
+  ],
+  "preprocessing": "CHW float32 / 255; model internal normalization; no augmentation",
+  "normalization_mean": [
+    0.4914,
+    0.4822,
+    0.4465
+  ],
+  "normalization_std": [
+    0.2023,
+    0.1994,
+    0.201
+  ],
+  "device": "cuda",
+  "torch": "2.14.0+cu130",
+  "torchvision": "0.29.0+cu130",
+  "numpy": "2.4.6",
+  "smoke_samples": 64,
+  "smoke_successes": 0,
+  "smoke_eligible": 54,
+  "model_state_unchanged": true,
+  "ai_assistance": "Codex assisted implementation and evaluation; human verification is pending."
+}

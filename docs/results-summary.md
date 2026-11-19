@@ -5,18 +5,19 @@ Han Tang (Member C) measured: the DenseNet baseline, untargeted and targeted
 cross-model transfer, and the placement extension. It states the protocol it
 needs, so the per-experiment documents are for depth, not for understanding
 what follows. **Nothing here is new analysis** -- every figure is quoted from
-a result file in `artifacts/` and checked against it by script.
+a result file in `artifacts/` or `final_results/` and checked against it by
+script.
 
-> **Status: these are validation-split results, not final numbers.** The
-> proposal reserves the official CIFAR-10 test split (10,000 images) for
-> final evaluation, and it has never been instantiated in this work. Every
-> figure below comes from the 5,000-image validation split carved out of the
-> training partition. Patches are optimized on the remaining 45,000 training
-> images and only *evaluated* on the validation split, so the validation
-> images are genuinely held out from patch optimization; what the validation
-> split is used for is choosing between designs. A final test-split
-> evaluation is a separate, still-unrun step for the team.
-> Integration is likewise incomplete -- see "Reproducibility" at the end.
+> **Status: sections 1-4 are validation-split results; the final test is in
+> section 5.** Sections 1-4 come from the 5,000-image validation split carved
+> out of the training partition, at patch seed 42 for transfer. Patches are
+> optimized on the remaining 45,000 training images and only *evaluated* on
+> the validation split, so the validation images are held out from patch
+> optimization; the validation split is where designs were chosen. Section 5
+> is the final evaluation on the official CIFAR-10 test split (10,000
+> images), with transfer repeated over three patch seeds. It confirms the
+> placement findings and qualifies several transfer findings as
+> seed-dependent. Read section 5 before quoting anything from sections 2-3.
 
 | Experiment | Detail document | Result file |
 | --- | --- | --- |
@@ -47,14 +48,14 @@ merely adjacent.
 - An empty denominator is reported as `n/a`, never as `0.0`, so "no eligible
   images" cannot be read as "the attack failed".
 
-Every rate below carries its numerator and denominator. **The official
-CIFAR-10 test split was never instantiated**: every number here is measured on
+Every rate below carries its numerator and denominator. **Sections 1-4 never
+touch the official CIFAR-10 test split**: every number there is measured on
 the shared 5,000-image validation split. Patches were optimized on the
 45,000-image training split (all three training paths load `"train"`), so
 the validation images were never seen by the optimizer; the validation split
 is where design choices were made and compared. That is the protocol the
-proposal specifies -- the test split is kept for final evaluation -- but it
-means nothing on this page is a final test-split result.
+proposal specifies -- the test split is kept for final evaluation -- and
+section 5 is that final evaluation.
 
 **Transfer means no optimization against the receiving model.** The patches
 were optimized against ResNet-18 and applied to DenseNet and VGG unchanged.
@@ -264,6 +265,58 @@ spread across seeds, not the mean, is where this experiment's answer lives.
    ASR against an interior ASR without their controls attributes to placement
    what is really occlusion.
 
+## 5. Final evaluation on the official test split
+
+Run by `scripts/run_transfer_placement_final.py`; tables and the gate by
+`scripts/summarize_final_results.py`. Full tables are in
+`final_results/transfer/{untargeted,targeted}/final_test_summary.md` and
+`final_results/placement/final_test_summary.md`.
+
+**Protocol.** No patch was trained, tuned or selected on test data: every
+patch is an existing committed file, verified by SHA-256. The test batch is
+read by a separate loader (`datasets/official_test.py`, MD5-checked); the
+training adapter still refuses it. Before any test pass, each receiver
+reproduced its recorded validation accuracy. Then every seed-42 validation
+count was re-measured through the same path and compared with the committed
+result files: 8/8 untargeted, 80/80 targeted and 3/3 placement runs matched
+exactly. Clean test accuracy: DenseNet 9420/10000, VGG 9293/10000 (the same
+value `final_results/vgg/targeted` records with a separate script).
+
+**Transfer was repeated over ResNet patch seeds 42, 43 and 44** (the seed-43
+and seed-44 patches come from the ResNet branch); placement already had three
+seeds.
+
+**Placement: every finding of section 4 holds on test.** Fixed training wins
+at its training position in every seed at both sizes (7x7 +4.93 against
++1.40; 16x16 +66.62 against +57.14). At 7x7 unseen positions the fixed arm
+again straddles zero (-0.71, -0.35, +0.25) while the random arm keeps +8.42
+(5.94 .. 10.42). At 16x16 unseen positions the fixed arm's seed spread is
+28.07 pp against 3.52 pp, and seed 44 is again its collapse (+28.64).
+
+**Transfer: the seed-42 test numbers repeat validation, but some findings
+are properties of the seed-42 patches.**
+
+- *Holds:* every untargeted gap is positive in every seed; at 16x16 the
+  seed-mean ordering white-box (89.93% learned) > VGG (67.46%) > DenseNet
+  (51.59%) holds; targeted attacks have a large effect only at 16x16; within
+  a seed the two receivers rank targets alike (Spearman 0.60-0.94).
+- *Seed-dependent:* VGG 7x7 untargeted gives +8.90, +4.76 and +0.65 pp, so
+  the +9.30 pp of section 2 is the best seed, not a typical one. VGG
+  out-transfers DenseNet at 7x7 in two seeds of three and at 16x16 in two of
+  three (seed 43: +26.37 against +32.85).
+- *Seed-dependent:* the easiest targets. Deer leads on both receivers in
+  seeds 43 and 44. "Vehicles easiest, dog hardest" (section 3, finding 2)
+  describes seed 42 only. One 16x16 target can move by over 50 pp between
+  seeds (VGG deer +39.3 to +92.3).
+- *Weakened:* "no clear effect below 16x16" holds for the means, but 6 of
+  180 small-size targeted cells exceed +2 pp across seeds, all VGG 7x7 (max
+  +5.05).
+
+**Test minus validation**, gap in pp, all seeds: untargeted mean -0.19
+(range -1.31 .. +0.56), targeted -0.03 (-1.49 .. +1.67), placement -0.56
+(-2.25 .. +0.82). Seed-to-seed spread is much larger than the val-test shift,
+so the seed, not the split, is what limits these conclusions.
+
 ## Claims the data does NOT support
 
 Each of these is tempting, and each is wrong or unestablished.
@@ -373,27 +426,16 @@ from counts alone: every published figure re-derives from them, and the
 white-box targeted row was validated against an independently written
 implementation.
 
-**Two things are still open, and neither is closed by this branch alone.**
+**Both items that were open here are now closed.**
 
-1. **Integration.** The 40 ResNet-targeted patches live in Yirong Xu's
-   branch, not this one, so three tests in
-   `tests/test_targeted_transfer_eval.py` skip on a clean checkout. They
-   pass when his files are present -- verified locally, all 40 SHA-256s and
-   the source-checkpoint match. Merging his PR resolves it; his artifacts
-   were deliberately not copied here.
-2. **Final evaluation.** Everything on this page is measured on the
-   validation split. The proposal keeps the official test split for final
-   evaluation and it has never been loaded; `official_test_evaluated: false`
-   is recorded in every result file. Producing the report's final numbers
-   means running the chosen configurations on the test split, which is a
-   team step that has not happened. Patches were optimized on the training
-   split, not the validation split, so the validation figures are not
-   contaminated by patch optimization; what they do carry is the selection
-   effect of sizes and designs having been chosen by looking at them. How
-   much, and in which direction, the test-split figures will differ is not
-   known until that evaluation is run. The small-size cells that are
-   currently "indistinguishable from the control" are the ones whose
-   reading is most sensitive to such a change.
+1. **Integration.** The 40 ResNet-targeted patches reached main with the
+   ResNet pull requests, so `tests/test_targeted_transfer_eval.py` no longer
+   skips; all 40 SHA-256s and the source checkpoint match.
+2. **Final evaluation.** Done; see section 5. Every test result file records
+   `official_test_evaluated: true`, the test-batch MD5 and the validation
+   gate. Sections 1-4 still carry the selection effect of designs chosen on
+   validation; section 5 is where that effect was measured, and it is small
+   next to the spread across patch seeds.
 
 ## Figures
 

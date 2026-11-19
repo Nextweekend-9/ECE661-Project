@@ -1,0 +1,22 @@
+{
+  "scope": "FINAL_TEST",
+  "classifier_sha256": "c5eca7fc0abeb52861e5a15ccc1fba1a09ea359f4854bb599e05b79885030125",
+  "dataset_archive_sha256": "6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce",
+  "test_batch_sha256": "f53d8d457504f7cff4ea9e021afcf0e0ad8e24a91f3fc42091b8adef61157831",
+  "validation_split_content_sha256": "ed373bbd8013965adb0d151f812194b25e5e2fbc6a38e29d128f995984b2fc14",
+  "artifact_manifest_sha256_by_seed": {
+    "42": "611a5f8a26dfa9a6af7d00d3ab1f3a6b047b0501dbe77c84a53c161958e51bbc",
+    "43": "e6a8d1559e7c3ca53835a7de1e628aacfce19d26da45281a80e625f6cd8f19fb",
+    "44": "2db3cff8cb933e00f5598deade78af806dbc80784bfc1a47ce6bd4509a35c8ec"
+  },
+  "source_test_report": "results/resnet/final-targeted/test/report.json",
+  "source_test_report_sha256": "b5ac93a22b42ecbb80a0a7160ddd21bc92f4c45ba92451713914eb45d4db6187",
+  "source_validation_report": "results/resnet/final-targeted/validation/report.json",
+  "source_validation_report_sha256": "08d0ceb35e812844ce1bbced7ec7afbe867a4dd6ad5c4f44b30a10235730e00e",
+  "source_test_validation_verified_field": true,
+  "validation_report_verified": true,
+  "metric_interface": "evaluation.metrics.clean_accuracy/targeted_asr",
+  "asr_denominator": "clean-correct and true class different from target",
+  "configurations": 120,
+  "ai_assistance": "Codex assembled final-result tables and plots from saved evaluation reports; human verification is pending."
+}

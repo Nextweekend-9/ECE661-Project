@@ -1,0 +1,58 @@
+{
+  "scope": "Official CIFAR-10 test; no optimization on test data",
+  "attack": "untargeted",
+  "classifier": "CIFARResNet18",
+  "classifier_sha256": "c5eca7fc0abeb52861e5a15ccc1fba1a09ea359f4854bb599e05b79885030125",
+  "samples": 10000,
+  "clean_correct": 9465,
+  "clean_accuracy_pct": 94.65,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "patch_sizes": [
+    3,
+    5,
+    7,
+    16
+  ],
+  "target_classes": [],
+  "evaluations": 12,
+  "asr_denominator": "clean-correct",
+  "units": "All ASR and accuracy fields with _pct are percentages; improvement is percentage points.",
+  "per_size": [
+    {
+      "patch_size": 3,
+      "configurations": 3,
+      "mean_learned_asr_pct": 0.4226096143687269,
+      "mean_random_asr_pct": 0.24652227504842403,
+      "mean_improvement_percentage_points": 0.17608733932030288,
+      "aggregation": "mean across three seeds"
+    },
+    {
+      "patch_size": 5,
+      "configurations": 3,
+      "mean_learned_asr_pct": 1.4298291952808593,
+      "mean_random_asr_pct": 0.5212185243880966,
+      "mean_improvement_percentage_points": 0.9086106708927628,
+      "aggregation": "mean across three seeds"
+    },
+    {
+      "patch_size": 7,
+      "configurations": 3,
+      "mean_learned_asr_pct": 4.486705405881317,
+      "mean_random_asr_pct": 1.1410459587955626,
+      "mean_improvement_percentage_points": 3.3456594470857546,
+      "aggregation": "mean across three seeds"
+    },
+    {
+      "patch_size": 16,
+      "configurations": 3,
+      "mean_learned_asr_pct": 89.92780419087867,
+      "mean_random_asr_pct": 19.404824793097376,
+      "mean_improvement_percentage_points": 70.5229793977813,
+      "aggregation": "mean across three seeds"
+    }
+  ]
+}

@@ -1,0 +1,391 @@
+{
+  "scope": "Official CIFAR-10 test; no optimization on test data",
+  "attack": "targeted",
+  "classifier": "CIFARResNet18",
+  "classifier_sha256": "c5eca7fc0abeb52861e5a15ccc1fba1a09ea359f4854bb599e05b79885030125",
+  "samples": 10000,
+  "clean_correct": 9465,
+  "clean_accuracy_pct": 94.65,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "patch_sizes": [
+    3,
+    5,
+    7,
+    16
+  ],
+  "target_classes": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "evaluations": 120,
+  "asr_denominator": "clean-correct and true class different from target",
+  "units": "All ASR and accuracy fields with _pct are percentages; improvement is percentage points.",
+  "per_size": [
+    {
+      "patch_size": 3,
+      "configurations": 30,
+      "mean_learned_asr_pct": 0.07153946202502943,
+      "mean_random_asr_pct": 0.027338568293457505,
+      "mean_improvement_percentage_points": 0.044200893731571926,
+      "aggregation": "equal-weight mean across ten target classes and three seeds"
+    },
+    {
+      "patch_size": 5,
+      "configurations": 30,
+      "mean_learned_asr_pct": 0.41016283994249764,
+      "mean_random_asr_pct": 0.0577673863498886,
+      "mean_improvement_percentage_points": 0.35239545359260904,
+      "aggregation": "equal-weight mean across ten target classes and three seeds"
+    },
+    {
+      "patch_size": 7,
+      "configurations": 30,
+      "mean_learned_asr_pct": 1.5370593912369526,
+      "mean_random_asr_pct": 0.12652716508854409,
+      "mean_improvement_percentage_points": 1.4105322261484086,
+      "aggregation": "equal-weight mean across ten target classes and three seeds"
+    },
+    {
+      "patch_size": 16,
+      "configurations": 30,
+      "mean_learned_asr_pct": 99.93840269850719,
+      "mean_random_asr_pct": 2.1569073114022417,
+      "mean_improvement_percentage_points": 97.78149538710494,
+      "aggregation": "equal-weight mean across ten target classes and three seeds"
+    }
+  ],
+  "per_configuration": [
+    {
+      "patch_size": 3,
+      "target_class": 0,
+      "target_name": "airplane",
+      "seeds": 3,
+      "mean_learned_asr_pct": 0.10569583088667059,
+      "sample_std_across_seeds_percentage_points": 0.0
+    },
+    {
+      "patch_size": 3,
+      "target_class": 1,
+      "target_name": "automobile",
+      "seeds": 3,
+      "mean_learned_asr_pct": 0.00785052598524101,
+      "sample_std_across_seeds_percentage_points": 0.006798754936288574
+    },
+    {
+      "patch_size": 3,
+      "target_class": 2,
+      "target_name": "bird",
+      "seeds": 3,
+      "mean_learned_asr_pct": 0.08586035983296257,
+      "sample_std_across_seeds_percentage_points": 0.006759750253947146
+    },
+    {
+      "patch_size": 3,
+      "target_class": 3,
+      "target_name": "cat",
+      "seeds": 3,
+      "mean_learned_asr_pct": 0.1086408256702751,
+      "sample_std_across_seeds_percentage_points": 0.006720408208469622
+    },
+    {
+      "patch_size": 3,
+      "target_class": 4,
+      "target_name": "deer",
+      "seeds": 3,
+      "mean_learned_asr_pct": 0.01568812017100051,
+      "sample_std_across_seeds_percentage_points": 0.013586310605709513
+    },
+    {
+      "patch_size": 3,
+      "target_class": 5,
+      "target_name": "dog",
+      "seeds": 3,
+      "mean_learned_asr_pct": 0.10523854069223573,
+      "sample_std_across_seeds_percentage_points": 0.020253166599261897
+    },
+    {
+      "patch_size": 3,
+      "target_class": 6,
+      "target_name": "frog",
+      "seeds": 3,
+      "mean_learned_asr_pct": 0.01960553660353684,
+      "sample_std_across_seeds_percentage_points": 0.006791557101395433
+    },
+    {
+      "patch_size": 3,
+      "target_class": 7,
+      "target_name": "horse",
+      "seeds": 3,
+      "mean_learned_asr_pct": 0.0039188024139822876,
+      "sample_std_across_seeds_percentage_points": 0.006787564885840886
+    },
+    {
+      "patch_size": 3,
+      "target_class": 8,
+      "target_name": "ship",
+      "seeds": 3,
+      "mean_learned_asr_pct": 0.08244023083264633,
+      "sample_std_across_seeds_percentage_points": 0.01177717583323519
+    },
+    {
+      "patch_size": 3,
+      "target_class": 9,
+      "target_name": "truck",
+      "seeds": 3,
+      "mean_learned_asr_pct": 0.18045584716174337,
+      "sample_std_across_seeds_percentage_points": 0.027179017026697682
+    },
+    {
+      "patch_size": 5,
+      "target_class": 0,
+      "target_name": "airplane",
+      "seeds": 3,
+      "mean_learned_asr_pct": 0.9434331571736152,
+      "sample_std_across_seeds_percentage_points": 0.0444619952695266
+    },
+    {
+      "patch_size": 5,
+      "target_class": 1,
+      "target_name": "automobile",
+      "seeds": 3,
+      "mean_learned_asr_pct": 0.2551420945203329,
+      "sample_std_across_seeds_percentage_points": 0.17987814786292355
+    },
+    {
+      "patch_size": 5,
+      "target_class": 2,
+      "target_name": "bird",
+      "seeds": 3,
+      "mean_learned_asr_pct": 0.35905241384693437,
+      "sample_std_across_seeds_percentage_points": 0.2259213306545885
+    },
+    {
+      "patch_size": 5,
+      "target_class": 3,
+      "target_name": "cat",
+      "seeds": 3,
+      "mean_learned_asr_pct": 0.5238039809102549,
+      "sample_std_across_seeds_percentage_points": 0.04196893581031301
+    },
+    {
+      "patch_size": 5,
+      "target_class": 4,
+      "target_name": "deer",
+      "seeds": 3,
+      "mean_learned_asr_pct": 0.13727105149625446,
+      "sample_std_across_seeds_percentage_points": 0.0951041742399666
+    },
+    {
+      "patch_size": 5,
+      "target_class": 5,
+      "target_name": "dog",
+      "seeds": 3,
+      "mean_learned_asr_pct": 0.6236357966947303,
+      "sample_std_across_seeds_percentage_points": 0.05400844426469846
+    },
+    {
+      "patch_size": 5,
+      "target_class": 6,
+      "target_name": "frog",
+      "seeds": 3,
+      "mean_learned_asr_pct": 0.1333176489040505,
+      "sample_std_across_seeds_percentage_points": 0.04897461473864563
+    },
+    {
+      "patch_size": 5,
+      "target_class": 7,
+      "target_name": "horse",
+      "seeds": 3,
+      "mean_learned_asr_pct": 0.07445724586566346,
+      "sample_std_across_seeds_percentage_points": 0.027150259543363545
+    },
+    {
+      "patch_size": 5,
+      "target_class": 8,
+      "target_name": "ship",
+      "seeds": 3,
+      "mean_learned_asr_pct": 0.23161779138695873,
+      "sample_std_across_seeds_percentage_points": 0.0179899332428683
+    },
+    {
+      "patch_size": 5,
+      "target_class": 9,
+      "target_name": "truck",
+      "seeds": 3,
+      "mean_learned_asr_pct": 0.8198972186261818,
+      "sample_std_across_seeds_percentage_points": 0.0867496151092385
+    },
+    {
+      "patch_size": 7,
+      "target_class": 0,
+      "target_name": "airplane",
+      "seeds": 3,
+      "mean_learned_asr_pct": 3.3705226071638283,
+      "sample_std_across_seeds_percentage_points": 0.4475057870406964
+    },
+    {
+      "patch_size": 7,
+      "target_class": 1,
+      "target_name": "automobile",
+      "seeds": 3,
+      "mean_learned_asr_pct": 1.2560841576385617,
+      "sample_std_across_seeds_percentage_points": 0.906072802202639
+    },
+    {
+      "patch_size": 7,
+      "target_class": 2,
+      "target_name": "bird",
+      "seeds": 3,
+      "mean_learned_asr_pct": 0.885922803731023,
+      "sample_std_across_seeds_percentage_points": 0.3080696385570134
+    },
+    {
+      "patch_size": 7,
+      "target_class": 3,
+      "target_name": "cat",
+      "seeds": 3,
+      "mean_learned_asr_pct": 2.533659255810344,
+      "sample_std_across_seeds_percentage_points": 1.7506760125716547
+    },
+    {
+      "patch_size": 7,
+      "target_class": 4,
+      "target_name": "deer",
+      "seeds": 3,
+      "mean_learned_asr_pct": 1.8002117896223084,
+      "sample_std_across_seeds_percentage_points": 2.9959894350756007
+    },
+    {
+      "patch_size": 7,
+      "target_class": 5,
+      "target_name": "dog",
+      "seeds": 3,
+      "mean_learned_asr_pct": 2.3347365138758964,
+      "sample_std_across_seeds_percentage_points": 2.034891776340013
+    },
+    {
+      "patch_size": 7,
+      "target_class": 6,
+      "target_name": "frog",
+      "seeds": 3,
+      "mean_learned_asr_pct": 0.1568442928282947,
+      "sample_std_across_seeds_percentage_points": 0.01796877110518699
+    },
+    {
+      "patch_size": 7,
+      "target_class": 7,
+      "target_name": "horse",
+      "seeds": 3,
+      "mean_learned_asr_pct": 0.3056665882906184,
+      "sample_std_across_seeds_percentage_points": 0.03110452987379015
+    },
+    {
+      "patch_size": 7,
+      "target_class": 8,
+      "target_name": "ship",
+      "seeds": 3,
+      "mean_learned_asr_pct": 0.6987790994386213,
+      "sample_std_across_seeds_percentage_points": 0.47260580363982074
+    },
+    {
+      "patch_size": 7,
+      "target_class": 9,
+      "target_name": "truck",
+      "seeds": 3,
+      "mean_learned_asr_pct": 2.0281668039700285,
+      "sample_std_across_seeds_percentage_points": 1.4701342353787177
+    },
+    {
+      "patch_size": 16,
+      "target_class": 0,
+      "target_name": "airplane",
+      "seeds": 3,
+      "mean_learned_asr_pct": 99.98434135838716,
+      "sample_std_across_seeds_percentage_points": 0.017939227617753926
+    },
+    {
+      "patch_size": 16,
+      "target_class": 1,
+      "target_name": "automobile",
+      "seeds": 3,
+      "mean_learned_asr_pct": 99.99607473700738,
+      "sample_std_across_seeds_percentage_points": 0.006798754936286175
+    },
+    {
+      "patch_size": 16,
+      "target_class": 2,
+      "target_name": "bird",
+      "seeds": 3,
+      "mean_learned_asr_pct": 100.0,
+      "sample_std_across_seeds_percentage_points": 0.0
+    },
+    {
+      "patch_size": 16,
+      "target_class": 3,
+      "target_name": "cat",
+      "seeds": 3,
+      "mean_learned_asr_pct": 99.98059985255888,
+      "sample_std_across_seeds_percentage_points": 0.013440816416932611
+    },
+    {
+      "patch_size": 16,
+      "target_class": 4,
+      "target_name": "deer",
+      "seeds": 3,
+      "mean_learned_asr_pct": 100.0,
+      "sample_std_across_seeds_percentage_points": 0.0
+    },
+    {
+      "patch_size": 16,
+      "target_class": 5,
+      "target_name": "dog",
+      "seeds": 3,
+      "mean_learned_asr_pct": 99.99610227627066,
+      "sample_std_across_seeds_percentage_points": 0.006751055533080352
+    },
+    {
+      "patch_size": 16,
+      "target_class": 6,
+      "target_name": "frog",
+      "seeds": 3,
+      "mean_learned_asr_pct": 99.9451044975101,
+      "sample_std_across_seeds_percentage_points": 0.033957785506974425
+    },
+    {
+      "patch_size": 16,
+      "target_class": 7,
+      "target_name": "horse",
+      "seeds": 3,
+      "mean_learned_asr_pct": 100.0,
+      "sample_std_across_seeds_percentage_points": 0.0
+    },
+    {
+      "patch_size": 16,
+      "target_class": 8,
+      "target_name": "ship",
+      "seeds": 3,
+      "mean_learned_asr_pct": 99.48180426333766,
+      "sample_std_across_seeds_percentage_points": 0.4122011541632306
+    },
+    {
+      "patch_size": 16,
+      "target_class": 9,
+      "target_name": "truck",
+      "seeds": 3,
+      "mean_learned_asr_pct": 100.0,
+      "sample_std_across_seeds_percentage_points": 0.0
+    }
+  ]
+}

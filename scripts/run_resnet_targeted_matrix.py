@@ -32,7 +32,7 @@ def sha256(path):
     return h.hexdigest()
 
 
-def validate_existing(folder, size, target, checkpoint_hash, data_root, checkpoint):
+def validate_existing(folder, size, target, checkpoint_hash, data_root, checkpoint, seed=SEED):
     """Strictly validate finished results; reject partial/mismatched output."""
     names = ("patch.pt", "optimization.csv", "evaluation.json", "config.json", "manifest.json")
     for name in names:
@@ -44,7 +44,7 @@ def validate_existing(folder, size, target, checkpoint_hash, data_root, checkpoi
     required = {
         "mode": "full", "target_class": target, "patch_size": size,
         "steps": STEPS, "batch_size": BATCH, "learning_rate": LR,
-        "seed": SEED, "device": "cuda", "eval_batches": None,
+        "seed": seed, "device": "cuda", "eval_batches": None,
     }
     for k, expected in required.items():
         if cfg.get(k) != expected:

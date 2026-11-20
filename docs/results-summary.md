@@ -271,6 +271,8 @@ Run by `scripts/run_transfer_placement_final.py`; tables and the gate by
 `scripts/summarize_final_results.py`. Full tables are in
 `final_results/transfer/{untargeted,targeted}/final_test_summary.md` and
 `final_results/placement/final_test_summary.md`.
+Figures and the transferability table for the report are generated from
+those files by `python -m scripts.plot_final_results` and sit beside them.
 
 **Protocol.** No patch was trained, tuned or selected on test data: every
 patch is an existing committed file, verified by SHA-256. The test batch is
@@ -438,6 +440,9 @@ implementation.
    next to the spread across patch seeds.
 
 ## Figures
+
+The figures below are the **validation-split, seed-42** versions. For the
+report, use the test-split, three-seed figures in `final_results/` (section 5).
 
 ```
 figures/transfer-asr-vs-size.pdf        untargeted: ASR vs size, one panel per model

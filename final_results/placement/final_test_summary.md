@@ -40,5 +40,8 @@ Scope is unchanged: one receiver, digital placement, a withheld top-left
 block, and a random arm trained on the bottom-right square rather than the
 block's full complement (see `docs/placement-results.md`).
 
+Figures (from `python -m scripts.plot_final_results`): `fixed_vs_random.png`
+(seed-mean gap with per-seed points), `validation_vs_test.png`.
+
 Files: `results.csv`, `validation_comparison.csv`, `summary.json`, per-run
 JSON and per-image predictions under `predictions/`.

@@ -64,5 +64,9 @@ positive. Within each seed the two receivers rank the ten targets similarly
 Across all 240 seed-target-size-model configurations, test minus validation
 gap averages -0.03 pp (range -1.49 to +1.67).
 
+Figures (from `python -m scripts.plot_final_results`): `targeted_gap_heatmap.png`
+(seed-mean gap, 10 targets x 4 sizes), `targeted_16x16_by_seed.png` (every
+seed per target), `validation_vs_test.png`.
+
 Files: `results.csv`, `validation_comparison.csv`, `summary.json`, per-run
 JSON and per-image predictions under `predictions/`.

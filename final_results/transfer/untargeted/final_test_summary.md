@@ -39,6 +39,10 @@ seed-mean statement, not one that holds for every patch.
 Across all 24 seed-size-model configurations, test minus validation gap
 averages -0.19 pp (range -1.31 to +0.56).
 
+Figures (from `python -m scripts.plot_final_results`): `asr_vs_patch_size.png`
+(learned vs control per model, seed band), `validation_vs_test.png`; table:
+`transferability_table.md` / `.csv` (white-box and both receivers).
+
 Files: `results.csv` (one row per run, configuration and split),
 `validation_comparison.csv`, `summary.json`, per-run JSON and per-image
 predictions under `predictions/`.

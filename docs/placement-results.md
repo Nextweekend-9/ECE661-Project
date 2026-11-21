@@ -65,6 +65,9 @@ distribution.
 validation-split result rather than a final test-set score;
 `official_test_evaluated: false` is recorded in each result file. Both arms
 were trained on the training partition and scored on the validation split.
+The final test-split re-evaluation of the same saved patches, which
+confirms every finding below, is in `final_results/placement/` and
+`results-summary.md` section 5.
 
 Evaluation conditions:
 

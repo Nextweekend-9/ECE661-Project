@@ -1,0 +1,191 @@
+{
+  "receiving_model": "vgg",
+  "setting": "transfer",
+  "source_model": "cifar_adapted_torchvision_resnet18",
+  "checkpoint": "/content/drive/MyDrive/ECE661/checkpoints/vgg16bn-official-seed42/best.pt",
+  "checkpoint_sha256": "fed9246ebf8d03cc5bd59f7803533a48c3efd3ef94c983aedf684de0f7cb3f11",
+  "split": "val",
+  "split_images": 5000,
+  "split_file_sha256": "0cfdbca77a16acd5ed6cc5032f8515aaaaa4bd1428f50331b13b62b8e42e5aad",
+  "split_content_sha256": "ed373bbd8013965adb0d151f812194b25e5e2fbc6a38e29d128f995984b2fc14",
+  "dataset_provenance": {
+    "dataset_source": "official_cifar10",
+    "source_url": "https://www.cs.toronto.edu/~kriz/cifar-10-python.tar.gz",
+    "archive_md5_expected": "c58f30108f718f92721af3b95e74349a",
+    "archive_sha256": "6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce",
+    "class_names": [
+      "airplane",
+      "automobile",
+      "bird",
+      "cat",
+      "deer",
+      "dog",
+      "frog",
+      "horse",
+      "ship",
+      "truck"
+    ],
+    "class_to_idx": {
+      "airplane": 0,
+      "automobile": 1,
+      "bird": 2,
+      "cat": 3,
+      "deer": 4,
+      "dog": 5,
+      "frog": 6,
+      "horse": 7,
+      "ship": 8,
+      "truck": 9
+    },
+    "partition_used": "official training partition only",
+    "official_test_instantiated": false,
+    "archive_note": "Official distribution includes test_batch; it is never instantiated or used for metrics.",
+    "split_seed": 42,
+    "algorithm": "NumPy PCG64; per-class permutation, first 500 validation; indices sorted",
+    "train_size": 45000,
+    "val_size": 5000,
+    "train_counts": [
+      4500,
+      4500,
+      4500,
+      4500,
+      4500,
+      4500,
+      4500,
+      4500,
+      4500,
+      4500
+    ],
+    "val_counts": [
+      500,
+      500,
+      500,
+      500,
+      500,
+      500,
+      500,
+      500,
+      500,
+      500
+    ],
+    "split_file_sha256": "0cfdbca77a16acd5ed6cc5032f8515aaaaa4bd1428f50331b13b62b8e42e5aad",
+    "source_files_sha256": {
+      "cifar-10-batches-py/data_batch_1": "54636561a3ce25bd3e19253c6b0d8538147b0ae398331ac4a2d86c6d987368cd",
+      "cifar-10-batches-py/data_batch_2": "766b2cef9fbc745cf056b3152224f7cf77163b330ea9a15f9392beb8b89bc5a8",
+      "cifar-10-batches-py/data_batch_3": "0f00d98ebfb30b3ec0ad19f9756dc2630b89003e10525f5e148445e82aa6a1f9",
+      "cifar-10-batches-py/data_batch_4": "3f7bb240661948b8f4d53e36ec720d8306f5668bd0071dcb4e6c947f78e9682b",
+      "cifar-10-batches-py/data_batch_5": "d91802434d8376bbaeeadf58a737e3a1b12ac839077e931237e0dcd43adcb154",
+      "cifar-10-batches-py/batches.meta": "f962466ef690d46b226450fb9aadc74ba4bc64a76aa526b5827fe4bc5c7125cb"
+    },
+    "numpy_version": "2.4.6"
+  },
+  "patch_manifest_optimization": {
+    "optimizer": "Adam",
+    "learning_rate": 0.05,
+    "steps": 500,
+    "batch_size": 128,
+    "seed": 44
+  },
+  "patch_seed": 44,
+  "artifact_dir": "artifacts/resnet-untargeted-seed44",
+  "patch_sha256": {
+    "3": "06384979eb2ad9b23ccb6a08d2e005fd94e37d4d7834bcb22b8a7e2b5bc6fa9c",
+    "5": "e75126edf801d5e4783e9b31deb56e4187e77d3c47af3ab17553ad3f1053a9d3",
+    "7": "7c9417bbfb5ab0b502b21b1be0b9f95470e7954c265f8e63826ed8a4e4cd32de",
+    "16": "37ce15b4b5a8a76da3491d50e1a993f8ad2f355347f30fdbc1e83da6dc3f8418"
+  },
+  "placement_policy": "fixed_bottom_right; location=(32-size, 32-size)",
+  "official_test_evaluated": false,
+  "test_provenance": null,
+  "validation_load_path_gate": null,
+  "results": [
+    {
+      "patch_size": 3,
+      "location": [
+        29,
+        29
+      ],
+      "clean_accuracy": {
+        "successes": 4699,
+        "total": 5000,
+        "rate": 0.9398
+      },
+      "learned_patch_asr": {
+        "successes": 36,
+        "total": 4699,
+        "rate": 0.007661204511598212
+      },
+      "random_patch_asr": {
+        "successes": 17,
+        "total": 4699,
+        "rate": 0.0036177910193658227
+      }
+    },
+    {
+      "patch_size": 5,
+      "location": [
+        27,
+        27
+      ],
+      "clean_accuracy": {
+        "successes": 4699,
+        "total": 5000,
+        "rate": 0.9398
+      },
+      "learned_patch_asr": {
+        "successes": 100,
+        "total": 4699,
+        "rate": 0.02128112364332837
+      },
+      "random_patch_asr": {
+        "successes": 59,
+        "total": 4699,
+        "rate": 0.012555862949563738
+      }
+    },
+    {
+      "patch_size": 7,
+      "location": [
+        25,
+        25
+      ],
+      "clean_accuracy": {
+        "successes": 4699,
+        "total": 5000,
+        "rate": 0.9398
+      },
+      "learned_patch_asr": {
+        "successes": 144,
+        "total": 4699,
+        "rate": 0.03064481804639285
+      },
+      "random_patch_asr": {
+        "successes": 116,
+        "total": 4699,
+        "rate": 0.024686103426260906
+      }
+    },
+    {
+      "patch_size": 16,
+      "location": [
+        16,
+        16
+      ],
+      "clean_accuracy": {
+        "successes": 4699,
+        "total": 5000,
+        "rate": 0.9398
+      },
+      "learned_patch_asr": {
+        "successes": 3273,
+        "total": 4699,
+        "rate": 0.6965311768461375
+      },
+      "random_patch_asr": {
+        "successes": 1141,
+        "total": 4699,
+        "rate": 0.24281762077037666
+      }
+    }
+  ]
+}

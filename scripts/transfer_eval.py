@@ -28,6 +28,11 @@ Run from the repository root:
         --model densenet --checkpoint results/densenet-seed42/best.pt \
         --data-root data/cifar10-official \
         --output results/transfer/densenet-from-resnet.json
+
+Final evaluation adds `--split test`, which reads the official test batch
+through `datasets.official_test`. The recorded-accuracy load-path gate is a
+VALIDATION number, so in test mode it is checked on the validation split
+first, and the test split is evaluated only if it passes.
 """
 
 from __future__ import annotations
@@ -107,6 +112,58 @@ def read_recorded_accuracy(checkpoint):
     return None
 
 
+def load_evaluation_split(data_root, split):
+    """The dataset to evaluate on, plus test provenance when it is the test split.
+
+    The official test batch comes from a separate module so that the
+    training/validation adapter never touches it.
+    """
+    if split == "test":
+        from datasets.official_test import OfficialCIFAR10Test
+
+        dataset = OfficialCIFAR10Test(data_root)
+        return dataset, dataset.provenance
+    return OfficialCIFAR10(data_root, split), None
+
+
+def verify_load_path_on_val(model, data_root, checkpoint, device,
+                            batch_size=256, num_workers=2):
+    """Reproduce the owner's recorded validation accuracy, or refuse.
+
+    Used before a test-split evaluation, where the evaluated split cannot
+    serve as the gate because no test accuracy was ever recorded. Returns
+    the measured validation accuracy record on success, None on failure.
+    """
+    recorded = read_recorded_accuracy(checkpoint)
+    val_loader = torch.utils.data.DataLoader(
+        OfficialCIFAR10(data_root, "val"), batch_size=batch_size,
+        shuffle=False, num_workers=num_workers)
+    clean = clean_accuracy(collect_predictions(model, val_loader, device=device))
+    print(f"Validation clean accuracy (load-path gate): {clean}")
+    if recorded is None:
+        print("  STOP: the checkpoint records no validation accuracy, so the "
+              "load path cannot be verified before touching the test split.")
+        return None
+    if clean.rate is None or abs(clean.rate - recorded) > 1e-4:
+        print(f"  MISMATCH: owner recorded {recorded:.4f}, we measure "
+              f"{clean.rate}. The test split will not be evaluated.")
+        return None
+    print(f"  Load path verified against the recorded {recorded:.4f}.")
+    return clean
+
+
+def manifest_split_file_hash(manifest):
+    """The split-file hash a patch manifest declares, across manifest layouts."""
+    if "dataset_provenance" in manifest:
+        return manifest["dataset_provenance"].get("split_file_sha256")
+    return manifest.get("data", {}).get("provenance", {}).get("split_file_sha256")
+
+
+def manifest_placement_policy(manifest):
+    placement = manifest.get("placement")
+    return placement.get("policy") if isinstance(placement, dict) else placement
+
+
 def sha256(path) -> str:
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
@@ -145,8 +202,9 @@ def parse_args(argv=None):
     parser.add_argument("--checkpoint", required=True)
     parser.add_argument("--data-root", default="data/cifar10-official")
     parser.add_argument("--artifact-dir", default=str(ARTIFACT_DIR))
-    parser.add_argument("--split", default="val", choices=["train", "val"],
-                        help="The official test split stays unused until final reporting.")
+    parser.add_argument("--split", default="val", choices=["train", "val", "test"],
+                        help="'test' is the official test batch, for final "
+                             "reporting only; it is gated on validation first.")
     parser.add_argument("--batch-size", type=int, default=256)
     parser.add_argument("--num-workers", type=int, default=2)
     parser.add_argument("--device", default=None, choices=["cpu", "cuda", "mps"])
@@ -173,7 +231,7 @@ def main(argv=None):
     # below, which reproduces a number the checkpoint's owner measured on
     # THEIR validation split and so tests the split itself.
     provenance = json.loads((Path(args.data_root) / "provenance.json").read_text())
-    expected_split = manifest["dataset_provenance"].get("split_file_sha256")
+    expected_split = manifest_split_file_hash(manifest)
     actual_split = sha256(Path(args.data_root) / "split_seed42.npz")
     split_bytes_match = expected_split == actual_split
     print(f"Split file bytes match the patch manifest: {split_bytes_match}")
@@ -188,11 +246,18 @@ def main(argv=None):
     print(f"Split CONTENT hash (portable, compare across machines): "
           f"{split_content_hash(args.data_root)}")
 
-    dataset = OfficialCIFAR10(args.data_root, args.split)
+    dataset, test_provenance = load_evaluation_split(args.data_root, args.split)
     loader = torch.utils.data.DataLoader(
         dataset, batch_size=args.batch_size, shuffle=False, num_workers=args.num_workers,
     )
     model = load_receiving_model(args.model, args.checkpoint, device)
+    validation_gate = None
+    if args.split == "test":
+        validation_gate = verify_load_path_on_val(
+            model, args.data_root, args.checkpoint, device,
+            args.batch_size, args.num_workers)
+        if validation_gate is None:
+            return 1
     is_source = args.model == "resnet"
     setting = "white-box (source model)" if is_source else "transfer"
     print(f"\nReceiving model: {args.model}  [{setting}]")
@@ -234,7 +299,9 @@ def main(argv=None):
             # A mismatch means we loaded or preprocessed their model wrongly,
             # and every ASR below would be measured on the wrong model.
             recorded = read_recorded_accuracy(args.checkpoint)
-            if recorded is None and not split_bytes_match:
+            if args.split == "test":
+                print("  (test split: the load path was verified on validation above)")
+            elif recorded is None and not split_bytes_match:
                 print(
                     "  STOP: the split file bytes do not match the manifest and "
                     "this checkpoint\n  records no accuracy, so there is no way "
@@ -242,7 +309,7 @@ def main(argv=None):
                     "split_seed42.npz, or use a checkpoint that records one."
                 )
                 return 1
-            if recorded is None:
+            elif recorded is None:
                 print("  (checkpoint records no accuracy; split bytes matched instead)")
             elif clean.rate is None or abs(clean.rate - recorded) > 1e-4:
                 print(
@@ -308,8 +375,15 @@ def main(argv=None):
             "split_content_sha256": split_content_hash(args.data_root),
             "dataset_provenance": provenance,
             "patch_manifest_optimization": manifest["optimization"],
-            "placement_policy": manifest["placement"]["policy"],
-            "official_test_evaluated": False,
+            "patch_seed": manifest["optimization"].get("seed"),
+            "artifact_dir": str(artifact_dir),
+            "patch_sha256": {str(entry["size"]): entry["sha256"] for entry, _ in entries},
+            "placement_policy": manifest_placement_policy(manifest),
+            "official_test_evaluated": args.split == "test",
+            "test_provenance": test_provenance,
+            "validation_load_path_gate": (None if validation_gate is None else {
+                "successes": validation_gate.successes,
+                "total": validation_gate.total, "rate": validation_gate.rate}),
             "results": results,
         }, indent=2))
         print(f"\nWrote {output}")
@@ -321,6 +395,8 @@ def main(argv=None):
             provenance={
                 "experiment": "untargeted_transfer",
                 "receiving_model": args.model,
+                "split": args.split,
+                "patch_seed": manifest["optimization"].get("seed"),
                 "checkpoint_sha256": sha256(args.checkpoint),
                 "split_content_sha256": split_content_hash(args.data_root),
                 "source_model": SOURCE_MODEL,

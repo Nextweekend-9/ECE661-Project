@@ -52,6 +52,8 @@ from scripts.transfer_eval import (
     load_receiving_model,
     read_recorded_accuracy,
     sha256,
+    load_evaluation_split,
+    verify_load_path_on_val,
 )
 
 ARTIFACT_DIR = Path("artifacts/resnet-targeted")
@@ -114,7 +116,9 @@ def parse_args(argv=None):
                         help="Target classes to evaluate; default all ten.")
     parser.add_argument("--sizes", type=int, nargs="+", default=None,
                         help="Patch sizes to evaluate; default all in the manifest.")
-    parser.add_argument("--split", default="val", choices=["train", "val"])
+    parser.add_argument("--split", default="val", choices=["train", "val", "test"],
+                        help="'test' is the official test batch, for final "
+                             "reporting only; it is gated on validation first.")
     parser.add_argument("--batch-size", type=int, default=256)
     parser.add_argument("--num-workers", type=int, default=2)
     parser.add_argument("--device", default=None, choices=["cpu", "cuda", "mps"])
@@ -142,11 +146,18 @@ def main(argv=None):
     print(f"Split CONTENT hash (portable, compare across machines): "
           f"{split_content_hash(args.data_root)}")
 
-    dataset = OfficialCIFAR10(args.data_root, args.split)
+    dataset, test_provenance = load_evaluation_split(args.data_root, args.split)
     loader = torch.utils.data.DataLoader(
         dataset, batch_size=args.batch_size, shuffle=False, num_workers=args.num_workers,
     )
     model = load_receiving_model(args.model, args.checkpoint, device)
+    validation_gate = None
+    if args.split == "test":
+        validation_gate = verify_load_path_on_val(
+            model, args.data_root, args.checkpoint, device,
+            args.batch_size, args.num_workers)
+        if validation_gate is None:
+            return 1
     is_source = args.model == "resnet"
     setting = "white-box (source model)" if is_source else "transfer"
     print(f"\nReceiving model: {args.model}  [{setting}]")
@@ -185,7 +196,9 @@ def main(argv=None):
             clean = clean_accuracy(learned)
             print(f"Clean accuracy: {clean}")
             recorded = read_recorded_accuracy(args.checkpoint)
-            if recorded is None:
+            if args.split == "test":
+                print("  (test split: the load path was verified on validation above)")
+            elif recorded is None:
                 print("  (checkpoint records no accuracy; load path unverified)")
             elif clean.rate is None or abs(clean.rate - recorded) > 1e-4:
                 print(
@@ -258,7 +271,15 @@ def main(argv=None):
             "patch_manifest_optimization": manifest["optimization"],
             "placement_policy": manifest["placement"],
             "asr_denominator": manifest["asr_denominator"],
-            "official_test_evaluated": False,
+            "patch_seed": manifest["optimization"].get("seed"),
+            "artifact_dir": str(artifact_dir),
+            "patch_sha256": {f"target-{entry['target_class']}-size-{entry['patch_size']}":
+                             entry["sha256"] for entry, _ in entries},
+            "official_test_evaluated": args.split == "test",
+            "test_provenance": test_provenance,
+            "validation_load_path_gate": (None if validation_gate is None else {
+                "successes": validation_gate.successes,
+                "total": validation_gate.total, "rate": validation_gate.rate}),
             "results": results,
         }, indent=2))
         print(f"\nWrote {output}")
@@ -270,6 +291,8 @@ def main(argv=None):
             provenance={
                 "experiment": "targeted_transfer",
                 "receiving_model": args.model,
+                "split": args.split,
+                "patch_seed": manifest["optimization"].get("seed"),
                 "checkpoint_sha256": sha256(args.checkpoint),
                 "split_content_sha256": split_content_hash(args.data_root),
                 "source_model": manifest["source_model"],

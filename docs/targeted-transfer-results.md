@@ -42,7 +42,8 @@ tables and limitations.
   recorded in each result file. Patches were optimized on the 45,000-image
   training split and only evaluated here, so the validation images are held
   out from patch optimization; the validation split's role is design
-  selection, and the test split remains for final evaluation.
+  selection. **The final test-split evaluation, over three patch seeds, is
+  in `results-summary.md` section 5 and `final_results/transfer/`.**
 
 Both runs passed the load-path gate: measured clean accuracy reproduced the
 value each checkpoint's owner recorded (DenseNet 0.9492, VGG 0.9398) exactly.

@@ -4,7 +4,7 @@
 - Implement and evaluate universal adversarial patches on CIFAR-10 for ECE661 Fall 2026, Group 9.
 - Official course documents in `docs/` are authoritative. Follow `docs/group9-submitted-proposal.pdf` as the implementation plan; flag conflicts and unresolved choices.
 - Part A: ResNet baseline, untargeted universal optimization, 3x3/5x5/7x7/16x16 size experiments, random-patch controls, and size analysis.
-- Coordinate targeted attacks with Felix Xu and transfer/placement evaluation with Han Tang. Do not expand the research scope without approval.
+- Coordinate VGG targeted attacks, consolidated results, final-results audit, and publication figures with Felix Xu; ResNet targeted and untargeted experiments with Yirong Xu; and transfer, DenseNet, and placement experiments with Han Tang. Do not expand the research scope without approval.
 
 ## Communication
 - Communicate with the user primarily in Simplified Chinese, retaining English technical terminology, commands, and API names when appropriate.
@@ -17,7 +17,9 @@
 - Keep changes focused. Report validation performed and material limitations.
 - Ask before dependency/environment changes, long experiments, destructive actions, or external publication unless already authorized.
 - Do not commit, push, or merge without explicit authorization.
-- Record AI assistance and human verification for the mandatory report disclosure section.
+- Maintain a centralized record of AI assistance in `docs/AI_DISCLOSURE.md`.
+- Record verification methods, completed human reviews, and unresolved limitations accurately.
+- Avoid duplicating AI assistance statements across generated experiment artifacts.
 
 ## Portable implementation and experiments
 - Use Python 3.11 with independently managed, platform-appropriate PyTorch/Torchvision installations.

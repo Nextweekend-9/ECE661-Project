@@ -245,11 +245,14 @@ def csv_text(rows, fields):
     return f.getvalue()
 
 
-def generate(root=ROOT):
+def generate(root=ROOT, review=None):
     rows, hashes = load_rows(root)
     attack, placement = summarize(rows)
     report_comparison = compare_reports(root, attack, placement)
-    summary = {"generator": "scripts.consolidate_final_results", "scope": "Official CIFAR-10 test only", "input_csv_sha256": hashes, "source_test_record_counts": dict(Counter(r["experiment"] for r in rows)), "test_records": len(rows), "attack_summary": attack, "placement_summary": placement, "report_comparison": report_comparison, "ai_assistance": "Codex assisted implementation and automated verification; human verification is pending."}
+    summary = {"generator": "scripts.consolidate_final_results", "scope": "Official CIFAR-10 test only", "input_csv_sha256": hashes, "source_test_record_counts": dict(Counter(r["experiment"] for r in rows)), "test_records": len(rows), "attack_summary": attack, "placement_summary": placement, "report_comparison": report_comparison}
+    content_hash = hashlib.sha256(json.dumps(summary, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")).hexdigest()
+    if review is not None and review.get("content_sha256") == content_hash:
+        summary["human_review"] = review
     return {"all_test_results.csv": csv_text(rows, ROW_FIELDS), "attack_summary.csv": csv_text(attack, SUMMARY_FIELDS), "placement_summary.csv": csv_text(placement, SUMMARY_FIELDS), "summary.json": json.dumps(summary, indent=2, ensure_ascii=True) + "\n"}
 
 
@@ -263,13 +266,14 @@ def main():
     for source in SOURCES.values():
         source_dir = (ROOT / source).parent.resolve()
         require(output != source_dir and source_dir not in output.parents, "Output must not be inside an original experiment directory")
-    products = generate()
-    existing = [output / name for name in products if (output / name).exists()]
+    existing = [output / name for name in ("all_test_results.csv", "attack_summary.csv", "placement_summary.csv", "summary.json") if (output / name).exists()]
+    previous = {}
     if existing:
         marker = output / "summary.json"
         require(marker.exists(), "Refusing to overwrite files without a consolidated summary")
         previous = json.loads(marker.read_text(encoding="utf-8"))
         require(previous.get("generator") == "scripts.consolidate_final_results" or (previous.get("scope") == "Official CIFAR-10 test only" and "input_csv_sha256" in previous), "Refusing to overwrite unrecognized output")
+    products = generate(review=previous.get("human_review"))
     output.mkdir(parents=True, exist_ok=True)
     for name, content in products.items():
         (output / name).write_text(content, encoding="utf-8", newline="")

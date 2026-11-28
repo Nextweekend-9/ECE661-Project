@@ -65,10 +65,8 @@ count-derived rates within the source's printed precision, receiver-specific
 clean and targeted denominators, and the placement shared-control pairing.
 It compares displayed values from the six `final_test_summary.md` files at
 their printed precision; the check count and any discrepancies are in
-`summary.json`. `docs/results-summary.md` includes older validation material;
-its final-test section supersedes those validation results. The late claim in
-that document that all transfer results have only one seed is stale relative
-to its own final-test section and the three-seed test files.
+`summary.json`. `docs/results-summary.md` distinguishes historical validation
+material from the three-seed transfer results on the final test split.
 
 Reproduce from the repository root with Python 3.11:
 
@@ -86,8 +84,14 @@ supported. Test data were used for final evaluation, not tuning. Seed
 variability is limited to the observed seeds, and class SD is not seed
 uncertainty.
 
-AI assistance: Codex assisted with the consolidation script, documentation,
-and automated tests. Human verification is pending.
+Owner review: Felix Xu confirmed review of the 464 consolidated records and
+36 statistical summaries. The review was recorded on 2026-11-27 and was based
+on AI-assisted code review, numerical verification, automated test evidence,
+and owner confirmation. It was not an independent rerun of all experiments or
+a line-by-line code review, and does not replace other owners' verification.
+The review in `summary.json` is bound to a hash of the statistical content
+and source CSV hashes. New outputs do not automatically inherit the review.
+See [AI disclosure](../../docs/AI_DISCLOSURE.md).
 
 Automated verification performed for this consolidation on 2026-11-27: the
 13 tests in `tests/test_consolidate_final_results.py` passed, including two

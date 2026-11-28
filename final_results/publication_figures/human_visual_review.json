@@ -1,9 +1,8 @@
 {
   "status": "COMPLETED",
   "date": "2026-11-27",
-  "source": "User statement in this conversation",
   "scope": "Visual review of Figures 1-10 within the separately stated scopes for Figures 1-9 and Figure 10.",
-  "exclusions": "The visual reviews do not constitute full human scientific verification or verification of experimental data, code, scientific conclusions, or original figures.",
+  "exclusions": "Visual review alone does not establish scientific verification of experimental data, code, conclusions, or original figures; the separately scoped responsible scientific review is recorded below.",
   "reviewed_output_sha256": {
     "figure_01_resnet_untargeted.png": "d9958fbf7ccecd424d0e2b7214c04f009b3e0fe69bc8dea988b501fcd3e2ebf8",
     "figure_01_resnet_untargeted.pdf": "79e7f53a7908d6ab5b7a1d7893dbd20b8154b774b17ee24564ce58476a84e5a3",
@@ -30,7 +29,16 @@
   "figure_10_review": {
     "status": "COMPLETED",
     "date": "2026-11-27",
-    "source": "User statement in this conversation",
-    "scope": "Visual review of Figure 10 layout, image content, labels, presentation of success and failure cases, and readability."
+    "scope": "Visual review of Figure 10 layout, image content, labels, presentation of success and failure cases, and readability.",
+    "reviewer": "Felix Xu"
+  },
+  "reviewer": "Felix Xu",
+  "responsible_scientific_review": {
+    "status": "COMPLETED",
+    "reviewer": "Felix Xu",
+    "date": "Not recorded",
+    "scope": "Scientific conclusions and limitations of the final results audit; scientific meaning and captions of Publication Figures 1-10.",
+    "basis": "AI-assisted code review, numerical verification, automated test evidence, and responsible reviewer confirmation.",
+    "limitations": "Not an independent rerun of all experiments or a line-by-line code review; the original figure audit and teammate verification statuses remain unchanged."
   }
 }

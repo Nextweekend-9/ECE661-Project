@@ -56,7 +56,10 @@ def test_report_comparison_and_conclusions_are_evidence_backed(report):
     assert report["report_comparison"]["mismatches"]==[]
     assert len(report["conclusion_evidence"]["vgg_untargeted_transfer_7x7_seed_gap_pp"])==3
     assert all(x["count"] in (24,240) for x in report["conclusion_evidence"]["test_minus_validation_gap_pp"].values())
-    assert "human scientific verification is pending" in report["ai_assistance"].lower()
+    assert "ai_assistance" not in report
+    record=json.loads((audit.ROOT/"final_results/audit/audit_results.json").read_text(encoding="utf-8"))
+    assert record["responsible_scientific_review"]["status"]=="COMPLETED"
+    assert record["responsible_scientific_review"]["reviewer"]=="Felix Xu"
 
 
 def test_audit_does_not_change_original_files():

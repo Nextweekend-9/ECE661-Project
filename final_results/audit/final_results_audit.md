@@ -1,6 +1,6 @@
 # Final-test audit
 
-The user visually reviewed publication Figures 1-9 on 2026-11-27 for layout, clarity, readability and visual presentation. Figure 10 was visually reviewed on 2026-11-27 for layout, image content, labels, the presentation of success and failure cases, and readability. These reviews do not constitute full human scientific verification or verification of experimental data, code, scientific conclusions, or original figures.
+Felix Xu completed visual review of publication Figures 1-9 on 2026-11-27 and Figure 10 on 2026-11-27; scopes and file hashes are in the visual review ledger. Felix Xu also confirmed a separate responsible review of audit conclusions and limitations and the scientific meaning and captions of Figures 1-10, based on AI-assisted code review, numerical checks and automated test evidence. This is not an independent rerun of all experiments or a line-by-line code review. Teammate-owned verification and the original figure statuses remain as recorded.
 
 Existing figures: 21; PASS 7, FAIL 1, NOT VERIFIED 13.
 
@@ -47,8 +47,8 @@ Existing figures: 21; PASS 7, FAIL 1, NOT VERIFIED 13.
 - NOT VERIFIED: `final_results/resnet/targeted/targeted_attack_examples.png` predictions: The original ResNet classifier checkpoint with the recorded SHA-256 is unavailable.
 - PASS: `final_results/vgg/targeted/targeted_attack_examples.png` predictions: Original classifier sample-only inference and recorded logits were checked against the original figure; see attack_examples_verification.json.
 - Sample-only evidence is in `attack_examples_verification.json`; no full-test inference was performed.
-- The transfer single-seed claim outside section 5 of `docs/results-summary.md` is stale for final test. Sections 1-4 report validation results; section 5 reports the three-seed final test.
-- The historical validation prose describes targeted attacks as harder on average than untargeted attacks. Those raw ASRs have different success conditions and eligible sets; the text also discusses a separate same-image any-error comparison, which must not be confused with the raw-ASR claim.
+- The earlier audit found a stale single-seed final-test statement. `docs/results-summary.md` now distinguishes historical validation and the three-seed final test; the earlier finding is retained in the JSON history.
+- The earlier audit found historical validation prose describing targeted attacks as harder on average than untargeted attacks; the updated summary distinguishes the metrics. Those raw ASRs have different success conditions and eligible sets; the text also discusses a separate same-image any-error comparison, which must not be confused with the raw-ASR claim.
 - PASS: the aggregate size trend, matched controls and 16x16 untargeted source/receiver ordering in the final-test summaries agree with count-derived data. These observations do not imply monotonicity in every target or a causal mechanism.
 - PASS: VGG 7x7 untargeted-transfer per-seed gaps are [8.899171419347896, 4.756268158829227, 0.6456472613795332]; the seed dependence described in the final-test report is visible in the data.
 - PASS: placement seed-gap spreads by size, arm and position are recorded as `{'7_fixed_bottom_right_fixed_bottom_right': 3.280254777070063, '7_fixed_bottom_right_held_out_top_left': 0.9660297239915079, '7_random_bottom_right_training_region_fixed_bottom_right': 0.6050955414012742, '7_random_bottom_right_training_region_held_out_top_left': 4.479830148619957, '16_fixed_bottom_right_fixed_bottom_right': 5.297239915074314, '16_fixed_bottom_right_held_out_top_left': 28.067940552016978, '16_random_bottom_right_training_region_fixed_bottom_right': 4.171974522292999, '16_random_bottom_right_training_region_held_out_top_left': 3.5138004246284424}`. Three observed seeds describe variability, not a significance test.
@@ -56,4 +56,4 @@ Existing figures: 21; PASS 7, FAIL 1, NOT VERIFIED 13.
 - PASS: receiver clean-correct mask overlap on the official test set is `{'densenet_clean_correct': 9420, 'vgg_clean_correct': 9293, 'both_clean_correct': 9061, 'densenet_only': 359, 'vgg_only': 232}`; the receiver subsets are not identical. Targeted and untargeted ASR also use different success criteria and denominators. Digital one-model placement experiments do not establish physical robustness.
 - Class SD, seed SD and seed ranges are distinct. VGG targeted has repeated seeds only for airplane at 7x7 and 16x16; no full-size three-seed uncertainty is justified.
 
-AI assistance: Codex assisted this audit and figure generation. Human scientific verification remains pending.
+AI assistance is documented in `docs/AI_DISCLOSURE.md`.

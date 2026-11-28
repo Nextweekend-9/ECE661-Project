@@ -156,6 +156,30 @@ def test_csv_json_consistency_and_source_counts():
     assert summary["source_test_record_counts"] == c.EXPECTED_COUNTS
 
 
+def test_owner_review_is_bound_to_exact_statistical_content():
+    stored = json.loads((c.ROOT / "final_results/consolidated/summary.json").read_text(encoding="utf-8"))
+    review = stored["human_review"]
+    assert review["reviewer"] == "Felix Xu" and review["status"] == "COMPLETED"
+    assert json.loads(c.generate(review=review)["summary.json"]) == stored
+    assert "human_review" not in json.loads(c.generate()["summary.json"])
+    changed = dict(review, content_sha256="0" * 64)
+    assert "human_review" not in json.loads(c.generate(review=changed)["summary.json"])
+
+
+def test_existing_review_survives_regeneration_but_new_output_is_unreviewed(work_dir):
+    products = c.generate()
+    for name, content in products.items():
+        (work_dir / name).write_text(content, encoding="utf-8", newline="")
+    summary_path = work_dir / "summary.json"
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    assert "human_review" not in summary
+    stored = json.loads((c.ROOT / "final_results/consolidated/summary.json").read_text(encoding="utf-8"))
+    summary["human_review"] = stored["human_review"]
+    summary_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8", newline="")
+    subprocess.run([sys.executable, "-m", "scripts.consolidate_final_results", "--output", str(work_dir)], cwd=c.ROOT, check=True, capture_output=True, text=True)
+    assert json.loads(summary_path.read_text(encoding="utf-8"))["human_review"] == stored["human_review"]
+
+
 def test_all_six_reports_checked_and_reported(aggregates):
     result = c.compare_reports(c.ROOT, *aggregates)
     assert result["displayed_values_checked"] == 108

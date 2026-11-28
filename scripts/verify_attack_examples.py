@@ -115,7 +115,7 @@ def verify(root=ROOT,device="cpu",resnet_checkpoint=None):
         case["samples"]=classify_samples(model,torch.device(device),images,labels,patch,spec)
         case["status"]="PASS" if all(r["matches_original_figure"] for r in case["samples"]) else "FAIL"
         records.append(case)
-    return {"dataset":{"split":"official CIFAR-10 test batch in original order","archive_path":ARCHIVE,"archive_sha256":ARCHIVE_SHA,"test_batch_md5":TEST_MD5,"preprocessing":"CHW uint8 converted to float32 divided by 255; model internal normalization; no augmentation","placement":"fixed bottom-right, applied before model normalization"},"cases":records,"distinct_images_inferred":len({r["test_index"] for c in records for r in c["samples"]}),"sample_patch_evaluations":sum(len(c["samples"]) for c in records),"device":str(device),"torch":str(torch.__version__),"torchvision":str(torchvision.__version__),"ai_assistance":"Codex executed the requested sample-only verification; model outputs and human review are recorded separately."}
+    return {"dataset":{"split":"official CIFAR-10 test batch in original order","archive_path":ARCHIVE,"archive_sha256":ARCHIVE_SHA,"test_batch_md5":TEST_MD5,"preprocessing":"CHW uint8 converted to float32 divided by 255; model internal normalization; no augmentation","placement":"fixed bottom-right, applied before model normalization"},"cases":records,"distinct_images_inferred":len({r["test_index"] for c in records for r in c["samples"]}),"sample_patch_evaluations":sum(len(c["samples"]) for c in records),"device":str(device),"torch":str(torch.__version__),"torchvision":str(torchvision.__version__)}
 
 
 def main():

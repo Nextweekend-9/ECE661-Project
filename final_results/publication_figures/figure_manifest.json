@@ -21,10 +21,11 @@
       "aggregation": "Equal seed means within target followed by equal target means for targeted; equal seed means for untargeted; paired positions for placement.",
       "units": "percent ASR and/or percentage-point gap, as labeled",
       "uncertainty": "Seed min-max bands",
-      "verification": "Automated count/source and plotting-data checks; user visual review completed for layout and readability only. Human scientific verification is pending.",
+      "verification": "Automated count/source and plotting-data checks; Felix Xu completed visual and separately scoped scientific review. See the review ledger for scope and limitations.",
       "caption": "ResNet-18 untargeted white-box learned and matched random ASR on the official test set. Points are means of seeds 42, 43 and 44; bands show the seed minimum to maximum.",
       "human_visual_review": {
         "status": "COMPLETED",
+        "reviewer": "Felix Xu",
         "date": "2026-11-27",
         "scope": "Visual review of Figures 1-9 layout, clarity, readability and visual presentation only."
       }
@@ -46,10 +47,11 @@
       "aggregation": "Equal seed means within target followed by equal target means for targeted; equal seed means for untargeted; paired positions for placement.",
       "units": "percent ASR and/or percentage-point gap, as labeled",
       "uncertainty": "No error bars",
-      "verification": "Automated count/source and plotting-data checks; user visual review completed for layout and readability only. Human scientific verification is pending.",
+      "verification": "Automated count/source and plotting-data checks; Felix Xu completed visual and separately scoped scientific review. See the review ledger for scope and limitations.",
       "caption": "Targeted white-box learned and matched random ASR. Each target is averaged over its available seeds, then the ten target means are equally weighted. VGG has three seeds only for airplane at 7x7 and 16x16. No error bars are shown.",
       "human_visual_review": {
         "status": "COMPLETED",
+        "reviewer": "Felix Xu",
         "date": "2026-11-27",
         "scope": "Visual review of Figures 1-9 layout, clarity, readability and visual presentation only."
       }
@@ -71,10 +73,11 @@
       "aggregation": "Equal seed means within target followed by equal target means for targeted; equal seed means for untargeted; paired positions for placement.",
       "units": "percent ASR and/or percentage-point gap, as labeled",
       "uncertainty": "No error bars",
-      "verification": "Automated count/source and plotting-data checks; user visual review completed for layout and readability only. Human scientific verification is pending.",
+      "verification": "Automated count/source and plotting-data checks; Felix Xu completed visual and separately scoped scientific review. See the review ledger for scope and limitations.",
       "caption": "Targeted white-box learned ASR by target and patch size. Each cell averages the available seeds for that class and size; the common color scale is 0 to 100%.",
       "human_visual_review": {
         "status": "COMPLETED",
+        "reviewer": "Felix Xu",
         "date": "2026-11-27",
         "scope": "Visual review of Figures 1-9 layout, clarity, readability and visual presentation only."
       }
@@ -96,10 +99,11 @@
       "aggregation": "Equal seed means within target followed by equal target means for targeted; equal seed means for untargeted; paired positions for placement.",
       "units": "percent ASR and/or percentage-point gap, as labeled",
       "uncertainty": "No error bars",
-      "verification": "Automated count/source and plotting-data checks; user visual review completed for layout and readability only. Human scientific verification is pending.",
+      "verification": "Automated count/source and plotting-data checks; Felix Xu completed visual and separately scoped scientific review. See the review ledger for scope and limitations.",
       "caption": "Targeted white-box learned minus random gap by target and patch size. Cells are means over available seeds; the common diverging scale is -100 to +100 percentage points.",
       "human_visual_review": {
         "status": "COMPLETED",
+        "reviewer": "Felix Xu",
         "date": "2026-11-27",
         "scope": "Visual review of Figures 1-9 layout, clarity, readability and visual presentation only."
       }
@@ -121,10 +125,11 @@
       "aggregation": "Equal seed means within target followed by equal target means for targeted; equal seed means for untargeted; paired positions for placement.",
       "units": "percent ASR and/or percentage-point gap, as labeled",
       "uncertainty": "Seed min-max bands",
-      "verification": "Automated count/source and plotting-data checks; user visual review completed for layout and readability only. Human scientific verification is pending.",
+      "verification": "Automated count/source and plotting-data checks; Felix Xu completed visual and separately scoped scientific review. See the review ledger for scope and limitations.",
       "caption": "Untargeted learned and random ASR for the ResNet source and the two receivers. Points are seed means; shaded bands show the seed minimum to maximum. Each receiver uses its own clean-correct test images.",
       "human_visual_review": {
         "status": "COMPLETED",
+        "reviewer": "Felix Xu",
         "date": "2026-11-27",
         "scope": "Visual review of Figures 1-9 layout, clarity, readability and visual presentation only."
       }
@@ -146,10 +151,11 @@
       "aggregation": "Equal seed means within target followed by equal target means for targeted; equal seed means for untargeted; paired positions for placement.",
       "units": "percent ASR and/or percentage-point gap, as labeled",
       "uncertainty": "No error bars",
-      "verification": "Automated count/source and plotting-data checks; user visual review completed for layout and readability only. Human scientific verification is pending.",
+      "verification": "Automated count/source and plotting-data checks; Felix Xu completed visual and separately scoped scientific review. See the review ledger for scope and limitations.",
       "caption": "Targeted learned and random ASR for the ResNet source and the two receivers. Each point gives equal weight to the ten target-class seed means. No uncertainty bars are shown; receiver-specific eligible subsets differ.",
       "human_visual_review": {
         "status": "COMPLETED",
+        "reviewer": "Felix Xu",
         "date": "2026-11-27",
         "scope": "Visual review of Figures 1-9 layout, clarity, readability and visual presentation only."
       }
@@ -171,10 +177,11 @@
       "aggregation": "Equal seed means within target followed by equal target means for targeted; equal seed means for untargeted; paired positions for placement.",
       "units": "percent ASR and/or percentage-point gap, as labeled",
       "uncertainty": "No error bars",
-      "verification": "Automated count/source and plotting-data checks; user visual review completed for layout and readability only. Human scientific verification is pending.",
+      "verification": "Automated count/source and plotting-data checks; Felix Xu completed visual and separately scoped scientific review. See the review ledger for scope and limitations.",
       "caption": "Targeted transfer learned minus random gap by receiving model, target, and patch size. Cells average seeds 42, 43 and 44. The diverging scale is -100 to +100 percentage points, shared with the white-box gap heatmap.",
       "human_visual_review": {
         "status": "COMPLETED",
+        "reviewer": "Felix Xu",
         "date": "2026-11-27",
         "scope": "Visual review of Figures 1-9 layout, clarity, readability and visual presentation only."
       }
@@ -196,10 +203,11 @@
       "aggregation": "Equal seed means within target followed by equal target means for targeted; equal seed means for untargeted; paired positions for placement.",
       "units": "percent ASR and/or percentage-point gap, as labeled",
       "uncertainty": "Seed min-max lines and individual seed markers",
-      "verification": "Automated count/source and plotting-data checks; user visual review completed for layout and readability only. Human scientific verification is pending.",
+      "verification": "Automated count/source and plotting-data checks; Felix Xu completed visual and separately scoped scientific review. See the review ledger for scope and limitations.",
       "caption": "DenseNet placement extension. Bars give the seed-mean learned minus shared-control gap for each training arm and test position; lines span the seed minimum to maximum and markers show the three individual seeds. The random arm trains in the bottom-right square and held-out evaluation uses the top-left block.",
       "human_visual_review": {
         "status": "COMPLETED",
+        "reviewer": "Felix Xu",
         "date": "2026-11-27",
         "scope": "Visual review of Figures 1-9 layout, clarity, readability and visual presentation only."
       }
@@ -277,10 +285,11 @@
       "aggregation": "Equal seed means within target followed by equal target means for targeted; equal seed means for untargeted; paired positions for placement.",
       "units": "percent ASR and/or percentage-point gap, as labeled",
       "uncertainty": "No error bars",
-      "verification": "Automated count/source and plotting-data checks; user visual review completed for layout and readability only. Human scientific verification is pending.",
+      "verification": "Automated count/source and plotting-data checks; Felix Xu completed visual and separately scoped scientific review. See the review ledger for scope and limitations.",
       "caption": "Matched validation and test configurations. Left panels show learned ASR; right panels show learned minus random gap. ResNet white-box validation controls come from the original validation artifacts. Each marker represents one configuration, not an independent test image.",
       "human_visual_review": {
         "status": "COMPLETED",
+        "reviewer": "Felix Xu",
         "date": "2026-11-27",
         "scope": "Visual review of Figures 1-9 layout, clarity, readability and visual presentation only."
       }
@@ -306,12 +315,12 @@
       "aggregation": "None; the same previously displayed success and failure are shown.",
       "units": "CIFAR-10 RGB pixel values, unchanged",
       "uncertainty": "No statistical uncertainty shown",
-      "verification": "Sample-only original-model inference and input hashes verified for VGG; user visual review completed for the stated visual scope. Human scientific verification is pending.",
+      "verification": "Sample-only original-model inference and input hashes verified for VGG; Felix Xu completed visual and separately scoped scientific review. See the review ledger for scope and limitations.",
       "human_visual_review": {
         "status": "COMPLETED",
         "date": "2026-11-27",
-        "source": "User statement in this conversation",
-        "scope": "Visual review of Figure 10 layout, image content, labels, presentation of success and failure cases, and readability."
+        "scope": "Visual review of Figure 10 layout, image content, labels, presentation of success and failure cases, and readability.",
+        "reviewer": "Felix Xu"
       },
       "caption": "Verified original VGG16-BN targeted examples on the official CIFAR-10 test set: index 342 is the original successful example and index 0 is the original failed example. Both use the seed-42 3x3 patch at the bottom-right corner, with airplane as the target. Original images and patch pixel values are unchanged. ResNet examples are excluded because their original classifier checkpoint is unavailable. These examples are illustrative, not representative frequencies.",
       "example_indices": [
@@ -328,19 +337,65 @@
     }
   ],
   "skipped": [],
-  "ai_assistance": "Codex generated candidate figures and automated checks. User visual review covers Figures 1-10 within the stated visual scopes; human scientific verification is pending.",
   "human_visual_review": {
     "status": "COMPLETED",
+    "reviewer": "Felix Xu",
     "date": "2026-11-27",
     "scope": "Visual review of Figures 1-10 within the separately stated scopes for Figures 1-9 and Figure 10.",
-    "exclusions": "The visual reviews do not constitute full human scientific verification or verification of experimental data, code, scientific conclusions, or original figures.",
+    "exclusions": "Visual review alone does not establish scientific verification of experimental data, code, conclusions, or original figures; the separately scoped responsible scientific review is recorded below.",
     "figure_10_review": {
       "status": "COMPLETED",
       "date": "2026-11-27",
-      "source": "User statement in this conversation",
-      "scope": "Visual review of Figure 10 layout, image content, labels, presentation of success and failure cases, and readability."
+      "scope": "Visual review of Figure 10 layout, image content, labels, presentation of success and failure cases, and readability.",
+      "reviewer": "Felix Xu"
     },
     "ledger": "human_visual_review.json"
   },
-  "metadata_generator_sha256": "d3a1678ba477eda412355e0aac0fa7713490d4384c9e30964eb45deb9aa81792"
+  "metadata_generator_sha256": "d46c3dc7e229e6de570f9128a5cf4e22f10cff45dcfa98e55e0c4346b3483e52",
+  "metadata_input_revisions": [
+    {
+      "path": "final_results/consolidated/summary.json",
+      "original_sha256": "72ec06b0d934c0885db0b9aa889193a45716c21a6bb6691cddd46dd6ccbaa598",
+      "current_sha256": "f231f714ef3989d18a1d90b0f7fc32d639642a063db89d2a80d8a2637933a9ef",
+      "reason": "Review and AI-disclosure metadata only; underlying numerical values, predictions and original generation provenance are unchanged.",
+      "unchanged_content_sha256": "fc1dadf1defdbde49e9973d1b7a5739fe048a0a33ab765d1f3ea5f23f805814e",
+      "excluded_metadata_fields": [
+        "ai_assistance",
+        "human_review"
+      ],
+      "content_hash_method": "SHA-256 of canonical sorted-key compact JSON after removing only the listed metadata fields."
+    },
+    {
+      "path": "final_results/audit/attack_examples_verification.json",
+      "original_sha256": "6b037c1b7b8e6eba3066fb8d5977534852d315800999506c5e0759d32c9410b3",
+      "current_sha256": "6162ac424273f9d0cf803c3458a66b0ad4dfa7fd25b3d9e1320695eea544dd36",
+      "reason": "Review and AI-disclosure metadata only; underlying numerical values, predictions and original generation provenance are unchanged.",
+      "unchanged_content_sha256": "76e5a48d2668e3e33554184ccabd7b83358f7f5bca58e6d2e280cd74b5a8f4ca",
+      "excluded_metadata_fields": [
+        "ai_assistance"
+      ],
+      "content_hash_method": "SHA-256 of canonical sorted-key compact JSON after removing only the listed metadata fields."
+    },
+    {
+      "path": "final_results/vgg/targeted/evaluation_manifest.json",
+      "original_sha256": "99082b7527fbff95216dc31f56de55f650f3a8017f21983ef0a7eb9c21565075",
+      "current_sha256": "5abf5ce7d370603f1e0d463a130f1072d38acfe3d3523a590df64bdcc3db2b1d",
+      "reason": "Review and AI-disclosure metadata only; underlying numerical values, predictions and original generation provenance are unchanged.",
+      "unchanged_content_sha256": "8c29e0347ce1498a218c6883c63673d9847cb66f8ea8b8a70097d8c1d058c063",
+      "excluded_metadata_fields": [
+        "ai_assistance",
+        "human_verification",
+        "automated_verification.human_verification"
+      ],
+      "content_hash_method": "SHA-256 of canonical sorted-key compact JSON after removing only the listed metadata fields."
+    }
+  ],
+  "responsible_scientific_review": {
+    "status": "COMPLETED",
+    "reviewer": "Felix Xu",
+    "date": "Not recorded",
+    "scope": "Scientific conclusions and limitations of the final results audit; scientific meaning and captions of Publication Figures 1-10.",
+    "basis": "AI-assisted code review, numerical verification, automated test evidence, and responsible reviewer confirmation.",
+    "limitations": "Not an independent rerun of all experiments or a line-by-line code review; the original figure audit and teammate verification statuses remain unchanged."
+  }
 }

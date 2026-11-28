@@ -185,10 +185,40 @@ def input_paths(name,root=ROOT):
 
 
 
+METADATA_EXCLUSIONS = {
+    "final_results/consolidated/summary.json": (("ai_assistance",), ("human_review",)),
+    "final_results/vgg/targeted/evaluation_manifest.json": (("ai_assistance",), ("human_verification",), ("automated_verification", "human_verification")),
+    "final_results/audit/attack_examples_verification.json": (("ai_assistance",),),
+}
+
+
+def semantic_input_sha256(name, path):
+    """Hash JSON content after removing only explicitly allowed metadata fields."""
+    value=json.loads(Path(path).read_text(encoding="utf-8"))
+    for fields in METADATA_EXCLUSIONS[name]:
+        node=value
+        for key in fields[:-1]:
+            node=node.get(key, {})
+        node.pop(fields[-1], None)
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def accepted_input_revision(manifest, name, original, current, root=ROOT):
+    """Accept only explicitly recorded metadata-only revisions of original inputs."""
+    if original == current:
+        return True
+    if name not in METADATA_EXCLUSIONS:
+        return False
+    return any(item["path"] == name and item["original_sha256"] == original
+               and item["current_sha256"] == current
+               and item.get("unchanged_content_sha256") == semantic_input_sha256(name, root/name)
+               for item in manifest.get("metadata_input_revisions", []))
+
+
 def preserve_reviewed(output, data_hash, sources, root=ROOT):
     """Keep the exact user-reviewed files and carry their narrowly scoped review."""
     ledger=json.loads((output/"human_visual_review.json").read_text(encoding="utf-8"))
-    if ledger.get("status")!="COMPLETED" or ledger.get("date")!="2026-11-27":raise ValueError("Invalid visual review ledger")
+    if ledger.get("status")!="COMPLETED" or ledger.get("date")!="2026-11-27" or ledger.get("reviewer")!="Felix Xu":raise ValueError("Invalid visual review ledger")
     recorded=ledger["reviewed_output_sha256"]
     expected_names={f"{name}.{ext}" for name in (*FIGURES,"figure_10_patch_examples") for ext in ("png","pdf")}
     if set(recorded)!=expected_names:raise ValueError("Visual review ledger does not cover Figures 1-10")
@@ -202,25 +232,26 @@ def preserve_reviewed(output, data_hash, sources, root=ROOT):
     if not set(FIGURES).issubset(previous):raise ValueError("Reviewed figure metadata missing")
     for name in FIGURES:
         entry=previous[name]
-        if entry["input_sha256"]!=sources[name] or entry["output_sha256"]!={f:recorded[f] for f in entry["files"]}:raise ValueError(f"Reviewed figure provenance changed: {name}")
-        entry["human_visual_review"]={"status":"COMPLETED","date":ledger["date"],"scope":ledger["figures_1_9_scope"]}
-        entry["verification"]="Automated count/source and plotting-data checks; user visual review completed for layout and readability only. Human scientific verification is pending."
+        if set(entry["input_sha256"])!=set(sources[name]) or any(not accepted_input_revision(manifest, path, old, sources[name][path], root) for path,old in entry["input_sha256"].items()) or entry["output_sha256"]!={f:recorded[f] for f in entry["files"]}:raise ValueError(f"Reviewed figure provenance changed: {name}")
+        entry["human_visual_review"]={"status":"COMPLETED","reviewer":ledger["reviewer"],"date":ledger["date"],"scope":ledger["figures_1_9_scope"]}
+        entry["verification"]="Automated count/source and plotting-data checks; Felix Xu completed visual and separately scoped scientific review. See the review ledger for scope and limitations."
     extra=previous.get("figure_10_patch_examples")
     if not extra or set(extra["files"])!={"figure_10_patch_examples.png","figure_10_patch_examples.pdf"} or extra["output_sha256"]!={f:recorded[f] for f in extra["files"]}:raise ValueError("Reviewed Figure 10 metadata changed")
     for name,digest in extra["input_sha256"].items():
-        if hashlib.sha256((root/name).read_bytes()).hexdigest()!=digest:raise ValueError(f"Figure 10 input changed: {name}")
+        if not accepted_input_revision(manifest, name, digest, hashlib.sha256((root/name).read_bytes()).hexdigest(), root):raise ValueError(f"Figure 10 input changed: {name}")
     extra["human_visual_review"]=figure10_review.copy()
-    extra["verification"]="Sample-only original-model inference and input hashes verified for VGG; user visual review completed for the stated visual scope. Human scientific verification is pending."
-    manifest["human_visual_review"]={"status":"COMPLETED","date":ledger["date"],"scope":ledger["scope"],"exclusions":ledger["exclusions"],"figure_10_review":figure10_review,"ledger":"human_visual_review.json"}
+    extra["verification"]="Sample-only original-model inference and input hashes verified for VGG; Felix Xu completed visual and separately scoped scientific review. See the review ledger for scope and limitations."
+    manifest["human_visual_review"]={"status":"COMPLETED","reviewer":ledger["reviewer"],"date":ledger["date"],"scope":ledger["scope"],"exclusions":ledger["exclusions"],"figure_10_review":figure10_review,"ledger":"human_visual_review.json"}
+    manifest["responsible_scientific_review"]=ledger["responsible_scientific_review"]
     manifest["metadata_generator_sha256"]=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
-    manifest["ai_assistance"]="Codex generated candidate figures and automated checks. User visual review covers Figures 1-10 within the stated visual scopes; human scientific verification is pending."
+    manifest.pop("ai_assistance",None)
     (output/"figure_manifest.json").write_text(json.dumps(manifest,indent=2)+"\n",encoding="utf-8")
     captions="# Candidate figure captions\n\n"+"\n\n".join(f"**Figure {i}.** {cap}" for i,cap in enumerate(FIGURES.values(),1))
     captions += "\n\n**Figure 10.** " + (extra["caption"] if extra else "Omitted: insufficient verified example records.")+"\n"
     (output/"figure_captions.md").write_text(captions,encoding="utf-8")
-    text=f"# Publication figure candidates\n\nThe user visually reviewed Figures 1-9 on {ledger['date']} for layout, clarity, readability and visual presentation. On {figure10_review['date']}, the user reviewed Figure 10 for layout, image content, labels, the presentation of success and failure cases, and readability. These reviews do not constitute full human scientific verification or verification of experimental data, code, scientific conclusions, or original figures. The ledger records the exact current PDF and PNG output hashes; subsequent runs preserve these files and stop if their data, inputs, or hashes change.\n\n"
-    text += "Figure 10 contains the verified VGG targeted original examples only; ResNet examples are excluded because their original classifier checkpoint is unavailable.\n\n"
-    text += "All figures use white backgrounds, DejaVu Sans and consistent accessible colors. The consolidated data and source hashes, per-figure metrics and captions are in `figure_manifest.json` and `figure_captions.md`. Figure 9 requires the original local VGG validation summary files listed in its manifest. ASR is percent; gap is percentage points. Class SD and seed variability are distinct; VGG targeted seed coverage is incomplete. Different attack types and receiving models use different eligible image sets.\n\nRun `python -m scripts.plot_publication_figures` or `python -m scripts.plot_figure10` to check and preserve the reviewed outputs. To repeat the sample-only inference without overwriting the existing evidence, run `python -m scripts.verify_attack_examples --device cpu --output final_results/audit/new_example_verification.json`; an available original ResNet checkpoint can be supplied using `--resnet-checkpoint`, and its hash must match the recorded source. This command does not run the full test set. Codex assisted the checks and figure generation; full human scientific verification remains pending.\n"
+    text=f"# Publication figures\n\nFelix Xu completed visual review of Figures 1-9 on {ledger['date']} and Figure 10 on {figure10_review['date']}. The ledger records the distinct scopes and exact PDF and PNG hashes. Felix Xu also reviewed the scientific meaning and captions of Figures 1-10. This review used AI-assisted code review, numerical verification and automated test evidence; it was not an independent rerun of all experiments or line-by-line code review. Original figure limitations and teammate verification remain as recorded in the audit.\n\n"
+    text += "These are the preferred figures for the final report. Figure 10 contains the verified VGG targeted original examples only; ResNet examples are excluded because their original classifier checkpoint is unavailable.\n\n"
+    text += "Figures use white backgrounds, DejaVu Sans and consistent accessible colors. Sources, original and metadata-revision hashes, metrics and captions are in `figure_manifest.json` and `figure_captions.md`. Figure 9 requires the local original VGG validation summary files listed in its manifest. ASR is percent; gap is percentage points. Class SD and seed variability are distinct; VGG targeted seed coverage is incomplete. Different attack types and receiver models use different eligible image sets.\n\nRun `python -m scripts.plot_publication_figures` or `python -m scripts.plot_figure10` to check and preserve reviewed outputs. New or changed figures require a new review. AI assistance is documented in `../../docs/AI_DISCLOSURE.md`.\n"
     (output/"README.md").write_text(text,encoding="utf-8")
     return manifest
 
@@ -240,13 +271,13 @@ def build(output,root=ROOT):
     sources={name:{p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in input_paths(name,root)} for name in FIGURES}
     if (output/"human_visual_review.json").exists():
         return preserve_reviewed(output,plot_data_hash,sources,root)
-    manifest={"scope":"Official CIFAR-10 final test except explicitly marked validation comparisons", "style":"White background, DejaVu Sans, colorblind-friendly model palette, model markers, solid learned and dashed random, linear axes; ASR 0-100%, gaps -100 to 100 pp.", "plot_data_sha256":plot_data_hash, "generator_sha256":hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), "figures":[], "skipped":[{"id":"figure_10_patch_examples","status":"NOT VERIFIED","reason":"White-box final-test per-image prediction records were not found locally; prediction labels and success status cannot be fully authenticated without inference. No examples were selected or changed."}], "ai_assistance":"Codex generated candidate figures and automated tests; human verification is pending."}
+    manifest={"scope":"Official CIFAR-10 final test except explicitly marked validation comparisons", "style":"White background, DejaVu Sans, colorblind-friendly model palette, model markers, solid learned and dashed random, linear axes; ASR 0-100%, gaps -100 to 100 pp.", "plot_data_sha256":plot_data_hash, "generator_sha256":hashlib.sha256(Path(__file__).read_bytes()).hexdigest(), "figures":[], "skipped":[{"id":"figure_10_patch_examples","status":"NOT VERIFIED","reason":"Figure 10 is generated separately from the verified existing VGG examples; the original ResNet checkpoint remains unavailable."}]}
     for name,caption in FIGURES.items():
         fig=render(name,data);png=output/(name+".png");pdf=output/(name+".pdf");fig.savefig(png,dpi=300);fig.savefig(pdf,metadata={"Creator":"ECE661 publication figure script","CreationDate":None,"ModDate":None});plt.close(fig)
         manifest["figures"].append({"id":name,"files":[png.name,pdf.name],"input_sha256":sources[name],"output_sha256":{png.name:hashlib.sha256(png.read_bytes()).hexdigest(),pdf.name:hashlib.sha256(pdf.read_bytes()).hexdigest()},"aggregation":"Equal seed means within target followed by equal target means for targeted; equal seed means for untargeted; paired positions for placement.","units":"percent ASR and/or percentage-point gap, as labeled", "uncertainty":"Seed min-max bands" if name in ("figure_01_resnet_untargeted","figure_05_untargeted_transfer") else "Seed min-max lines and individual seed markers" if name=="figure_08_placement" else "No error bars", "verification":"Automated count/source and plotting-data checks; human visual review pending.", "caption":caption})
     (output/"figure_manifest.json").write_text(json.dumps(manifest,indent=2)+"\n",encoding="utf-8")
-    (output/"figure_captions.md").write_text("# Candidate figure captions\n\n"+"\n\n".join(f"**Figure {i}.** {cap}" for i,cap in enumerate(FIGURES.values(),1))+"\n\n**Figure 10.** Omitted: final-test white-box prediction records needed to verify the existing examples were not found.\n",encoding="utf-8")
-    (output/"README.md").write_text("# Publication figure candidates\n\nFigures 1-9 are available in PDF and 300 DPI PNG; Figure 10 is omitted because the existing white-box examples cannot be fully verified from locally available final-test prediction records. The figures use the consolidated official-test data, except the explicitly labeled validation/test comparisons. Each figure's sources, hashes, statistics, units and verification status are recorded in `figure_manifest.json`; captions are in `figure_captions.md`.\n\nThe plots use white backgrounds, DejaVu Sans, consistent colorblind-friendly model colors and markers, solid learned and dashed random lines, and linear axes. Targeted ASR and gap heatmaps use separate, shared 0 to 100% and -100 to 100 pp scales respectively. Bands and lines show seed min-max only where stated. VGG targeted seed coverage is incomplete; no size-level seed uncertainty is shown for it. Class SD is not seed SD. Placement arms share a control for each matched seed and position. Targeted and untargeted ASR use different criteria and denominators; different receiver models have different clean-correct subsets.\n\nReproduce from the repository root: `python -m scripts.plot_publication_figures`. Figure 9 also requires the 44 local original VGG validation summary files listed in its manifest; generation stops if these verification inputs are missing. Automated checks are recorded in the separate audit and tests. Codex assisted generation; human visual and scientific verification is pending.\n",encoding="utf-8")
+    (output/"figure_captions.md").write_text("# Candidate figure captions\n\n"+"\n\n".join(f"**Figure {i}.** {cap}" for i,cap in enumerate(FIGURES.values(),1))+"\n\n**Figure 10.** Not generated by this script. Use the separately verified VGG example workflow when its inputs are available.\n",encoding="utf-8")
+    (output/"README.md").write_text("# Publication figure candidates\n\nFigures 1-9 are available in PDF and 300 DPI PNG; Figure 10 is generated separately from the verified VGG example evidence when the required inputs are available. The figures use the consolidated official-test data, except the explicitly labeled validation/test comparisons. Each figure's sources, hashes, statistics, units and verification status are recorded in `figure_manifest.json`; captions are in `figure_captions.md`.\n\nThe plots use white backgrounds, DejaVu Sans, consistent colorblind-friendly model colors and markers, solid learned and dashed random lines, and linear axes. Targeted ASR and gap heatmaps use separate, shared 0 to 100% and -100 to 100 pp scales respectively. Bands and lines show seed min-max only where stated. VGG targeted seed coverage is incomplete; no size-level seed uncertainty is shown for it. Class SD is not seed SD. Placement arms share a control for each matched seed and position. Targeted and untargeted ASR use different criteria and denominators; different receiver models have different clean-correct subsets.\n\nReproduce from the repository root: `python -m scripts.plot_publication_figures`. Figure 9 also requires the 44 local original VGG validation summary files listed in its manifest; generation stops if these verification inputs are missing. Automated checks are recorded in the separate audit and tests. Newly generated files require their own visual and scientific review. AI assistance is documented in `../../docs/AI_DISCLOSURE.md`.\n",encoding="utf-8")
     return manifest
 
 

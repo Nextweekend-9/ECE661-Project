@@ -1,0 +1,36 @@
+# Preserve exact bytes of reviewed metadata used in figure provenance hashes.
+/final_results/consolidated/summary.json text eol=lf
+/final_results/vgg/targeted/evaluation_manifest.json text eol=lf
+/final_results/audit/attack_examples_verification.json text eol=crlf
+
+# The historical source manifests record these CSVs with CRLF line endings.
+# Keep the Git objects normalized to LF and check out the recorded bytes on
+# every platform, independently of the user's core.autocrlf setting.
+/final_results/resnet/untargeted/results.csv text eol=crlf
+/final_results/resnet/targeted/results.csv text eol=crlf
+/final_results/vgg/targeted/results.csv text eol=crlf
+
+# The remaining final-test sources and validation comparisons are already
+# stored as CRLF Git objects. Preserve those historical bytes without filters.
+/final_results/transfer/untargeted/results.csv -text
+/final_results/transfer/targeted/results.csv -text
+/final_results/placement/results.csv -text
+/final_results/transfer/untargeted/validation_comparison.csv -text
+/final_results/transfer/targeted/validation_comparison.csv -text
+/final_results/placement/validation_comparison.csv -text
+
+# Figure 9 provenance references these original CRLF working-tree files.
+/final_results/resnet/untargeted/validation_comparison.csv text eol=crlf
+/final_results/resnet/targeted/validation_comparison.csv text eol=crlf
+/final_results/vgg/targeted/validation_comparison.csv text eol=crlf
+/artifacts/resnet-targeted/manifest.json text eol=crlf
+/artifacts/resnet-targeted-seed43/manifest.json text eol=crlf
+/artifacts/resnet-targeted-seed44/manifest.json text eol=crlf
+/artifacts/resnet-untargeted-seed43/manifest.json text eol=crlf
+/artifacts/resnet-untargeted-seed44/manifest.json text eol=crlf
+/artifacts/transfer/resnet-white-box.json text eol=crlf
+
+# Consolidation generates LF CSVs and hashes the exact all-results bytes.
+/final_results/consolidated/all_test_results.csv text eol=lf
+/final_results/consolidated/attack_summary.csv text eol=lf
+/final_results/consolidated/placement_summary.csv text eol=lf

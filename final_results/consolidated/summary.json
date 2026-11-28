@@ -10287,5 +10287,14 @@
     "mismatches": [],
     "method": "Compare report values with count-derived means at their displayed precision."
   },
-  "ai_assistance": "Codex assisted implementation and automated verification; human verification is pending."
+  "human_review": {
+    "status": "COMPLETED",
+    "reviewer": "Felix Xu",
+    "recorded_date": "2026-11-27",
+    "scope": "Owner review of all 464 consolidated records and 36 statistical summaries.",
+    "basis": "AI-assisted code review, numerical verification, automated test evidence, and owner confirmation.",
+    "limitations": "Not an independent rerun of every experiment or a line-by-line code review. This review does not replace other experiment owners' verification.",
+    "content_sha256": "fc1dadf1defdbde49e9973d1b7a5739fe048a0a33ab765d1f3ea5f23f805814e",
+    "content_hash_method": "SHA-256 of the canonical JSON summary excluding review metadata, with sorted keys and compact separators; includes all six source CSV hashes, statistics, and report comparison."
+  }
 }

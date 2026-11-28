@@ -10,7 +10,8 @@ script.
 
 > **Status: sections 1-4 are validation-split results; the final test is in
 > section 5.** Sections 1-4 come from the 5,000-image validation split carved
-> out of the training partition, at patch seed 42 for transfer. Patches are
+> out of the training partition. Sections 2-3 report transfer patch seed 42;
+> section 4 reports placement seeds 42, 43 and 44. Patches are
 > optimized on the remaining 45,000 training images and only *evaluated* on
 > the validation split, so the validation images are held out from patch
 > optimization; the validation split is where designs were chosen. Section 5
@@ -42,9 +43,11 @@ merely adjacent.
   is not the target**. An image already labelled "airplane" is excluded from
   the airplane row, because predicting airplane there is what the model was
   supposed to do. The denominator therefore changes per target class.
-- **Occlusion control** -- every learned patch is paired with an unoptimized
-  random patch of the same size at the same position, sharing one eligibility
-  mask, so the difference isolates optimization from occlusion.
+- **Occlusion control** -- each learned patch is paired with an unoptimized
+  random patch of the same size at the same position and shares its eligibility
+  mask. Placement training arms share the same control for each size, seed and
+  evaluation condition. The observed difference is control-adjusted, but does
+  not by itself establish a causal mechanism.
 - An empty denominator is reported as `n/a`, never as `0.0`, so "no eligible
   images" cannot be read as "the attack failed".
 
@@ -76,10 +79,10 @@ different questions:
 
 - **Gap (percentage points)** = learned ASR - control ASR. Use it to compare
   **sizes within one model**.
-- **Ratio** = learned ASR / control ASR. Use it to compare **across models**.
-  The three models differ in baseline occlusion sensitivity by two to three
-  times, which subtraction does not cancel but division does. The ratio is in
-  turn unstable at 3x3 and 5x5, where both terms are tens of images.
+- **Ratio** = learned ASR / control ASR. This is a descriptive relative
+  measure; it does not remove all differences between models or make their
+  clean-correct subsets identical. It is unstable at 3x3 and 5x5, where both
+  terms correspond to few images.
 
 Report which one is being quoted. Mixing them produced one wrong conclusion
 in an earlier draft (see "corrections" at the end).
@@ -137,16 +140,14 @@ comparable, not merely adjacent.**
 
 ## 3. Targeted transfer (40 patches: 10 targets x 4 sizes)
 
-**Confined to 16x16.** At 3x3, 5x5 and 7x7 all 60 cells are under +2 pp and
-five are negative -- indistinguishable from pasting noise of the same size in
-the same place.
+**Validation at seed 42.** At 3x3, 5x5 and 7x7 all 60 cells are under
++2 pp and five are negative relative to the matched random control.
 
-The two attack types therefore differ in where they start working:
-**untargeted transfer is already effective at 7x7** (+9.30 pp on VGG),
-while **targeted transfer shows no clear effect below 16x16 in these
-experiments**. The dead zone is wider for targeted attacks, which is the
-expected direction -- forcing one specific class is a stronger demand than
-forcing any error.
+These targeted results have a different success condition and denominator
+from the untargeted results in section 2. The two ASRs and their gaps must
+not be directly compared as relative attack effectiveness. For this seed,
+the observed targeted gaps below 16x16 are small; this is a descriptive
+result, not a statistical significance test.
 
 16x16, ordered by gap over control:
 
@@ -168,30 +169,26 @@ forcing any error.
 
 **Findings.**
 
-1. **The outcome depends more on the target class than on the receiving
-   model.** On VGG the gap spans +0.21 pp (dog) to +76.55 pp (automobile), a
-   factor of over three hundred. A single averaged targeted ASR conceals
-   this entirely.
+1. **The outcome varies substantially by target class.** On VGG the gap
+   spans +0.21 pp (dog) to +76.55 pp (automobile). A single averaged
+   targeted ASR conceals this variation; these observations do not establish
+   the relative causal importance of target and receiver.
 2. **Both models rank the targets similarly** -- vehicles easiest, animals
    hardest, dog hardest on each. Since the patches were optimized against
    neither receiver, this is a property the two have in common.
-3. **Targeted is harder than untargeted on average; for the best target it
-   is stronger on DenseNet but not on VGG.** Means: DenseNet 28.89% against
-   48.29%, VGG 37.15% against 74.87%. The per-class targeted ASRs (VGG
-   airplane 77.43% of 4,222, DenseNet airplane 57.50% of 4,264) cannot be
-   set against the untargeted figures directly, because targeted ASR
-   excludes images of the target class and untargeted ASR does not -- the
-   denominators are different image sets. Scored as "any error" on the
+3. **A matched any-error comparison answers a different question from
+   targeted ASR.** Targeted ASR excludes images of the target class, whereas
+   untargeted ASR does not. Scored as "any error" on the
    **same** clean-correct images from the saved predictions: VGG airplane
-   72.61% (3,412/4,699) and automobile 74.61% (3,506/4,699) are both
-   *below* untargeted's 74.87% (3,518/4,699); DenseNet airplane 54.64%
-   (2,593/4,746) is above untargeted's 48.29% (2,292/4,746). An earlier
-   draft claimed "stronger by both measures" on both models; that holds
-   only for DenseNet.
-4. **The white-box targeted row is >= 0.9956 for every class**, so the
-   entire class-dependence arises in transfer, not in the attack. The
-   difficulty is not "steer an image to dog" -- it is "carry that steering to
-   another model". All 40 white-box configurations were re-measured locally
+   72.61% (3,412/4,699) and automobile 74.61% (3,506/4,699); the untargeted
+   patch gives 74.87% (3,518/4,699).
+   On DenseNet the airplane patch gives 54.64% (2,593/4,746), and the
+   untargeted patch gives 48.29% (2,292/4,746). These are historical
+   seed-42 validation any-error measurements, not targeted ASRs or proof of
+   a general ordering between attack objectives.
+4. **The seed-42 16x16 white-box targeted row is >= 0.9956 for every class.**
+   Receiver results vary by class under these conditions, but the mechanism
+   is not established. All 40 white-box configurations were re-measured locally
    and reproduced exactly (120 figures: learned successes, control successes
    and denominators), using a *separate* implementation of targeted ASR from
    the one that produced them.
@@ -244,18 +241,15 @@ spread across seeds, not the mean, is where this experiment's answer lives.
    sizes and in all three seeds**, with no overlap between the arms' ranges:
    +5.18 against +1.45 at 7x7, +67.43 against +58.91 at 16x16. The trade the
    proposal anticipated is real.
-2. **At 7x7 the fixed arm retains nothing away from its training position.**
-   +0.02 pp, with the three seeds straddling zero (-0.44, -0.27, +0.78), so
-   it is indistinguishable from pasting noise of the same size in the same
-   place. The random arm reaches +8.11 pp there. This is the extension's
-   clearest result.
-3. **At 16x16 what randomized training buys is reliability, not strength.**
-   The means are close (+49.14 against +46.00), but the fixed arm's
-   cross-seed spread is **28.45 pp against the random arm's 3.27 pp** -- nine
-   times wider, against a binomial sampling floor of 0.88 pp, so it is real
-   run-to-run variability. The fixed arm wins in two seeds and loses by
-   21.5 pp in the third. A fixed-trained 16x16 patch is a gamble on
-   relocation; a randomized-trained one is not.
+2. **At 7x7 the fixed arm has a small mean gap at unseen positions.**
+   The mean is +0.02 pp, with the three seeds straddling zero (-0.44, -0.27,
+   +0.78). The random arm reaches +8.11 pp there. These are observed values,
+   not a formal test of equivalence to the control.
+3. **At 16x16 the observed seed ranges differ.** The means are +49.14 and
+   +46.00 pp, and the fixed arm's cross-seed spread is **28.45 pp against
+   the random arm's 3.27 pp**. The fixed arm wins in two seeds and loses by
+   21.5 pp in the third. Three seeds limit any claim about reliability beyond
+   these observed runs.
 4. **Four times the optimization budget matters less than changing the
    seed.** Giving only the random arm 2,000 steps instead of 500 moved every
    cell by under 0.61 pp, against cross-seed spreads of 3.27 and 28.45 pp.
@@ -271,8 +265,10 @@ Run by `scripts/run_transfer_placement_final.py`; tables and the gate by
 `scripts/summarize_final_results.py`. Full tables are in
 `final_results/transfer/{untargeted,targeted}/final_test_summary.md` and
 `final_results/placement/final_test_summary.md`.
-Figures and the transferability table for the report are generated from
-those files by `python -m scripts.plot_final_results` and sit beside them.
+For the report and poster, prefer the audited publication figure candidates in
+`final_results/publication_figures/`; their manifest records the inputs and
+scope. The original experiment figures remain historical artifacts. The audit
+records that the old targeted-transfer gap heatmap clips four negative gaps.
 
 **Protocol.** No patch was trained, tuned or selected on test data: every
 patch is an existing committed file, verified by SHA-256. The test batch is
@@ -323,21 +319,17 @@ so the seed, not the split, is what limits these conclusions.
 
 Each of these is tempting, and each is wrong or unestablished.
 
-1. **"The patch transfers better than it works white-box."** Retracted. It is
-   an artifact of the pp gap not cancelling VGG's baseline fragility; on the
-   ratio, 5x5 reverses to the expected ordering and 7x7's margin falls to
-   ~14%, inside single-seed noise.
-2. **"Targeted transfer is harder than untargeted at every size."** True of
-   averages; false for the best target on DenseNet at 16x16 (finding 3.3).
-   The VGG counter-example an earlier draft gave was an artifact of
-   comparing rates over different denominators -- on the same images the
-   VGG targeted patches cause slightly fewer errors than the untargeted one.
-   **Any comparison across attack types must use one image set and one
-   success definition** (any error on the model's clean-correct images).
+1. **"The patch transfers better than it works white-box."** Neither a gap
+   nor a ratio alone establishes that conclusion across receivers with
+   different clean-correct subsets and occlusion sensitivity.
+2. **"Targeted transfer is harder than untargeted at every size."** The
+   headline ASRs have different success conditions and denominators and do
+   not establish this comparison. The historical any-error analysis in
+   finding 3.3 uses one image set and one success definition instead; it
+   does not measure targeted success.
 3. **Comparing a targeted gap with an untargeted gap.** The two controls
-   measure different things -- a random patch misclassifies easily but almost
-   never produces one specific class -- so targeted gaps are inflated by
-   construction. Compare **any-error rates on one image set** across attack
+   measure different success conditions and use different eligible images.
+   Compare **any-error rates on one image set** across attack
    types (see finding 3.3) -- not raw ASRs either, since the targeted
    denominator excludes the target class. On DenseNet at
    16x16 the mean targeted gap (+26.47 pp) and the untargeted gap (+26.51 pp)
@@ -358,15 +350,12 @@ Each of these is tempting, and each is wrong or unestablished.
 6. **Why the fixed arm is unstable at 16x16.** Its unseen-position gap spans
    28 pp across seeds while its training-position gap spans 4.8 pp, so the
    instability is specific to relocation. Nothing here explains it.
-7. **Uncertainty on anything except the placement extension.** The placement
-   numbers have three seeds and are quoted with ranges. Every transfer
-   number -- untargeted and targeted, all 92 cells -- still comes from one
-   patch per configuration at seed 42 and carries no uncertainty estimate.
-   That is why small-size transfer cells are called "indistinguishable from
-   the control" rather than "zero". **This is the largest remaining weakness
-   in the work**, and the placement extension is the reason to take it
-   seriously: repeating that at three seeds overturned two conclusions, one
-   of which no amount of care could have caught from a single run.
+7. **Uncertainty beyond the observed seeds.** Sections 2-3 describe only
+   seed-42 validation transfer; section 5 reports final-test transfer across
+   seeds 42, 43 and 44, as well as the placement seed ranges. Three seeds do
+   not establish a population uncertainty distribution or significance.
+   Small observed gaps should be reported with their control and seed values,
+   without calling them statistically indistinguishable from zero.
 8. **Generalization beyond these pairs.** The placement extension is
    DenseNet-only. Whether ResNet-to-VGG is an easy direction specifically, or
    DenseNet is a hard receiver generally, would need patches optimized on
@@ -379,7 +368,7 @@ Recorded because each would have produced a wrong sentence in the report.
 | Claim | Why it was wrong | Commit |
 | --- | --- | --- |
 | "3x3 transfers poorly" | No white-box reference; the attack failed at its origin too | `ee1cd1a` |
-| "Targeted is harder at every size" | True of means only | `0d1ab14` |
+| "Targeted is harder at every size" | The headline ASRs use different success conditions and denominators | `0d1ab14` |
 | "Transfer beats white-box at 5x5/7x7" | Gap metric does not cancel VGG's baseline fragility | `9a4cc16` |
 | "The automobile patch reaches 77.43% on VGG" | That is airplane's raw ASR; automobile leads on the *gap*, not raw ASR | `94e889b` |
 | "Six of the 60 small-size targeted cells are negative" | Five are; the table was right and the prose count was wrong | `94e889b` |
@@ -423,10 +412,10 @@ optimization does not set `torch.use_deterministic_algorithms`, unlike the
 classifier training scripts -- and every re-run was checked count by count
 against the published numbers before anything was replaced.
 
-Those files are what made two checks possible that could not have been done
-from counts alone: every published figure re-derives from them, and the
-white-box targeted row was validated against an independently written
-implementation.
+Those files enabled checks that counts alone could not provide, including an
+independent targeted-ASR calculation. Not every historical figure can be
+independently reconstructed from currently available evidence; see the
+final-results audit for the precise PASS, FAIL and NOT VERIFIED statuses.
 
 **Both items that were open here are now closed.**
 
@@ -441,8 +430,12 @@ implementation.
 
 ## Figures
 
-The figures below are the **validation-split, seed-42** versions. For the
-report, use the test-split, three-seed figures in `final_results/` (section 5).
+The transfer figures below are historical **validation-split, seed-42**
+versions. For the report and poster, prefer
+`final_results/publication_figures/` and its captions and manifest. Figure 9
+explicitly compares validation and test; VGG targeted has incomplete seed
+coverage. The original targeted-transfer gap heatmap's negative-gap clipping
+is documented in `final_results/audit/final_results_audit.md`.
 
 ```
 figures/transfer-asr-vs-size.pdf        untargeted: ASR vs size, one panel per model

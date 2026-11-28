@@ -1647,12 +1647,20 @@
   "smoke_successes": 0,
   "smoke_eligible": 54,
   "model_state_unchanged": true,
-  "ai_assistance": "Codex assisted implementation and evaluation; human verification is pending.",
   "reference_results_sha256": "0d758ff47bb27fb02e491691126e4aea9c768fe42ea1f5e54bea36d2e9fa0fcf",
   "random_patch_source": "random_patch tensor stored in each original patch.pt; no new random patches generated",
   "learned_and_random_clean_predictions_identical": true,
   "all_cases_clean_correct": 9293,
-  "human_verification": "Pending; no human verification is claimed.",
+  "human_verification": {
+    "status": "COMPLETED",
+    "reviewer": "Felix Xu",
+    "recorded_date": "2026-11-27",
+    "scope": "Owner review of VGG data isolation, experimental configuration, classifier freezing, patch optimization, targeted ASR, random controls, all 44 evaluations, and statistical methods.",
+    "basis": "AI-assisted code review, numerical verification, automated test evidence, and owner confirmation.",
+    "limitations": "Not an independent rerun of every experiment or a line-by-line code review.",
+    "reviewed_results_csv_sha256": "d7d3b369e93f273c2f6cdba6cb3736e835a3d8aa61e24b6a7d11578eafa671a2",
+    "original_manifest_sha256": "99082b7527fbff95216dc31f56de55f650f3a8017f21983ef0a7eb9c21565075"
+  },
   "evaluation_script_sha256": "272b6828810e92600c4724c45cadcb5702c0a4e1eba5a188a65a607a27c3e650",
   "evaluation_script_note": "After this evaluation started, the script was updated only to record additional manifest provenance. The evaluation and plotting calculations did not change.",
   "automated_verification": {
@@ -1660,6 +1668,6 @@
     "integration": "64 official test images: learned and random prediction records; clean predictions and eligible counts matched",
     "full_evaluation": "44 cases; each clean count 9293/10000; learned successes and eligible counts matched original results",
     "independent_audit": "44 CSV rows and validation counts, 40 class-size aggregates and seed sample SDs, manifest counts and hashes, and independently redrawn plot pixels checked by scripts/verify_vgg_targeted_control.py",
-    "human_verification": "Pending"
+    "human_verification": "At the time of the automated verification, owner review was pending; see human_verification for the subsequent completed review."
   }
 }

@@ -148,6 +148,5 @@
   "sample_patch_evaluations": 2,
   "device": "cuda",
   "torch": "2.14.0+cu130",
-  "torchvision": "0.29.0+cu130",
-  "ai_assistance": "Codex executed the requested sample-only verification; model outputs and human review are recorded separately."
+  "torchvision": "0.29.0+cu130"
 }

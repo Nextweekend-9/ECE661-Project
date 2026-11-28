@@ -552,11 +552,10 @@
   },
   "findings": [
     "Historical targeted-transfer heatmap clips four negative class/size mean gaps.",
-    "The later one-seed transfer statement in docs/results-summary.md is stale for the final test; section 5 documents seeds 42, 43, and 44.",
+    "At the time of the earlier audit, a transfer single-seed statement was stale for final test; docs/results-summary.md now distinguishes historical validation and three-seed final test.",
     "Historical validation and final-test results use different splits. Their paired plots show learned ASR for white-box and control-adjusted gap for transfer and placement.",
     "The original ResNet classifier checkpoint is unavailable, so both ResNet example predictions remain unverified. VGG prediction status is recorded per example when sample-only evidence is available."
   ],
-  "ai_assistance": "Codex assisted automated auditing; human scientific verification is pending.",
   "task_start_snapshot_comparison": {
     "files_before": 120,
     "files_after": 120,
@@ -598,15 +597,61 @@
   "human_visual_review": {
     "status": "COMPLETED",
     "date": "2026-11-27",
+    "reviewer": "Felix Xu",
     "scope": "Visual review of Figures 1-10 within the separately stated scopes for Figures 1-9 and Figure 10.",
-    "exclusions": "The visual reviews do not constitute full human scientific verification or verification of experimental data, code, scientific conclusions, or original figures.",
+    "exclusions": "Visual review alone does not establish scientific verification of experimental data, code, conclusions, or original figures; the separately scoped responsible scientific review is recorded below.",
     "figures_1_9_scope": "Visual review of Figures 1-9 layout, clarity, readability and visual presentation only.",
     "figure_10_review": {
       "status": "COMPLETED",
       "date": "2026-11-27",
-      "source": "User statement in this conversation",
-      "scope": "Visual review of Figure 10 layout, image content, labels, presentation of success and failure cases, and readability."
+      "scope": "Visual review of Figure 10 layout, image content, labels, presentation of success and failure cases, and readability.",
+      "reviewer": "Felix Xu"
     },
     "ledger": "final_results/publication_figures/human_visual_review.json"
-  }
+  },
+  "metadata_change_history": [
+    {
+      "path": "final_results/consolidated/README.md",
+      "original_sha256": "4dea82d0be3021ab9224823049e4fa8321e1d3cfe3ce0b6b2265300b7446c4ca",
+      "current_sha256": "2660e3e8e26aa10c000f15aad9357d156569c83f490b67f84554eba74a741fa7",
+      "reason": "Owner review, centralized AI-disclosure documentation and correction of the historical validation/test seed description; experimental and consolidated numerical data unchanged."
+    },
+    {
+      "path": "final_results/consolidated/summary.json",
+      "original_sha256": "72ec06b0d934c0885db0b9aa889193a45716c21a6bb6691cddd46dd6ccbaa598",
+      "current_sha256": "f231f714ef3989d18a1d90b0f7fc32d639642a063db89d2a80d8a2637933a9ef",
+      "reason": "Owner review and centralized AI-disclosure documentation only; experimental and consolidated numerical data unchanged."
+    },
+    {
+      "path": "final_results/vgg/targeted/evaluation_manifest.json",
+      "original_sha256": "99082b7527fbff95216dc31f56de55f650f3a8017f21983ef0a7eb9c21565075",
+      "current_sha256": "5abf5ce7d370603f1e0d463a130f1072d38acfe3d3523a590df64bdcc3db2b1d",
+      "reason": "Owner review and centralized AI-disclosure documentation only; experimental and consolidated numerical data unchanged."
+    },
+    {
+      "path": "final_results/vgg/targeted/final_test_summary.md",
+      "original_sha256": "d485c7ec0161dd733b7b5c317ceaf89509e0ce85672c7c011b2d00883c1a33ce",
+      "current_sha256": "931bf5a8f672c38f7de75cfbd510fa47812ddb5b4fa1fab154b2580ea929b740",
+      "reason": "Owner review and centralized AI-disclosure documentation only; experimental and consolidated numerical data unchanged."
+    }
+  ],
+  "responsible_scientific_review": {
+    "status": "COMPLETED",
+    "reviewer": "Felix Xu",
+    "date": "Not recorded",
+    "scope": "Scientific conclusions and limitations of the final results audit; scientific meaning and captions of Publication Figures 1-10.",
+    "basis": "AI-assisted code review, numerical verification, automated test evidence, and responsible reviewer confirmation.",
+    "limitations": "Not an independent rerun of all experiments or a line-by-line code review; the original figure audit and teammate verification statuses remain unchanged."
+  },
+  "historical_documentation_findings": [
+    {
+      "finding": "The later one-seed transfer statement in docs/results-summary.md is stale for the final test; section 5 documents seeds 42, 43, and 44.",
+      "status": "Corrected in docs/results-summary.md after the audit; retained as historical evidence."
+    },
+    {
+      "finding": "Historical validation prose compared targeted and untargeted raw ASR as attack effectiveness despite different success criteria and denominators.",
+      "status": "Corrected in docs/results-summary.md after the audit; retained as historical evidence."
+    }
+  ],
+  "historical_verification_context": "task_automated_verification and figure10_automated_verification record the state at their respective earlier test runs; later owner reviews are recorded separately."
 }

@@ -5,6 +5,8 @@ __pycache__/
 .venv/
 .env
 .env.*
+.pytest_cache/
+/pytest-cache-files-*/
 
 # Datasets
 data/
@@ -27,6 +29,9 @@ checkpoints/
 # Experiment outputs
 results/*
 !results/.gitkeep
+
+# Local backup of pre-control VGG results; preserve it outside commits.
+/final_results/vgg/targeted/original_learned_results/
 
 # macOS
 .DS_Store

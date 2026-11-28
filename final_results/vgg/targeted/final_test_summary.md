@@ -13,3 +13,9 @@ Matched test minus validation ASR averages -0.04 pp across 44 configurations; ra
 Examples show the first eligible success and failure in the fixed predeclared case order; they are illustrative, not representative frequencies. Digital fixed-corner evaluation on one classifier and incomplete seed coverage limit generalization. The seed-averaged class plot uses sample SD across class means, not uncertainty across seeds.
 
 AI assistance: Codex generated the evaluation script and analysis; human verification is pending.
+
+Random controls are the original stored initial patches, evaluated without reoptimization. Random ASR is 3x3: 0.06% (class sample SD 0.05 pp), 5x5: 0.13% (class sample SD 0.08 pp), 7x7: 0.21% (class sample SD 0.15 pp), 16x16: 2.83% (class sample SD 3.47 pp). Learned minus random gaps are 3x3: +0.06 pp, 5x5: +0.94 pp, 7x7: +6.36 pp, 16x16: +97.16 pp. Each class is averaged over its available seeds first, then the ten classes receive equal weight. Class SD is across the ten seed-averaged class values; it is not seed SD.
+
+Random control repeated seeds: airplane 7x7: 0.29% mean, 0.07 pp seed sample SD (n=3); airplane 16x16: 4.24% mean, 2.75 pp seed sample SD (n=3). Other configurations have one seed and no estimable seed SD.
+
+Automated verification: 122 focused CPU tests passed. A 64-image integration check and all 44 full test evaluations completed. The original learned counts and eligible denominators matched each case; an independent audit recalculated all CSV rates and gaps, validation control counts, class/size aggregates, seed sample SDs, and the three new plot pixel arrays. Human verification remains pending.

@@ -1,0 +1,36 @@
+{
+  "status": "COMPLETED",
+  "date": "2026-11-27",
+  "source": "User statement in this conversation",
+  "scope": "Visual review of Figures 1-10 within the separately stated scopes for Figures 1-9 and Figure 10.",
+  "exclusions": "The visual reviews do not constitute full human scientific verification or verification of experimental data, code, scientific conclusions, or original figures.",
+  "reviewed_output_sha256": {
+    "figure_01_resnet_untargeted.png": "d9958fbf7ccecd424d0e2b7214c04f009b3e0fe69bc8dea988b501fcd3e2ebf8",
+    "figure_01_resnet_untargeted.pdf": "79e7f53a7908d6ab5b7a1d7893dbd20b8154b774b17ee24564ce58476a84e5a3",
+    "figure_02_targeted_whitebox.png": "f2bb09b38a6410c39bbc5b30437c512f2357ba6ede11be8b43d9c186a344b2a1",
+    "figure_02_targeted_whitebox.pdf": "5005966d142e415f1ed0af8ea9febae0c5d547a1d553d7584200fa507ed34686",
+    "figure_03_targeted_whitebox_asr.png": "4a8804c0a09d04f9ca3109100f720f1de6be553c5695d8aeeba6b13d42f4dc96",
+    "figure_03_targeted_whitebox_asr.pdf": "6c28a04d47d039a0fb5ade92778665338df58e96bca8e4e80f49d3233e6c938b",
+    "figure_04_targeted_whitebox_gap.png": "b573d0fac028035cb1cccf81ceef9a33b7b40d9ba775c22dc0c9820572748a18",
+    "figure_04_targeted_whitebox_gap.pdf": "2216297e813e00e7344f0798399e28045cfe8c836c57751e87b9edbc9bb6b1ee",
+    "figure_05_untargeted_transfer.png": "12e570e3eed7b223e4b84e0c622869b48ae8dd37df926e64ce3323185cd7c763",
+    "figure_05_untargeted_transfer.pdf": "1f868224032acc0c86ec91a3e0a82831275e4f2b02864c3acded6e73b1188a1f",
+    "figure_06_targeted_transfer.png": "eb075da5bc9d8479270d56015a6826ea4bca4b0422156314553656bab4e1f438",
+    "figure_06_targeted_transfer.pdf": "4a6ed643620185f14dd5a7e2c86b58cd24d57e3c3df84eb73d87278931de34de",
+    "figure_07_targeted_transfer_gap.png": "33ac657c1eefc72b17f86954be8138e167514b7fece6e7f700a6c1780d772bfa",
+    "figure_07_targeted_transfer_gap.pdf": "2a89219638fa94736bb900a3cdb2e3cd48627fe0657e4fa43a2d440f9ae2fbb0",
+    "figure_08_placement.png": "7338049f3dabd7615b7fd985e82a8b91623d02b5430171d23a9406f0256d7ff8",
+    "figure_08_placement.pdf": "dfb0b12d4f175073f1ea58a27dfaf18d6b4c75c5f305e4bb71fafd0835568fbc",
+    "figure_09_validation_test.png": "cfaa1d355d2d944d5f19cc24e09fb6283388de6acd1b1af243fd04e7d4da2f10",
+    "figure_09_validation_test.pdf": "9c3a4d4fde7675694994695891be1a23a532aa99fb7c6b30e7bbafb1f18f1221",
+    "figure_10_patch_examples.png": "fb79bee5cc38a1441302ce887b0aaee9ede22faf747b9ccdfb234bae815597a6",
+    "figure_10_patch_examples.pdf": "e5602c23efe4d07b065f6e7fe6ec46a5cfb5c5561868a1ca86895a2887d3abf9"
+  },
+  "figures_1_9_scope": "Visual review of Figures 1-9 layout, clarity, readability and visual presentation only.",
+  "figure_10_review": {
+    "status": "COMPLETED",
+    "date": "2026-11-27",
+    "source": "User statement in this conversation",
+    "scope": "Visual review of Figure 10 layout, image content, labels, presentation of success and failure cases, and readability."
+  }
+}

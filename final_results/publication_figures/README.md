@@ -1,0 +1,9 @@
+# Publication figure candidates
+
+The user visually reviewed Figures 1-9 on 2026-11-27 for layout, clarity, readability and visual presentation. On 2026-11-27, the user reviewed Figure 10 for layout, image content, labels, the presentation of success and failure cases, and readability. These reviews do not constitute full human scientific verification or verification of experimental data, code, scientific conclusions, or original figures. The ledger records the exact current PDF and PNG output hashes; subsequent runs preserve these files and stop if their data, inputs, or hashes change.
+
+Figure 10 contains the verified VGG targeted original examples only; ResNet examples are excluded because their original classifier checkpoint is unavailable.
+
+All figures use white backgrounds, DejaVu Sans and consistent accessible colors. The consolidated data and source hashes, per-figure metrics and captions are in `figure_manifest.json` and `figure_captions.md`. Figure 9 requires the original local VGG validation summary files listed in its manifest. ASR is percent; gap is percentage points. Class SD and seed variability are distinct; VGG targeted seed coverage is incomplete. Different attack types and receiving models use different eligible image sets.
+
+Run `python -m scripts.plot_publication_figures` or `python -m scripts.plot_figure10` to check and preserve the reviewed outputs. To repeat the sample-only inference without overwriting the existing evidence, run `python -m scripts.verify_attack_examples --device cpu --output final_results/audit/new_example_verification.json`; an available original ResNet checkpoint can be supplied using `--resnet-checkpoint`, and its hash must match the recorded source. This command does not run the full test set. Codex assisted the checks and figure generation; full human scientific verification remains pending.

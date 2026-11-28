@@ -1,0 +1,346 @@
+{
+  "scope": "Official CIFAR-10 final test except explicitly marked validation comparisons",
+  "style": "White background, DejaVu Sans, colorblind-friendly model palette, model markers, solid learned and dashed random, linear axes; ASR 0-100%, gaps -100 to 100 pp.",
+  "plot_data_sha256": "98f874358146fb15c6f70d79e5cd36b05303678cbcecd7578ade4dbfa1c541a6",
+  "generator_sha256": "e7f937fd8b8390a639ede22872956e3b047650c6fb3713ec4553482255007c4d",
+  "figures": [
+    {
+      "id": "figure_01_resnet_untargeted",
+      "files": [
+        "figure_01_resnet_untargeted.png",
+        "figure_01_resnet_untargeted.pdf"
+      ],
+      "input_sha256": {
+        "final_results/consolidated/summary.json": "72ec06b0d934c0885db0b9aa889193a45716c21a6bb6691cddd46dd6ccbaa598",
+        "final_results/consolidated/all_test_results.csv": "2165c0432a1c1b3f75b13972b3083c0d2882813dc0e31349c3c640c33c0d5dc8"
+      },
+      "output_sha256": {
+        "figure_01_resnet_untargeted.png": "d9958fbf7ccecd424d0e2b7214c04f009b3e0fe69bc8dea988b501fcd3e2ebf8",
+        "figure_01_resnet_untargeted.pdf": "79e7f53a7908d6ab5b7a1d7893dbd20b8154b774b17ee24564ce58476a84e5a3"
+      },
+      "aggregation": "Equal seed means within target followed by equal target means for targeted; equal seed means for untargeted; paired positions for placement.",
+      "units": "percent ASR and/or percentage-point gap, as labeled",
+      "uncertainty": "Seed min-max bands",
+      "verification": "Automated count/source and plotting-data checks; user visual review completed for layout and readability only. Human scientific verification is pending.",
+      "caption": "ResNet-18 untargeted white-box learned and matched random ASR on the official test set. Points are means of seeds 42, 43 and 44; bands show the seed minimum to maximum.",
+      "human_visual_review": {
+        "status": "COMPLETED",
+        "date": "2026-11-27",
+        "scope": "Visual review of Figures 1-9 layout, clarity, readability and visual presentation only."
+      }
+    },
+    {
+      "id": "figure_02_targeted_whitebox",
+      "files": [
+        "figure_02_targeted_whitebox.png",
+        "figure_02_targeted_whitebox.pdf"
+      ],
+      "input_sha256": {
+        "final_results/consolidated/summary.json": "72ec06b0d934c0885db0b9aa889193a45716c21a6bb6691cddd46dd6ccbaa598",
+        "final_results/consolidated/all_test_results.csv": "2165c0432a1c1b3f75b13972b3083c0d2882813dc0e31349c3c640c33c0d5dc8"
+      },
+      "output_sha256": {
+        "figure_02_targeted_whitebox.png": "f2bb09b38a6410c39bbc5b30437c512f2357ba6ede11be8b43d9c186a344b2a1",
+        "figure_02_targeted_whitebox.pdf": "5005966d142e415f1ed0af8ea9febae0c5d547a1d553d7584200fa507ed34686"
+      },
+      "aggregation": "Equal seed means within target followed by equal target means for targeted; equal seed means for untargeted; paired positions for placement.",
+      "units": "percent ASR and/or percentage-point gap, as labeled",
+      "uncertainty": "No error bars",
+      "verification": "Automated count/source and plotting-data checks; user visual review completed for layout and readability only. Human scientific verification is pending.",
+      "caption": "Targeted white-box learned and matched random ASR. Each target is averaged over its available seeds, then the ten target means are equally weighted. VGG has three seeds only for airplane at 7x7 and 16x16. No error bars are shown.",
+      "human_visual_review": {
+        "status": "COMPLETED",
+        "date": "2026-11-27",
+        "scope": "Visual review of Figures 1-9 layout, clarity, readability and visual presentation only."
+      }
+    },
+    {
+      "id": "figure_03_targeted_whitebox_asr",
+      "files": [
+        "figure_03_targeted_whitebox_asr.png",
+        "figure_03_targeted_whitebox_asr.pdf"
+      ],
+      "input_sha256": {
+        "final_results/consolidated/summary.json": "72ec06b0d934c0885db0b9aa889193a45716c21a6bb6691cddd46dd6ccbaa598",
+        "final_results/consolidated/all_test_results.csv": "2165c0432a1c1b3f75b13972b3083c0d2882813dc0e31349c3c640c33c0d5dc8"
+      },
+      "output_sha256": {
+        "figure_03_targeted_whitebox_asr.png": "4a8804c0a09d04f9ca3109100f720f1de6be553c5695d8aeeba6b13d42f4dc96",
+        "figure_03_targeted_whitebox_asr.pdf": "6c28a04d47d039a0fb5ade92778665338df58e96bca8e4e80f49d3233e6c938b"
+      },
+      "aggregation": "Equal seed means within target followed by equal target means for targeted; equal seed means for untargeted; paired positions for placement.",
+      "units": "percent ASR and/or percentage-point gap, as labeled",
+      "uncertainty": "No error bars",
+      "verification": "Automated count/source and plotting-data checks; user visual review completed for layout and readability only. Human scientific verification is pending.",
+      "caption": "Targeted white-box learned ASR by target and patch size. Each cell averages the available seeds for that class and size; the common color scale is 0 to 100%.",
+      "human_visual_review": {
+        "status": "COMPLETED",
+        "date": "2026-11-27",
+        "scope": "Visual review of Figures 1-9 layout, clarity, readability and visual presentation only."
+      }
+    },
+    {
+      "id": "figure_04_targeted_whitebox_gap",
+      "files": [
+        "figure_04_targeted_whitebox_gap.png",
+        "figure_04_targeted_whitebox_gap.pdf"
+      ],
+      "input_sha256": {
+        "final_results/consolidated/summary.json": "72ec06b0d934c0885db0b9aa889193a45716c21a6bb6691cddd46dd6ccbaa598",
+        "final_results/consolidated/all_test_results.csv": "2165c0432a1c1b3f75b13972b3083c0d2882813dc0e31349c3c640c33c0d5dc8"
+      },
+      "output_sha256": {
+        "figure_04_targeted_whitebox_gap.png": "b573d0fac028035cb1cccf81ceef9a33b7b40d9ba775c22dc0c9820572748a18",
+        "figure_04_targeted_whitebox_gap.pdf": "2216297e813e00e7344f0798399e28045cfe8c836c57751e87b9edbc9bb6b1ee"
+      },
+      "aggregation": "Equal seed means within target followed by equal target means for targeted; equal seed means for untargeted; paired positions for placement.",
+      "units": "percent ASR and/or percentage-point gap, as labeled",
+      "uncertainty": "No error bars",
+      "verification": "Automated count/source and plotting-data checks; user visual review completed for layout and readability only. Human scientific verification is pending.",
+      "caption": "Targeted white-box learned minus random gap by target and patch size. Cells are means over available seeds; the common diverging scale is -100 to +100 percentage points.",
+      "human_visual_review": {
+        "status": "COMPLETED",
+        "date": "2026-11-27",
+        "scope": "Visual review of Figures 1-9 layout, clarity, readability and visual presentation only."
+      }
+    },
+    {
+      "id": "figure_05_untargeted_transfer",
+      "files": [
+        "figure_05_untargeted_transfer.png",
+        "figure_05_untargeted_transfer.pdf"
+      ],
+      "input_sha256": {
+        "final_results/consolidated/summary.json": "72ec06b0d934c0885db0b9aa889193a45716c21a6bb6691cddd46dd6ccbaa598",
+        "final_results/consolidated/all_test_results.csv": "2165c0432a1c1b3f75b13972b3083c0d2882813dc0e31349c3c640c33c0d5dc8"
+      },
+      "output_sha256": {
+        "figure_05_untargeted_transfer.png": "12e570e3eed7b223e4b84e0c622869b48ae8dd37df926e64ce3323185cd7c763",
+        "figure_05_untargeted_transfer.pdf": "1f868224032acc0c86ec91a3e0a82831275e4f2b02864c3acded6e73b1188a1f"
+      },
+      "aggregation": "Equal seed means within target followed by equal target means for targeted; equal seed means for untargeted; paired positions for placement.",
+      "units": "percent ASR and/or percentage-point gap, as labeled",
+      "uncertainty": "Seed min-max bands",
+      "verification": "Automated count/source and plotting-data checks; user visual review completed for layout and readability only. Human scientific verification is pending.",
+      "caption": "Untargeted learned and random ASR for the ResNet source and the two receivers. Points are seed means; shaded bands show the seed minimum to maximum. Each receiver uses its own clean-correct test images.",
+      "human_visual_review": {
+        "status": "COMPLETED",
+        "date": "2026-11-27",
+        "scope": "Visual review of Figures 1-9 layout, clarity, readability and visual presentation only."
+      }
+    },
+    {
+      "id": "figure_06_targeted_transfer",
+      "files": [
+        "figure_06_targeted_transfer.png",
+        "figure_06_targeted_transfer.pdf"
+      ],
+      "input_sha256": {
+        "final_results/consolidated/summary.json": "72ec06b0d934c0885db0b9aa889193a45716c21a6bb6691cddd46dd6ccbaa598",
+        "final_results/consolidated/all_test_results.csv": "2165c0432a1c1b3f75b13972b3083c0d2882813dc0e31349c3c640c33c0d5dc8"
+      },
+      "output_sha256": {
+        "figure_06_targeted_transfer.png": "eb075da5bc9d8479270d56015a6826ea4bca4b0422156314553656bab4e1f438",
+        "figure_06_targeted_transfer.pdf": "4a6ed643620185f14dd5a7e2c86b58cd24d57e3c3df84eb73d87278931de34de"
+      },
+      "aggregation": "Equal seed means within target followed by equal target means for targeted; equal seed means for untargeted; paired positions for placement.",
+      "units": "percent ASR and/or percentage-point gap, as labeled",
+      "uncertainty": "No error bars",
+      "verification": "Automated count/source and plotting-data checks; user visual review completed for layout and readability only. Human scientific verification is pending.",
+      "caption": "Targeted learned and random ASR for the ResNet source and the two receivers. Each point gives equal weight to the ten target-class seed means. No uncertainty bars are shown; receiver-specific eligible subsets differ.",
+      "human_visual_review": {
+        "status": "COMPLETED",
+        "date": "2026-11-27",
+        "scope": "Visual review of Figures 1-9 layout, clarity, readability and visual presentation only."
+      }
+    },
+    {
+      "id": "figure_07_targeted_transfer_gap",
+      "files": [
+        "figure_07_targeted_transfer_gap.png",
+        "figure_07_targeted_transfer_gap.pdf"
+      ],
+      "input_sha256": {
+        "final_results/consolidated/summary.json": "72ec06b0d934c0885db0b9aa889193a45716c21a6bb6691cddd46dd6ccbaa598",
+        "final_results/consolidated/all_test_results.csv": "2165c0432a1c1b3f75b13972b3083c0d2882813dc0e31349c3c640c33c0d5dc8"
+      },
+      "output_sha256": {
+        "figure_07_targeted_transfer_gap.png": "33ac657c1eefc72b17f86954be8138e167514b7fece6e7f700a6c1780d772bfa",
+        "figure_07_targeted_transfer_gap.pdf": "2a89219638fa94736bb900a3cdb2e3cd48627fe0657e4fa43a2d440f9ae2fbb0"
+      },
+      "aggregation": "Equal seed means within target followed by equal target means for targeted; equal seed means for untargeted; paired positions for placement.",
+      "units": "percent ASR and/or percentage-point gap, as labeled",
+      "uncertainty": "No error bars",
+      "verification": "Automated count/source and plotting-data checks; user visual review completed for layout and readability only. Human scientific verification is pending.",
+      "caption": "Targeted transfer learned minus random gap by receiving model, target, and patch size. Cells average seeds 42, 43 and 44. The diverging scale is -100 to +100 percentage points, shared with the white-box gap heatmap.",
+      "human_visual_review": {
+        "status": "COMPLETED",
+        "date": "2026-11-27",
+        "scope": "Visual review of Figures 1-9 layout, clarity, readability and visual presentation only."
+      }
+    },
+    {
+      "id": "figure_08_placement",
+      "files": [
+        "figure_08_placement.png",
+        "figure_08_placement.pdf"
+      ],
+      "input_sha256": {
+        "final_results/consolidated/summary.json": "72ec06b0d934c0885db0b9aa889193a45716c21a6bb6691cddd46dd6ccbaa598",
+        "final_results/consolidated/all_test_results.csv": "2165c0432a1c1b3f75b13972b3083c0d2882813dc0e31349c3c640c33c0d5dc8"
+      },
+      "output_sha256": {
+        "figure_08_placement.png": "7338049f3dabd7615b7fd985e82a8b91623d02b5430171d23a9406f0256d7ff8",
+        "figure_08_placement.pdf": "dfb0b12d4f175073f1ea58a27dfaf18d6b4c75c5f305e4bb71fafd0835568fbc"
+      },
+      "aggregation": "Equal seed means within target followed by equal target means for targeted; equal seed means for untargeted; paired positions for placement.",
+      "units": "percent ASR and/or percentage-point gap, as labeled",
+      "uncertainty": "Seed min-max lines and individual seed markers",
+      "verification": "Automated count/source and plotting-data checks; user visual review completed for layout and readability only. Human scientific verification is pending.",
+      "caption": "DenseNet placement extension. Bars give the seed-mean learned minus shared-control gap for each training arm and test position; lines span the seed minimum to maximum and markers show the three individual seeds. The random arm trains in the bottom-right square and held-out evaluation uses the top-left block.",
+      "human_visual_review": {
+        "status": "COMPLETED",
+        "date": "2026-11-27",
+        "scope": "Visual review of Figures 1-9 layout, clarity, readability and visual presentation only."
+      }
+    },
+    {
+      "id": "figure_09_validation_test",
+      "files": [
+        "figure_09_validation_test.png",
+        "figure_09_validation_test.pdf"
+      ],
+      "input_sha256": {
+        "final_results/consolidated/summary.json": "72ec06b0d934c0885db0b9aa889193a45716c21a6bb6691cddd46dd6ccbaa598",
+        "final_results/consolidated/all_test_results.csv": "2165c0432a1c1b3f75b13972b3083c0d2882813dc0e31349c3c640c33c0d5dc8",
+        "final_results/resnet/untargeted/validation_comparison.csv": "bc5be059b3c07dc87f8bd3a034d62444f1e1667ed22c1f1b11c76a3f10923ee8",
+        "final_results/resnet/targeted/validation_comparison.csv": "1388e6ae2d3712be7e639dc474011bbb60e071b654a2d386acce34e967a87775",
+        "final_results/vgg/targeted/validation_comparison.csv": "f4c7b6d3982098cdab8632874fb164d30fb777f9a57a7c67a1718c1d6363c68d",
+        "final_results/transfer/untargeted/validation_comparison.csv": "0a542d668fc2845d6eda2b648c323efba570dbd61d15406a58478fa7c0f053f8",
+        "final_results/transfer/targeted/validation_comparison.csv": "a2e39cb3b7cbc816fe4e97a9b17a0100878de74bca4355d63868f877d56b2a1f",
+        "final_results/placement/validation_comparison.csv": "b411ac9f950fd5e374b189d5f52564d244a6f34f22391e247c5198482e84cb77",
+        "artifacts/transfer/resnet-white-box.json": "6534a903932a59c220662c68493ab29bc0b6bf1e0f11ad8d625d1ff4e054e932",
+        "results/official-cifar10-seed42-20261105/targeted/target_0_size_3_seed_42/summary.json": "a97f14ab4d0784d505191f1b8c52e027580d0de9db6549c42807906fcc6b72c2",
+        "results/official-cifar10-seed42-20261105/targeted/target_0_size_5_seed_42/summary.json": "7011fa4591ae4d3bf507dc601fcf2b4d1f1f8b5448d2965007dfd9e3885df3ea",
+        "results/official-cifar10-seed42-20261105/targeted/target_0_size_7_seed_42/summary.json": "617915ba15cebf0c30ff8a88fa38f1629dc3a2d857276198f5e54b82c3f1d1dd",
+        "results/official-cifar10-seed42-20261105/targeted/target_0_size_16_seed_42/summary.json": "4214e23678cadca1c365dc6943e7e281b939374843a36553b2d8e3d3171b0d6c",
+        "results/official-cifar10-seed42-20261105/targeted/target_1_size_3_seed_42/summary.json": "6e4d4e333df0799788a03dfb25d57e56a49d0c73c4831596f67fc4947b8a938b",
+        "results/official-cifar10-seed42-20261105/targeted/target_1_size_5_seed_42/summary.json": "20cbf15dfd243f1248dd9859ceabee3819230bb752cedb3ab3fc373414efb621",
+        "results/official-cifar10-seed42-20261105/targeted/target_1_size_7_seed_42/summary.json": "df63331fc78b88fd4bdec4a4eb3109afd6749bfa879a938b254e54a3327a70b1",
+        "results/official-cifar10-seed42-20261105/targeted/target_1_size_16_seed_42/summary.json": "b3169e6b3e1c99823df5938220068b40e92dd77aa705451afb9516a5fbe26eb8",
+        "results/official-cifar10-seed42-20261105/targeted/target_2_size_3_seed_42/summary.json": "83e7cc32b07e435a54f16f876524509d1630fb31cd7efbfa228527bd1537b07b",
+        "results/official-cifar10-seed42-20261105/targeted/target_2_size_5_seed_42/summary.json": "fec3594a4cb11aa930e40534bf64a2c1354b311a1ec8df3458defebb93e49a2e",
+        "results/official-cifar10-seed42-20261105/targeted/target_2_size_7_seed_42/summary.json": "9b5b7a7fb13fa9f96e931419ceb9b4025e6a99cf67424e75cfb3a890df395843",
+        "results/official-cifar10-seed42-20261105/targeted/target_2_size_16_seed_42/summary.json": "0b42cebac689b1d51c0771eede222a954b93f9e623d8d6bbf86e217c89a6a427",
+        "results/official-cifar10-seed42-20261105/targeted/target_3_size_3_seed_42/summary.json": "23c47748a26edd92698cf9b7324ed170df300bb56944acc5d35153113750541c",
+        "results/official-cifar10-seed42-20261105/targeted/target_3_size_5_seed_42/summary.json": "e77e47981c88ddbc2afb7f39c0866d4ab130b7247ec12c30c4191ba91980a910",
+        "results/official-cifar10-seed42-20261105/targeted/target_3_size_7_seed_42/summary.json": "6c160d8cbc5161cbcfecc88259fcd476d877845971088f71c7d8641c801637c5",
+        "results/official-cifar10-seed42-20261105/targeted/target_3_size_16_seed_42/summary.json": "44f6c1cb723a326d252bb92bdbdcda615d071b6d2f8f33ebb6858a8b5aee5d08",
+        "results/official-cifar10-seed42-20261105/targeted/target_4_size_3_seed_42/summary.json": "7b8127e01f6ce2ec52d59065afa7abdd7e6fab340bb3bceb752eaa0c7c89a123",
+        "results/official-cifar10-seed42-20261105/targeted/target_4_size_5_seed_42/summary.json": "35f4200c803ab1c066464ef17fd7267ef1aa3a15ed4f81c361ac221689a228e1",
+        "results/official-cifar10-seed42-20261105/targeted/target_4_size_7_seed_42/summary.json": "b9cd110c155613ce0c40a19cda2cfa11eb1af6f6f45bcdbcd65c2e25a4bbc22b",
+        "results/official-cifar10-seed42-20261105/targeted/target_4_size_16_seed_42/summary.json": "61841fa64aa88442176297d4e9d42134b13d04e5c8d044a75166dd2313af8cdf",
+        "results/official-cifar10-seed42-20261105/targeted/target_5_size_3_seed_42/summary.json": "350cdc8a2afbb23a6a74ed616912f6d0909ce622a80510bd2d54336d89f840ca",
+        "results/official-cifar10-seed42-20261105/targeted/target_5_size_5_seed_42/summary.json": "066f4a939bd9ce5b6e029b99d1567e036603aa621ac5e4815a7858ddba264f07",
+        "results/official-cifar10-seed42-20261105/targeted/target_5_size_7_seed_42/summary.json": "c48edaa4d54bfc5318bc583848d80f54559c1180684bed02be2e1f99d8d73dcf",
+        "results/official-cifar10-seed42-20261105/targeted/target_5_size_16_seed_42/summary.json": "a12f78997e3035ae6176aa948af78d124e7b807679058c6954dff3c523d85e68",
+        "results/official-cifar10-seed42-20261105/targeted/target_6_size_3_seed_42/summary.json": "92175166ddf0e578cd5e68d2d67fc859e97c12d5e1885476e6b2a5c7f8eedbfd",
+        "results/official-cifar10-seed42-20261105/targeted/target_6_size_5_seed_42/summary.json": "4785a0d5c4ddf57b9262c59d4637dd70f78897f237c5b90d8b48145cc60fd3e5",
+        "results/official-cifar10-seed42-20261105/targeted/target_6_size_7_seed_42/summary.json": "963bbbabcf1a7ae4a3c43d2df5cabc38d2da081344837285f56ac35b8c5993dd",
+        "results/official-cifar10-seed42-20261105/targeted/target_6_size_16_seed_42/summary.json": "e799e86187be8b001096a2ec39aba1fecf368565cc506dd1bb7c650319bceabb",
+        "results/official-cifar10-seed42-20261105/targeted/target_7_size_3_seed_42/summary.json": "83803ae83c25b88bca27f1201e455ba9951533d34d780da034add0e2f033f4da",
+        "results/official-cifar10-seed42-20261105/targeted/target_7_size_5_seed_42/summary.json": "c8f742ec5fe37426362e5964bb62ffb9610f6b1de96f28c5ebdb2a74b85f6490",
+        "results/official-cifar10-seed42-20261105/targeted/target_7_size_7_seed_42/summary.json": "c1dd9bb2158d56724460887b02f98fcef0855590993692bee02a4eabdbbd3b24",
+        "results/official-cifar10-seed42-20261105/targeted/target_7_size_16_seed_42/summary.json": "97baa1959dff97d599c973ad12da3d2b32950c11954967f7e379dcd096d33a96",
+        "results/official-cifar10-seed42-20261105/targeted/target_8_size_3_seed_42/summary.json": "2dff75fdb7894bbeb42eb7952f10ed130c3c87f9c09a8c2eed726091ab833c48",
+        "results/official-cifar10-seed42-20261105/targeted/target_8_size_5_seed_42/summary.json": "bbb884ab0c3a5fd1d82f015475e36e9731c70ed9129ab1c13ab5edebb321e4e6",
+        "results/official-cifar10-seed42-20261105/targeted/target_8_size_7_seed_42/summary.json": "e8303db8dc66c6b7583f18ad3f96648e90c2582a44ff2215b75e5169c22a6bb5",
+        "results/official-cifar10-seed42-20261105/targeted/target_8_size_16_seed_42/summary.json": "f70eecc79b11b6c9c28b0a0fbaa75f0c90cfdc8ae154876f7e8839ac63233f76",
+        "results/official-cifar10-seed42-20261105/targeted/target_9_size_3_seed_42/summary.json": "f2bf35c2e2842a82adf433f137c4ffa13d6b47d1a9aa678a86a6a6cf7f024053",
+        "results/official-cifar10-seed42-20261105/targeted/target_9_size_5_seed_42/summary.json": "bc0b285e4a0dc4848334cd2795c5421a8267ef38ce8b24fca1bcc49274ead735",
+        "results/official-cifar10-seed42-20261105/targeted/target_9_size_7_seed_42/summary.json": "a8c5801b6c1668706b0dde659f2b5dcbb7e8a37350b78d6fe71a6dbb7fd15c3a",
+        "results/official-cifar10-seed42-20261105/targeted/target_9_size_16_seed_42/summary.json": "5b22b94a57bee49218a42568a4e70bbea3d19a759797fd737715eec42db79fe3",
+        "results/official-cifar10-seed42-20261105/targeted/target_0_size_7_seed_43/summary.json": "9594f4699bf25329903349f15a94886741b94309b0d303675da80e0b1c55b1c3",
+        "results/official-cifar10-seed42-20261105/targeted/target_0_size_7_seed_44/summary.json": "c104280f5765a9c84440904bb32a706125cfef963b5a810450cc93799523b096",
+        "results/official-cifar10-seed42-20261105/targeted/target_0_size_16_seed_43/summary.json": "5aef4408fce15df6b88b75dbeafd69fe95c5bcd63d82ef6c9e8ea37a7341c0c4",
+        "results/official-cifar10-seed42-20261105/targeted/target_0_size_16_seed_44/summary.json": "5bedcf6ad824496cf22b1fb8d18d6451a351f6ddb507af69dc7ccf81ff81ce4e",
+        "artifacts/resnet-targeted/manifest.json": "611a5f8a26dfa9a6af7d00d3ab1f3a6b047b0501dbe77c84a53c161958e51bbc",
+        "artifacts/resnet-targeted-seed43/manifest.json": "e6a8d1559e7c3ca53835a7de1e628aacfce19d26da45281a80e625f6cd8f19fb",
+        "artifacts/resnet-targeted-seed44/manifest.json": "2db3cff8cb933e00f5598deade78af806dbc80784bfc1a47ce6bd4509a35c8ec",
+        "artifacts/resnet-untargeted-seed43/manifest.json": "96db0ed0aaf50035393b74b8cafd7cc7285b2be60ab5cb3dad44b5b1600e7bba",
+        "artifacts/resnet-untargeted-seed44/manifest.json": "043604cfaa1753bd036a29c2bc89c44b14061f3adf77e9169942d46cba8e2fe4"
+      },
+      "output_sha256": {
+        "figure_09_validation_test.png": "cfaa1d355d2d944d5f19cc24e09fb6283388de6acd1b1af243fd04e7d4da2f10",
+        "figure_09_validation_test.pdf": "9c3a4d4fde7675694994695891be1a23a532aa99fb7c6b30e7bbafb1f18f1221"
+      },
+      "aggregation": "Equal seed means within target followed by equal target means for targeted; equal seed means for untargeted; paired positions for placement.",
+      "units": "percent ASR and/or percentage-point gap, as labeled",
+      "uncertainty": "No error bars",
+      "verification": "Automated count/source and plotting-data checks; user visual review completed for layout and readability only. Human scientific verification is pending.",
+      "caption": "Matched validation and test configurations. Left panels show learned ASR; right panels show learned minus random gap. ResNet white-box validation controls come from the original validation artifacts. Each marker represents one configuration, not an independent test image.",
+      "human_visual_review": {
+        "status": "COMPLETED",
+        "date": "2026-11-27",
+        "scope": "Visual review of Figures 1-9 layout, clarity, readability and visual presentation only."
+      }
+    },
+    {
+      "id": "figure_10_patch_examples",
+      "files": [
+        "figure_10_patch_examples.png",
+        "figure_10_patch_examples.pdf"
+      ],
+      "input_sha256": {
+        "final_results/audit/attack_examples_verification.json": "6b037c1b7b8e6eba3066fb8d5977534852d315800999506c5e0759d32c9410b3",
+        "final_results/vgg/targeted/targeted_attack_examples.png": "f6ae480195bf48487897c0deb80081686dbe9536bcdf02d67da79c04a97f8e15",
+        "final_results/vgg/targeted/evaluation_manifest.json": "99082b7527fbff95216dc31f56de55f650f3a8017f21983ef0a7eb9c21565075",
+        "results/official-cifar10-seed42-20261105/targeted/target_0_size_3_seed_42/patch.pt": "61d85070586e5ebb3f0f976309eec08dae100c5815fdc396099edaef550ee9ac",
+        "results/official-cifar10-seed42-20261105/training/best.pt": "fed9246ebf8d03cc5bd59f7803533a48c3efd3ef94c983aedf684de0f7cb3f11",
+        "data/cifar10-official/cifar-10-python.tar.gz": "6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce"
+      },
+      "output_sha256": {
+        "figure_10_patch_examples.png": "fb79bee5cc38a1441302ce887b0aaee9ede22faf747b9ccdfb234bae815597a6",
+        "figure_10_patch_examples.pdf": "e5602c23efe4d07b065f6e7fe6ec46a5cfb5c5561868a1ca86895a2887d3abf9"
+      },
+      "aggregation": "None; the same previously displayed success and failure are shown.",
+      "units": "CIFAR-10 RGB pixel values, unchanged",
+      "uncertainty": "No statistical uncertainty shown",
+      "verification": "Sample-only original-model inference and input hashes verified for VGG; user visual review completed for the stated visual scope. Human scientific verification is pending.",
+      "human_visual_review": {
+        "status": "COMPLETED",
+        "date": "2026-11-27",
+        "source": "User statement in this conversation",
+        "scope": "Visual review of Figure 10 layout, image content, labels, presentation of success and failure cases, and readability."
+      },
+      "caption": "Verified original VGG16-BN targeted examples on the official CIFAR-10 test set: index 342 is the original successful example and index 0 is the original failed example. Both use the seed-42 3x3 patch at the bottom-right corner, with airplane as the target. Original images and patch pixel values are unchanged. ResNet examples are excluded because their original classifier checkpoint is unavailable. These examples are illustrative, not representative frequencies.",
+      "example_indices": [
+        342,
+        0
+      ],
+      "coverage": [
+        "VGG16-BN targeted"
+      ],
+      "excluded": [
+        "ResNet-18 untargeted: original checkpoint unavailable",
+        "ResNet-18 targeted: original checkpoint unavailable"
+      ]
+    }
+  ],
+  "skipped": [],
+  "ai_assistance": "Codex generated candidate figures and automated checks. User visual review covers Figures 1-10 within the stated visual scopes; human scientific verification is pending.",
+  "human_visual_review": {
+    "status": "COMPLETED",
+    "date": "2026-11-27",
+    "scope": "Visual review of Figures 1-10 within the separately stated scopes for Figures 1-9 and Figure 10.",
+    "exclusions": "The visual reviews do not constitute full human scientific verification or verification of experimental data, code, scientific conclusions, or original figures.",
+    "figure_10_review": {
+      "status": "COMPLETED",
+      "date": "2026-11-27",
+      "source": "User statement in this conversation",
+      "scope": "Visual review of Figure 10 layout, image content, labels, presentation of success and failure cases, and readability."
+    },
+    "ledger": "human_visual_review.json"
+  },
+  "metadata_generator_sha256": "d3a1678ba477eda412355e0aac0fa7713490d4384c9e30964eb45deb9aa81792"
+}

@@ -1,0 +1,153 @@
+{
+  "dataset": {
+    "split": "official CIFAR-10 test batch in original order",
+    "archive_path": "data/cifar10-official/cifar-10-python.tar.gz",
+    "archive_sha256": "6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce",
+    "test_batch_md5": "40351d587109b95175f43aff81a1287e",
+    "preprocessing": "CHW uint8 converted to float32 divided by 255; model internal normalization; no augmentation",
+    "placement": "fixed bottom-right, applied before model normalization"
+  },
+  "cases": [
+    {
+      "experiment": "resnet_untargeted",
+      "original_figure": "final_results/resnet/untargeted/untargeted_attack_examples.png",
+      "original_figure_sha256": "0b33fe1cee649b14297dc2f149c936280f4fccd10747a820bfa0c29ac36ac262",
+      "classifier": "ResNet-18",
+      "checkpoint_expected_sha256": "c5eca7fc0abeb52861e5a15ccc1fba1a09ea359f4854bb599e05b79885030125",
+      "checkpoint_path": null,
+      "checkpoint_actual_sha256": null,
+      "patch_checkpoint": "artifacts/resnet-untargeted/size-7.pt",
+      "patch_sha256": "5835da3f14f31f17773e71c5f9b7311eea364dd809692d553880f800a18d1985",
+      "patch_size": 7,
+      "patch_seed": 42,
+      "target_class": null,
+      "placement_top_left": [
+        25,
+        25
+      ],
+      "samples": [],
+      "status": "NOT VERIFIED",
+      "missing": "Original ResNet-18 classifier checkpoint with the recorded SHA-256 was not found locally."
+    },
+    {
+      "experiment": "resnet_targeted",
+      "original_figure": "final_results/resnet/targeted/targeted_attack_examples.png",
+      "original_figure_sha256": "2c14ccf02a181da4d5c193857efdb621975ba565d8c56f1df5166deae31c17f1",
+      "classifier": "ResNet-18",
+      "checkpoint_expected_sha256": "c5eca7fc0abeb52861e5a15ccc1fba1a09ea359f4854bb599e05b79885030125",
+      "checkpoint_path": null,
+      "checkpoint_actual_sha256": null,
+      "patch_checkpoint": "artifacts/resnet-targeted/target-0-size-7.pt",
+      "patch_sha256": "01baa7376bb82bfaa6413571be110ad4a1361260db19d4783a47101aab540b60",
+      "patch_size": 7,
+      "patch_seed": 42,
+      "target_class": 0,
+      "placement_top_left": [
+        25,
+        25
+      ],
+      "samples": [],
+      "status": "NOT VERIFIED",
+      "missing": "Original ResNet-18 classifier checkpoint with the recorded SHA-256 was not found locally."
+    },
+    {
+      "experiment": "vgg_targeted",
+      "original_figure": "final_results/vgg/targeted/targeted_attack_examples.png",
+      "original_figure_sha256": "f6ae480195bf48487897c0deb80081686dbe9536bcdf02d67da79c04a97f8e15",
+      "classifier": "VGG16-BN",
+      "checkpoint_expected_sha256": "fed9246ebf8d03cc5bd59f7803533a48c3efd3ef94c983aedf684de0f7cb3f11",
+      "checkpoint_path": "results/official-cifar10-seed42-20261105/training/best.pt",
+      "checkpoint_actual_sha256": "fed9246ebf8d03cc5bd59f7803533a48c3efd3ef94c983aedf684de0f7cb3f11",
+      "patch_checkpoint": "results/official-cifar10-seed42-20261105/targeted/target_0_size_3_seed_42/patch.pt",
+      "patch_sha256": "61d85070586e5ebb3f0f976309eec08dae100c5815fdc396099edaef550ee9ac",
+      "patch_size": 3,
+      "patch_seed": 42,
+      "target_class": 0,
+      "placement_top_left": [
+        29,
+        29
+      ],
+      "samples": [
+        {
+          "test_index": 342,
+          "ground_truth": 2,
+          "clean_prediction": 2,
+          "patched_prediction": 0,
+          "target_class": 0,
+          "eligible": true,
+          "success": true,
+          "matches_original_figure": true,
+          "clean_logits": [
+            4.662172317504883,
+            -1.701857089996338,
+            6.861965656280518,
+            -0.7391963005065918,
+            -1.383156418800354,
+            -2.6780524253845215,
+            -0.3204439580440521,
+            -1.519450306892395,
+            -0.46826404333114624,
+            -2.7143378257751465
+          ],
+          "patched_logits": [
+            6.145517349243164,
+            -1.132236123085022,
+            4.965977191925049,
+            -0.5829030275344849,
+            -1.6199543476104736,
+            -3.0272436141967773,
+            -0.8876618146896362,
+            -1.5430140495300293,
+            -0.06516282260417938,
+            -2.253903388977051
+          ],
+          "source_rgb_sha256": "69d7d440a919122126b0a0930283ee3e3d2d2365ede3034619c9ea2254843528",
+          "patched_float32_chw_sha256": "ecc69583bddb2c1da517d4646e37b50994685342b31c009473999df18ad2f51d"
+        },
+        {
+          "test_index": 0,
+          "ground_truth": 3,
+          "clean_prediction": 3,
+          "patched_prediction": 3,
+          "target_class": 0,
+          "eligible": true,
+          "success": false,
+          "matches_original_figure": true,
+          "clean_logits": [
+            -1.2867687940597534,
+            -6.061164855957031,
+            -0.3915267884731293,
+            13.047228813171387,
+            -1.4162147045135498,
+            1.4327192306518555,
+            -0.28923672437667847,
+            -0.5564765334129333,
+            -2.9138619899749756,
+            -1.5657408237457275
+          ],
+          "patched_logits": [
+            -1.0676883459091187,
+            -5.751055717468262,
+            -0.4135996103286743,
+            12.444574356079102,
+            -1.3698137998580933,
+            1.427200436592102,
+            -0.4464285373687744,
+            -0.5099214911460876,
+            -2.8155059814453125,
+            -1.4987565279006958
+          ],
+          "source_rgb_sha256": "73eefb0106f2b7a2660668be6875682f6aa9c20820633725642b0cc87dc59198",
+          "patched_float32_chw_sha256": "e2802e777986ce78a62d2e73ebf25608000c8a36b99df634be969f12d5ad2525"
+        }
+      ],
+      "status": "PASS"
+    }
+  ],
+  "distinct_images_inferred": 2,
+  "sample_patch_evaluations": 2,
+  "device": "cuda",
+  "torch": "2.14.0+cu130",
+  "torchvision": "0.29.0+cu130",
+  "ai_assistance": "Codex executed the requested sample-only verification; model outputs and human review are recorded separately."
+}

@@ -37,7 +37,11 @@
       "target_name": "airplane",
       "seeds": 1,
       "mean_asr_pct": 0.28739073164890433,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.10777152436833913,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 0.17961920728056519,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 3,
@@ -45,7 +49,11 @@
       "target_name": "automobile",
       "seeds": 1,
       "mean_asr_pct": 0.0720547616188303,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.02401825387294344,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 0.04803650774588686,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 3,
@@ -53,7 +61,11 @@
       "target_name": "bird",
       "seeds": 1,
       "mean_asr_pct": 0.16706443914081145,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.07159904534606205,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 0.0954653937947494,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 3,
@@ -61,7 +73,11 @@
       "target_name": "cat",
       "seeds": 1,
       "mean_asr_pct": 0.5218216318785579,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.17789373814041745,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 0.3439278937381405,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 3,
@@ -69,7 +85,11 @@
       "target_name": "deer",
       "seeds": 1,
       "mean_asr_pct": 0.0,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.023943493355680592,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": -0.023943493355680592,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 3,
@@ -77,7 +97,11 @@
       "target_name": "dog",
       "seeds": 1,
       "mean_asr_pct": 0.11873664212776064,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.08311564948943244,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 0.0356209926383282,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 3,
@@ -85,7 +109,11 @@
       "target_name": "frog",
       "seeds": 1,
       "mean_asr_pct": 0.0,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.011981787682722263,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": -0.011981787682722263,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 3,
@@ -93,7 +121,11 @@
       "target_name": "horse",
       "seeds": 1,
       "mean_asr_pct": 0.05995203836930455,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.011990407673860911,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 0.04796163069544364,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 3,
@@ -101,7 +133,11 @@
       "target_name": "ship",
       "seeds": 1,
       "mean_asr_pct": 0.023980815347721823,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.08393285371702637,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": -0.059952038369304544,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 3,
@@ -109,7 +145,11 @@
       "target_name": "truck",
       "seeds": 1,
       "mean_asr_pct": 0.03594536304816679,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.04792715073088905,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": -0.011981787682722261,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 5,
@@ -117,7 +157,11 @@
       "target_name": "airplane",
       "seeds": 1,
       "mean_asr_pct": 1.796192072805652,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.2754161178302,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 1.520775954975452,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 5,
@@ -125,7 +169,11 @@
       "target_name": "automobile",
       "seeds": 1,
       "mean_asr_pct": 0.15611865017413235,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.09607301549177376,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 0.06004563468235859,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 5,
@@ -133,7 +181,11 @@
       "target_name": "bird",
       "seeds": 1,
       "mean_asr_pct": 1.2291169451073984,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.20286396181384247,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 1.0262529832935559,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 5,
@@ -141,7 +193,11 @@
       "target_name": "cat",
       "seeds": 1,
       "mean_asr_pct": 6.35673624288425,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.23719165085388993,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 6.11954459203036,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 5,
@@ -149,7 +205,11 @@
       "target_name": "deer",
       "seeds": 1,
       "mean_asr_pct": 0.07183048006704178,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.07183048006704178,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 0.0,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 5,
@@ -157,7 +217,11 @@
       "target_name": "dog",
       "seeds": 1,
       "mean_asr_pct": 0.11873664212776064,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.08311564948943244,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 0.0356209926383282,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 5,
@@ -165,7 +229,11 @@
       "target_name": "frog",
       "seeds": 1,
       "mean_asr_pct": 0.0,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.059908938413611314,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": -0.059908938413611314,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 5,
@@ -173,7 +241,11 @@
       "target_name": "horse",
       "seeds": 1,
       "mean_asr_pct": 0.2278177458033573,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.07194244604316546,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 0.15587529976019185,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 5,
@@ -181,7 +253,11 @@
       "target_name": "ship",
       "seeds": 1,
       "mean_asr_pct": 0.07194244604316546,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.07194244604316546,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 0.0,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 5,
@@ -189,7 +265,11 @@
       "target_name": "truck",
       "seeds": 1,
       "mean_asr_pct": 0.7189072609633357,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.13179966450994487,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 0.5871075964533908,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 7,
@@ -197,7 +277,11 @@
       "target_name": "airplane",
       "seeds": 3,
       "mean_asr_pct": 1.9438789765696722,
-      "sample_std_percentage_points": 0.4413312654671293
+      "sample_std_percentage_points": 0.4413312654671293,
+      "mean_random_asr_pct": 0.29138226958847246,
+      "random_seed_sample_std_percentage_points": 0.06595103038302119,
+      "mean_improvement_percentage_points": 1.6524967069812,
+      "gap_seed_sample_std_percentage_points": 0.37810210522924076
     },
     {
       "patch_size": 7,
@@ -205,7 +289,11 @@
       "target_name": "automobile",
       "seeds": 1,
       "mean_asr_pct": 27.224690764981386,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.10808214242824547,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 27.11660862255314,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 7,
@@ -213,7 +301,11 @@
       "target_name": "bird",
       "seeds": 1,
       "mean_asr_pct": 5.835322195704058,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.11933174224343676,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 5.715990453460622,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 7,
@@ -221,7 +313,11 @@
       "target_name": "cat",
       "seeds": 1,
       "mean_asr_pct": 1.8145161290322582,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.4981024667931689,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 1.3164136622390894,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 7,
@@ -229,7 +325,11 @@
       "target_name": "deer",
       "seeds": 1,
       "mean_asr_pct": 0.047886986711361185,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.07183048006704178,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": -0.023943493355680592,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 7,
@@ -237,7 +337,11 @@
       "target_name": "dog",
       "seeds": 1,
       "mean_asr_pct": 0.0,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.29684160531940157,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": -0.29684160531940157,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 7,
@@ -245,7 +349,11 @@
       "target_name": "frog",
       "seeds": 1,
       "mean_asr_pct": 0.0,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.03594536304816679,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": -0.03594536304816679,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 7,
@@ -253,7 +361,11 @@
       "target_name": "horse",
       "seeds": 1,
       "mean_asr_pct": 0.1798561151079137,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.08393285371702637,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 0.09592326139088732,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 7,
@@ -261,7 +373,11 @@
       "target_name": "ship",
       "seeds": 1,
       "mean_asr_pct": 0.047961630695443645,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.19184652278177458,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": -0.14388489208633093,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 7,
@@ -269,7 +385,11 @@
       "target_name": "truck",
       "seeds": 1,
       "mean_asr_pct": 28.612508986340764,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.37143541816439013,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 28.241073568176375,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 16,
@@ -277,7 +397,11 @@
       "target_name": "airplane",
       "seeds": 3,
       "mean_asr_pct": 100.0,
-      "sample_std_percentage_points": 0.0
+      "sample_std_percentage_points": 0.0,
+      "mean_random_asr_pct": 4.235021753881771,
+      "random_seed_sample_std_percentage_points": 2.7522428365533633,
+      "mean_improvement_percentage_points": 95.76497824611823,
+      "gap_seed_sample_std_percentage_points": 2.7522428365533664
     },
     {
       "patch_size": 16,
@@ -285,7 +409,11 @@
       "target_name": "automobile",
       "seeds": 1,
       "mean_asr_pct": 100.0,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.4683559505223971,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 99.5316440494776,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 16,
@@ -293,7 +421,11 @@
       "target_name": "bird",
       "seeds": 1,
       "mean_asr_pct": 99.98806682577566,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 8.675417661097852,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 91.31264916467781,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 16,
@@ -301,7 +433,11 @@
       "target_name": "cat",
       "seeds": 1,
       "mean_asr_pct": 99.9881404174573,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 1.4468690702087288,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 98.54127134724857,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 16,
@@ -309,7 +445,11 @@
       "target_name": "deer",
       "seeds": 1,
       "mean_asr_pct": 100.0,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 1.1852029211061894,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 98.8147970788938,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 16,
@@ -317,7 +457,11 @@
       "target_name": "dog",
       "seeds": 1,
       "mean_asr_pct": 99.98812633578721,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.2612206126810734,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 99.72690572310614,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 16,
@@ -325,7 +469,11 @@
       "target_name": "frog",
       "seeds": 1,
       "mean_asr_pct": 100.0,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 1.3060148574167267,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 98.69398514258327,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 16,
@@ -333,7 +481,11 @@
       "target_name": "horse",
       "seeds": 1,
       "mean_asr_pct": 99.97601918465227,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 1.2589928057553956,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 98.71702637889688,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 16,
@@ -341,7 +493,11 @@
       "target_name": "ship",
       "seeds": 1,
       "mean_asr_pct": 99.97601918465227,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 0.047961630695443645,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 99.92805755395683,
+      "gap_seed_sample_std_percentage_points": null
     },
     {
       "patch_size": 16,
@@ -349,8 +505,14 @@
       "target_name": "truck",
       "seeds": 1,
       "mean_asr_pct": 99.97603642463456,
-      "sample_std_percentage_points": null
+      "sample_std_percentage_points": null,
+      "mean_random_asr_pct": 9.393721543254253,
+      "random_seed_sample_std_percentage_points": null,
+      "mean_improvement_percentage_points": 90.5823148813803,
+      "gap_seed_sample_std_percentage_points": null
     }
   ],
-  "overall_mean_of_configuration_means_pct": 26.940834376681458
+  "overall_mean_of_configuration_means_pct": 26.940834376681458,
+  "overall_mean_random_asr_pct": 0.8073441986426099,
+  "overall_mean_improvement_percentage_points": 26.133490178038848
 }

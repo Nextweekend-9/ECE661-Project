@@ -18,5 +18,14 @@
   "metric_interface": "evaluation.metrics.clean_accuracy/untargeted_asr",
   "asr_denominator": "clean-correct",
   "configurations": 12,
-  "ai_assistance": "Codex assembled final-result tables and plots from saved evaluation reports; human verification is pending."
+  "ai_assistance": "Codex assembled final-result tables and plots from saved evaluation reports; Yirong Xu completed the scoped human review recorded in human_verification.",
+  "human_verification": {
+    "status": "COMPLETED",
+    "reviewer": "Yirong Xu",
+    "recorded_date": "2026-11-29",
+    "scope": "Owner review of the ResNet-18 untargeted final test: baseline checkpoint provenance; 12 patch artifacts across sizes 3, 5, 7, and 16 and seeds 42, 43, and 44; use of one fixed classifier; training, validation, and test isolation; fixed bottom-right placement; matched initial-random controls; evaluation implementation and metrics; per-seed results, equal-seed aggregation, conclusions and statistical limits; and the relevant content and captions of publication Figures 1 and 9.",
+    "basis": "Historical experiment records, Codex-assisted automated checks, human source-code and numerical review, and the owner's visual inspection of the existing publication figures.",
+    "limitations": "No retraining, full final-test rerun, or unit-test rerun was performed. The 12 learned/control patch tensors were not all independently reloaded; only the saved seed-42 size-7 example patch was checked in the later sample-only verification. The recorded test_batch_sha256 was not independently recomputed. Publication Figures 1 and 9 were visually reviewed but not independently redrawn. The original learned_vs_random_asr.png and validation_vs_test.png were subsequently reconstructed pixel-for-pixel from saved counts; see final_results/audit/resnet_result_plots_verification.json. The actual historical evaluation device, batch size, and worker count are not fully documented. Sample-only and plot verification do not establish full-test reproduction.",
+    "reviewed_results_csv_sha256": "b5c4f3cffcee5a8368b52377fb32eff5c045f424b140960ef2a094dd7ab4f6af"
+  }
 }

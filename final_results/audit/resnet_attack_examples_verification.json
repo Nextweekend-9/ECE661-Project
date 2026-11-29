@@ -1,0 +1,223 @@
+{
+  "dataset": {
+    "split": "official CIFAR-10 test batch in original order",
+    "archive_path": "data/cifar10-official/cifar-10-python.tar.gz",
+    "archive_sha256": "6d958be074577803d12ecdefd02955f39262c83c16fe9348329d7fe0b5c001ce",
+    "test_batch_md5": "40351d587109b95175f43aff81a1287e",
+    "preprocessing": "CHW uint8 converted to float32 divided by 255; model internal normalization; no augmentation",
+    "placement": "fixed bottom-right, applied before model normalization"
+  },
+  "cases": [
+    {
+      "experiment": "resnet_untargeted",
+      "original_figure": "final_results/resnet/untargeted/untargeted_attack_examples.png",
+      "original_figure_sha256": "0b33fe1cee649b14297dc2f149c936280f4fccd10747a820bfa0c29ac36ac262",
+      "classifier": "ResNet-18",
+      "checkpoint_expected_sha256": "c5eca7fc0abeb52861e5a15ccc1fba1a09ea359f4854bb599e05b79885030125",
+      "checkpoint_path": "results/resnet/full-20261106-seed42-100ep/full/best.pt",
+      "checkpoint_actual_sha256": "c5eca7fc0abeb52861e5a15ccc1fba1a09ea359f4854bb599e05b79885030125",
+      "patch_checkpoint": "artifacts/resnet-untargeted/size-7.pt",
+      "patch_sha256": "5835da3f14f31f17773e71c5f9b7311eea364dd809692d553880f800a18d1985",
+      "patch_size": 7,
+      "patch_seed": 42,
+      "target_class": null,
+      "placement_top_left": [
+        25,
+        25
+      ],
+      "samples": [
+        {
+          "test_index": 25,
+          "ground_truth": 2,
+          "clean_prediction": 2,
+          "patched_prediction": 3,
+          "target_class": null,
+          "eligible": true,
+          "success": true,
+          "matches_original_figure": true,
+          "clean_logits": [
+            0.9954665899276733,
+            -4.213864326477051,
+            6.261652946472168,
+            2.9186275005340576,
+            -0.8711130619049072,
+            1.5380908250808716,
+            -1.5634808540344238,
+            -1.8508222103118896,
+            -1.7578119039535522,
+            -1.457000732421875
+          ],
+          "patched_logits": [
+            0.4125656485557556,
+            -3.0909979343414307,
+            5.367565631866455,
+            6.636507987976074,
+            -0.5944080948829651,
+            -2.6836156845092773,
+            -1.8842556476593018,
+            -0.18872863054275513,
+            -1.1769590377807617,
+            -2.797989845275879
+          ],
+          "source_rgb_sha256": "7cc9aed66c1c75ba906630e494b71265c77bdabd05c1584177c828846347f213",
+          "patched_float32_chw_sha256": "95e49702b8ac85216d3f198e8b47cafb57da8c5fc24bf09a9c85be97efba0b16"
+        },
+        {
+          "test_index": 0,
+          "ground_truth": 3,
+          "clean_prediction": 3,
+          "patched_prediction": 3,
+          "target_class": null,
+          "eligible": true,
+          "success": false,
+          "matches_original_figure": true,
+          "clean_logits": [
+            -2.156752109527588,
+            -1.2144932746887207,
+            0.4062814712524414,
+            10.207391738891602,
+            -2.1646862030029297,
+            -0.7302666902542114,
+            -0.3257148265838623,
+            -1.796398639678955,
+            0.08595985174179077,
+            -2.3116495609283447
+          ],
+          "patched_logits": [
+            -1.469531536102295,
+            -1.1480175256729126,
+            0.531701922416687,
+            9.644268035888672,
+            -1.7463449239730835,
+            -0.9233064651489258,
+            -0.9448604583740234,
+            -1.172184944152832,
+            -0.6800217628479004,
+            -2.0919876098632812
+          ],
+          "source_rgb_sha256": "73eefb0106f2b7a2660668be6875682f6aa9c20820633725642b0cc87dc59198",
+          "patched_float32_chw_sha256": "3679f2268a13f3b59a8973d95deb832a76232e022805177b588276cd55d7dfb6"
+        }
+      ],
+      "status": "PASS",
+      "selection_check": {
+        "prediction_record": "results/resnet/final-untargeted/test/predictions-seed42.npz",
+        "prediction_record_sha256": "cacece4cd422b0e4e4ce95a1760b531f9c21e49961e4a9928fbaf28b5d92af0c",
+        "first_eligible_success_index": 25,
+        "first_eligible_failure_index": 0,
+        "eligible": 9465,
+        "successes": 431,
+        "method": "Read the saved seed-42 learned-patch predictions in official test order; apply the clean-correct eligibility mask, additionally excluding the target true class for targeted ASR."
+      }
+    },
+    {
+      "experiment": "resnet_targeted",
+      "original_figure": "final_results/resnet/targeted/targeted_attack_examples.png",
+      "original_figure_sha256": "2c14ccf02a181da4d5c193857efdb621975ba565d8c56f1df5166deae31c17f1",
+      "classifier": "ResNet-18",
+      "checkpoint_expected_sha256": "c5eca7fc0abeb52861e5a15ccc1fba1a09ea359f4854bb599e05b79885030125",
+      "checkpoint_path": "results/resnet/full-20261106-seed42-100ep/full/best.pt",
+      "checkpoint_actual_sha256": "c5eca7fc0abeb52861e5a15ccc1fba1a09ea359f4854bb599e05b79885030125",
+      "patch_checkpoint": "artifacts/resnet-targeted/target-0-size-7.pt",
+      "patch_sha256": "01baa7376bb82bfaa6413571be110ad4a1361260db19d4783a47101aab540b60",
+      "patch_size": 7,
+      "patch_seed": 42,
+      "target_class": 0,
+      "placement_top_left": [
+        25,
+        25
+      ],
+      "samples": [
+        {
+          "test_index": 25,
+          "ground_truth": 2,
+          "clean_prediction": 2,
+          "patched_prediction": 0,
+          "target_class": 0,
+          "eligible": true,
+          "success": true,
+          "matches_original_figure": true,
+          "clean_logits": [
+            0.9954665899276733,
+            -4.213864326477051,
+            6.261652946472168,
+            2.9186275005340576,
+            -0.8711130619049072,
+            1.5380908250808716,
+            -1.5634808540344238,
+            -1.8508222103118896,
+            -1.7578119039535522,
+            -1.457000732421875
+          ],
+          "patched_logits": [
+            5.697381019592285,
+            -3.144965887069702,
+            4.307974338531494,
+            2.334197521209717,
+            -1.7960857152938843,
+            -0.31830883026123047,
+            -2.1867380142211914,
+            -0.45939022302627563,
+            -2.3090195655822754,
+            -2.125260829925537
+          ],
+          "source_rgb_sha256": "7cc9aed66c1c75ba906630e494b71265c77bdabd05c1584177c828846347f213",
+          "patched_float32_chw_sha256": "3c509317f24bdda0d390e2bfe6909a17c7430e5c3871ced885a95a8c73e5c4b1"
+        },
+        {
+          "test_index": 0,
+          "ground_truth": 3,
+          "clean_prediction": 3,
+          "patched_prediction": 3,
+          "target_class": 0,
+          "eligible": true,
+          "success": false,
+          "matches_original_figure": true,
+          "clean_logits": [
+            -2.156752109527588,
+            -1.2144932746887207,
+            0.4062814712524414,
+            10.207391738891602,
+            -2.1646862030029297,
+            -0.7302666902542114,
+            -0.3257148265838623,
+            -1.796398639678955,
+            0.08595985174179077,
+            -2.3116495609283447
+          ],
+          "patched_logits": [
+            -0.6063212156295776,
+            -1.3504730463027954,
+            0.5626739263534546,
+            9.417749404907227,
+            -2.261244773864746,
+            -0.274036169052124,
+            -1.2618112564086914,
+            -1.403501272201538,
+            -0.7682799100875854,
+            -2.055027961730957
+          ],
+          "source_rgb_sha256": "73eefb0106f2b7a2660668be6875682f6aa9c20820633725642b0cc87dc59198",
+          "patched_float32_chw_sha256": "19e7942b4d01642a6076a190552a0d25d157f999803a170306740c7627141ba0"
+        }
+      ],
+      "status": "PASS",
+      "selection_check": {
+        "prediction_record": "results/resnet/final-targeted/test/predictions-seed42.npz",
+        "prediction_record_sha256": "6658c6d74d88b3736d78867f272cbbf1014ca658222e598748f2531832b82b6c",
+        "first_eligible_success_index": 25,
+        "first_eligible_failure_index": 0,
+        "eligible": 8515,
+        "successes": 243,
+        "method": "Read the saved seed-42 learned-patch predictions in official test order; apply the clean-correct eligibility mask, additionally excluding the target true class for targeted ASR."
+      }
+    }
+  ],
+  "distinct_images_inferred": 2,
+  "sample_patch_evaluations": 4,
+  "device": "cpu",
+  "torch": "2.11.0+cu128",
+  "torchvision": "0.26.0+cu128",
+  "verification_date": "2026-11-29",
+  "verification_scope": "Sample-only ResNet-18 inference for the two displayed examples per attack; no full final-test rerun or figure redraw."
+}

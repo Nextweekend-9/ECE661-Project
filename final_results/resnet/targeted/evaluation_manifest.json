@@ -18,5 +18,14 @@
   "metric_interface": "evaluation.metrics.clean_accuracy/targeted_asr",
   "asr_denominator": "clean-correct and true class different from target",
   "configurations": 120,
-  "ai_assistance": "Codex assembled final-result tables and plots from saved evaluation reports; human verification is pending."
+  "ai_assistance": "Codex assembled final-result tables and plots from saved evaluation reports; Yirong Xu completed the scoped human review recorded in human_verification.",
+  "human_verification": {
+    "status": "COMPLETED",
+    "reviewer": "Yirong Xu",
+    "recorded_date": "2026-11-29",
+    "scope": "Owner review of the ResNet-18 targeted final test: baseline checkpoint provenance; 120 configurations across ten target classes, sizes 3, 5, 7, and 16, and seeds 42, 43, and 44; training settings and training, validation, and test isolation; targeted optimization, target-class exclusion, eligible mask and ASR; matched initial-random controls and validation gate; final-test results, equal-weight aggregation, target-class and seed differences, negative results, conclusions and statistical limits; and the relevant content and captions of publication Figures 2, 3, 4, and 9.",
+    "basis": "Historical experiment records, Codex-assisted automated data and sample-only example checks, human source-code and numerical review, and the owner's visual inspection of the existing publication figures.",
+    "limitations": "No retraining, full final-test rerun, or unit-test rerun was performed. Artifact hashes were checked, but the 120 learned/control patch tensor contents were not all independently reloaded; the saved seed-42 target-0 size-7 example patch was checked in the later sample-only verification. The recorded test_batch_sha256 was not independently recomputed. Publication Figures 2, 3, 4, and 9 were visually reviewed but not independently redrawn. The original learned_vs_random_asr.png, targeted_asr_heatmap.png, and validation_vs_test.png were subsequently reconstructed pixel-for-pixel from saved counts; see final_results/audit/resnet_result_plots_verification.json. The actual historical evaluation device, batch size, and worker count are not fully documented. Sample-only and plot verification do not establish full-test reproduction.",
+    "reviewed_results_csv_sha256": "bb410bf763569ccf464cec2bca09c81307a6f3e1f31d8822218d62809a5e3f64"
+  }
 }

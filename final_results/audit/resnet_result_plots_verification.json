@@ -1,0 +1,74 @@
+{
+  "scope": "Five original ResNet final-test result plots; no model inference",
+  "verified_at_utc": "2026-11-29T21:09:39.632293+00:00",
+  "method": "Recompute rates from integer counts; match test and validation reports and patch identities; redraw in memory with Matplotlib 3.11.2; compare every RGBA pixel to the hash-verified original PNG.",
+  "matplotlib_version": "3.11.2",
+  "configurations": {
+    "untargeted": {
+      "test_configurations": 12,
+      "validation_test_pairs": 12
+    },
+    "targeted": {
+      "test_configurations": 120,
+      "validation_test_pairs": 120
+    }
+  },
+  "figures": [
+    {
+      "figure": "final_results/resnet/untargeted/learned_vs_random_asr.png",
+      "status": "PASS",
+      "source_png_sha256": "453968c2f8d05e0ba99e26bcf95a3864bc4aefdacdad333fef2db92435d18609",
+      "raster_shape": [
+        1350,
+        2100,
+        4
+      ],
+      "different_pixels": 0
+    },
+    {
+      "figure": "final_results/resnet/untargeted/validation_vs_test.png",
+      "status": "PASS",
+      "source_png_sha256": "7d2879472aab69687a0ccf9a9d9f033ecf672202024b172ef791fe9eb59e1279",
+      "raster_shape": [
+        1800,
+        1800,
+        4
+      ],
+      "different_pixels": 0
+    },
+    {
+      "figure": "final_results/resnet/targeted/learned_vs_random_asr.png",
+      "status": "PASS",
+      "source_png_sha256": "3f57f034ce7e7a4c85f8170fd7782318de6846fbb6c3ddfe763410752f716bdc",
+      "raster_shape": [
+        1350,
+        2100,
+        4
+      ],
+      "different_pixels": 0
+    },
+    {
+      "figure": "final_results/resnet/targeted/targeted_asr_heatmap.png",
+      "status": "PASS",
+      "source_png_sha256": "d903bfeb5423f7d4f67baa23a9193a53ebd50b6dfb5f25bc620caa49a48b29cc",
+      "raster_shape": [
+        1350,
+        3000,
+        4
+      ],
+      "different_pixels": 0
+    },
+    {
+      "figure": "final_results/resnet/targeted/validation_vs_test.png",
+      "status": "PASS",
+      "source_png_sha256": "8b8be5a198fc56254be4ad318238bebaa84ae8c6eccba492f464ce85bf716c31",
+      "raster_shape": [
+        1800,
+        1800,
+        4
+      ],
+      "different_pixels": 0
+    }
+  ],
+  "limitations": "This verifies saved counts and original plot rasters. It does not rerun the classifier or independently reproduce the full final-test evaluation."
+}

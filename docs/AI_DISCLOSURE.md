@@ -1,17 +1,56 @@
 # AI assistance disclosure
 
-This record supports the course report disclosure and describes the documented
-AI assistance in this repository. Codex was used under project-owner direction.
-The owners remain responsible for checking the work and deciding what to report.
+This record supports the mandatory AI-use section of the course Final Report. It
+describes documented assistance rather than independent reproduction. For Yirong
+Xu's work throughout the project, the only generative AI tools used were OpenAI
+ChatGPT and VS Code Codex; specific historical model versions were not
+consistently recorded.
+Project members remain responsible for reviewing their contributions and the
+final report's content and claims.
 
 ## Documented assistance
 
-- Implementation and code review: 
-  1.Codex revised portions of theVGG targeted final-test and matched random-control evaluation scripts,consolidation and audit scripts, figure-generation and example-verification scripts, and associated numerical and unit tests. 
-- Evaluation and analysis: 
-  1.Assistance with final-test result organization, calculation and verification of counts, denominators, ASR, gaps, aggregation, input hashes, plots, and the interpretation of findings and limitations.
-- Communication and visualization: 
-  1.Generated and revised portions of the analysis, repository documentation, summaries, audit records, captions, publication plots and visualizations using existing results and verified source images.
-- Automated validation:
-  1.Assistance implementing and running tests and checks, including source-integrity comparisons and the recorded numerical audits. Historical reports state their actual commands, results and limitations.
+- Implementation and code review: Codex assisted Yirong Xu with implementing,
+  modifying, debugging, and reviewing the ResNet-18 baseline, shared patch
+  interface, untargeted optimization, targeted experiment entry points,
+  multi-seed experiments, artifact export, and final-test evaluation scripts.
+  It also checked cross-branch compatibility, checkpoints, data splits, and
+  integration risks. Felix Xu provided the core targeted implementation, and
+  Han Tang provided the shared evaluation interface. Separately, Codex revised
+  portions of the VGG targeted final-test and matched random-control evaluation
+  scripts, consolidation and audit scripts, figure-generation and
+  example-verification scripts, and associated numerical and unit tests.
+- Evaluation and analysis: ChatGPT and Codex assisted with ResNet experiment
+  design, configurations, and result discussion. Codex assisted with running
+  the baseline, untargeted, targeted, seeds 42/43/44 repeat experiments, and
+  final tests. Assistance also covered final-test result organization and the
+  calculation, checking, and interpretation of counts, denominators, ASR,
+  learned/random comparisons, gaps, aggregation, input hashes, plots, findings,
+  and limitations.
+- Communication and visualization: Codex assisted with organizing CSV and JSON
+  records, plots, example figures, handoff documents, Git and PR descriptions,
+  and team communication. ChatGPT assisted with project discussion, Final
+  Report planning, review of experimental conclusions, human verification
+  guidance, and drafting Codex prompts. AI assistance also covered portions of
+  the analysis, repository documentation, summaries, audit records, captions,
+  publication plots, and visualizations based on existing results and verified
+  source images.
+- Automated validation: Codex assisted with writing and running CPU and CUDA
+  tests, smoke tests, checkpoint and artifact hash checks, metric and aggregate
+  consistency checks, source-integrity comparisons, and recorded numerical
+  audits. During Final Report preparation, Codex-assisted checks used
+  sample-only inference for the two original ResNet attack-example figures and
+  pixel-for-pixel reconstructions for the five original ResNet statistical
+  plots. The audit records state the methods, results, and limitations.
+
+For the ResNet work, Yirong Xu participated in and approved the experimental
+design, configurations, classifier choice, dataset split isolation, multi-seed
+repeats, and use of shared team interfaces. Yirong independently checked the
+shared patch's CPU/CUDA replacement and gradient behavior and completed scoped
+human reviews of the ResNet untargeted and targeted final tests, covering
+experiment provenance, key source code, metrics, data, publication figures,
+and written conclusions. These human reviews are distinct from AI-assisted
+automated checks and do not constitute full independent reproduction. The
+Final Report review did not retrain models, rerun the full final tests, or
+independently redraw the publication figures.
 

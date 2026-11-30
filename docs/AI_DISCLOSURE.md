@@ -66,3 +66,12 @@ Han Tang ran the DenseNet, transfer, and placement experiments on Google
 Colab and reviewed their final-test results and publication figures 5 to 9;
 specific Claude model versions were not consistently recorded. This review
 does not constitute full independent reproduction.
+
+Felix Xu conducted the VGG baseline and targeted patch experiments and
+reviewed the experimental protocol, all 44 final-test evaluations, 464
+consolidated test records, and 36 statistical summaries. Felix also reviewed
+the numerical audit, verification limitations, and the visual appearance,
+scientific meaning, and captions of publication Figures 1–10. These reviews
+were based on AI-assisted code review, numerical verification, automated
+test evidence, and human confirmation, rather than full independent
+reproduction or line-by-line code review.

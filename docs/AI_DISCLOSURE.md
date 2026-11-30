@@ -20,13 +20,18 @@ final report's content and claims.
   portions of the VGG targeted final-test and matched random-control evaluation
   scripts, consolidation and audit scripts, figure-generation and
   example-verification scripts, and associated numerical and unit tests.
+  Claude Code (Anthropic) assisted Han Tang with implementing and reviewing
+  the DenseNet-BC baseline, the shared evaluation interface, and the transfer,
+  placement, and final-test evaluation scripts.
 - Evaluation and analysis: ChatGPT and Codex assisted with ResNet experiment
   design, configurations, and result discussion. Codex assisted with running
   the baseline, untargeted, targeted, seeds 42/43/44 repeat experiments, and
   final tests. Assistance also covered final-test result organization and the
   calculation, checking, and interpretation of counts, denominators, ASR,
   learned/random comparisons, gaps, aggregation, input hashes, plots, findings,
-  and limitations.
+  and limitations. For Han Tang, Claude Code assisted with the Colab runs,
+  validation reproduction gates, and the analysis of transfer and placement
+  results across seeds.
 - Communication and visualization: Codex assisted with organizing CSV and JSON
   records, plots, example figures, handoff documents, Git and PR descriptions,
   and team communication. ChatGPT assisted with project discussion, Final
@@ -34,7 +39,8 @@ final report's content and claims.
   guidance, and drafting Codex prompts. AI assistance also covered portions of
   the analysis, repository documentation, summaries, audit records, captions,
   publication plots, and visualizations based on existing results and verified
-  source images.
+  source images. For Han Tang, Claude Code assisted with the transfer and
+  placement result figures and result documents.
 - Automated validation: Codex assisted with writing and running CPU and CUDA
   tests, smoke tests, checkpoint and artifact hash checks, metric and aggregate
   consistency checks, source-integrity comparisons, and recorded numerical
@@ -42,6 +48,8 @@ final report's content and claims.
   sample-only inference for the two original ResNet attack-example figures and
   pixel-for-pixel reconstructions for the five original ResNet statistical
   plots. The audit records state the methods, results, and limitations.
+  For Han Tang, Claude Code assisted with unit tests for the evaluation,
+  transfer, placement, and plotting scripts.
 
 For the ResNet work, Yirong Xu participated in and approved the experimental
 design, configurations, classifier choice, dataset split isolation, multi-seed
@@ -54,3 +62,7 @@ automated checks and do not constitute full independent reproduction. The
 Final Report review did not retrain models, rerun the full final tests, or
 independently redraw the publication figures.
 
+Han Tang ran the DenseNet, transfer, and placement experiments on Google
+Colab and reviewed their final-test results and publication figures 5 to 9;
+specific Claude model versions were not consistently recorded. This review
+does not constitute full independent reproduction.

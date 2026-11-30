@@ -175,7 +175,9 @@ result, not a statistical significance test.
    the relative causal importance of target and receiver.
 2. **Both models rank the targets similarly** -- vehicles easiest, animals
    hardest, dog hardest on each. Since the patches were optimized against
-   neither receiver, this is a property the two have in common.
+   neither receiver, this is a property the two have in common. This ranking
+   describes the seed-42 patches only; with seeds 43 and 44 deer is the
+   strongest target on both receivers (section 5).
 3. **A matched any-error comparison answers a different question from
    targeted ASR.** Targeted ASR excludes images of the target class, whereas
    untargeted ASR does not. Scored as "any error" on the
